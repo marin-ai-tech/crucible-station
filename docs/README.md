@@ -5,6 +5,13 @@ The quickstart gets a round running. The handbook follows a small team through e
 extending and reference pages explain one part each, and the trust pages say what the signatures cover and
 where the current limits are.
 
+| Roles and objectives | End of round | Crafting |
+| --- | --- | --- |
+| [![A character window for a Passenger with the objective "Emergency inspection".](assets/station-roles-briefing-playtest.png)](assets/station-roles-briefing-playtest.png) | [![The Round End Summary window for a station evacuation.](assets/station-rounds-playtest.png)](assets/station-rounds-playtest.png) | [![The autolathe window with a screwdriver recipe and the build queue.](assets/station-crafting-playtest.png)](assets/station-crafting-playtest.png) |
+
+*Early playtests on a small test map, shown in the Space Station 14 client. Game art and interface under
+CC BY-SA 3.0; see [image credits](IMAGE-CREDITS.md).*
+
 ## 🚀 Start here
 
 These pages help you understand Station and run your first round.
