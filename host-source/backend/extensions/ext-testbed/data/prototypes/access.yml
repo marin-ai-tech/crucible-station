@@ -1,0 +1,30 @@
+- type: accessTag
+  id: TestEntry
+
+- type: accessTag
+  id: TestSecondaryEntry
+
+- type: entity
+  id: TestCredential
+  components:
+    - type: Item
+      width: 1
+      height: 1
+      categories: [TestCarrySlot]
+    - type: AccessCredential
+      tags: [TestEntry, TestSecondaryEntry]
+
+- type: entity
+  id: TestDoor
+  components:
+    - type: AccessDoor
+    - type: CredentialReader
+      allowed: [[TestEntry, TestSecondaryEntry]]
+      slots: [cargo]
+    - type: Physics
+    - type: Fixtures
+      fixtures:
+        barrier:
+          shape: !type:PhysShapeAabb
+            bounds: "-0.2,-0.5,0.2,0.5"
+          layer: [1]

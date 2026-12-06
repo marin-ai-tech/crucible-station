@@ -1,0 +1,116 @@
+- type: damageType
+  id: TestImpact
+- type: damageType
+  id: TestPoint
+- type: damageType
+  id: TestHeat
+- type: damageGroup
+  id: TestPhysicalDamage
+  types: [TestImpact, TestPoint]
+- type: damageGroup
+  id: TestContactDamage
+  types: [TestImpact, TestHeat]
+- type: damageModifierSet
+  id: TestRigidMaterial
+  modifiers:
+    - type: TestImpact
+      flat: 10
+    - type: TestPoint
+      flat: 10
+      coefficient: 0.7
+- type: damageModifierSet
+  id: TestWornProtection
+  modifiers:
+    - type: TestImpact
+      flat: 2
+      coefficient: 0.5
+- type: damageModifierSet
+  id: TestDamageAmplification
+  modifiers:
+    - type: TestHeat
+      coefficient: 2
+- type: entity
+  id: TestDamageTarget
+  parent: TestCargoOwner
+  components:
+    - type: Damageable
+      equipmentSlots: [cargo]
+- type: entity
+  id: TestMaterialTarget
+  parent: TestDamageTarget
+  components:
+    - type: Damageable
+      modifierSet: TestRigidMaterial
+- type: entity
+  id: TestAmplifiedTarget
+  parent: TestDamageTarget
+  components:
+    - type: Damageable
+      modifierSet: TestDamageAmplification
+- type: entity
+  id: TestProtectiveItem
+  components:
+    - type: Item
+      width: 1
+      height: 1
+      categories: [TestCarrySlot]
+    - type: DamageProtection
+      modifierSet: TestWornProtection
+- type: damageModifierSet
+  id: TestWornOuter
+  modifiers:
+    - type: TestPoint
+      coefficient: 0.7
+- type: damageModifierSet
+  id: TestWornFace
+  modifiers:
+    - type: TestPoint
+      coefficient: 0.95
+- type: damageModifierSet
+  id: TestWornHead
+  modifiers:
+    - type: TestPoint
+      coefficient: 0.8
+- type: inventoryTemplate
+  id: TestWornSlots
+  slots:
+    - id: outer
+      category: TestCarrySlot
+    - id: face
+      category: TestCarrySlot
+    - id: head
+      category: TestCarrySlot
+- type: entity
+  id: TestWornDamageTarget
+  components:
+    - type: Transform
+    - type: Inventory
+      template: TestWornSlots
+    - type: Damageable
+      equipmentSlots: [outer, face, head]
+- type: entity
+  id: TestOuterProtection
+  parent: TestProtectiveItem
+  components:
+    - type: DamageProtection
+      modifierSet: TestWornOuter
+- type: entity
+  id: TestFaceProtection
+  parent: TestProtectiveItem
+  components:
+    - type: DamageProtection
+      modifierSet: TestWornFace
+- type: entity
+  id: TestHeadProtection
+  parent: TestProtectiveItem
+  components:
+    - type: DamageProtection
+      modifierSet: TestWornHead
+- type: testEffects
+  id: TestApplyDamage
+  block:
+    effects:
+      - !type:ChangeDamage
+        changes:
+          - type: TestHeat
+            amount: 2.34

@@ -1,0 +1,112 @@
+# Open the owner-approved draft after verifying its protected tag and staged assets.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Protected annotated Station tag with a staged GitHub draft
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: station-publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'marin-ai-tech/crucible-station' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Confirm the protected tag and publish the approved draft
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a stable Station version tag."
+            exit 1
+          fi
+
+          version="${TAG#v}"
+          core_version="0.2.0"
+          tag_ref="refs/tags/$TAG"
+          test "$(git cat-file -t "$tag_ref")" = tag
+          tag_object="$(git rev-parse --verify "$tag_ref")"
+          commit="$(git rev-parse --verify "$tag_ref^{commit}")"
+          git merge-base --is-ancestor "$commit" origin/main
+          test "$(git show "$commit:VERSION")" = "$version"
+
+          trailers="$(git for-each-ref --format='%(contents:trailers)' "$tag_ref")"
+          approved_tree="$(printf '%s\n' "$trailers" | sed -n 's/^Reviewed-Tree: //p')"
+          approved_checksums="$(printf '%s\n' "$trailers" | sed -n 's/^Approved-Checksums-SHA256: //p')"
+          test "$approved_tree" = "$(git rev-parse "$commit^{tree}")"
+          [[ "$approved_checksums" =~ ^[0-9a-f]{64}$ ]]
+
+          stage="$(mktemp -d)"
+          trap 'rm -rf -- "$stage"' EXIT
+          git show "$commit:HOST-SOURCE-MANIFEST.json" > "$stage/host-source.json"
+          jq -e --arg station "$version" --arg core "$core_version" '
+            .format == 1 and .kind == "station-host-source" and
+            .station_version == $station and .core_version == $core and
+            (.source_commit | type == "string" and test("^[0-9a-f]{40}$")) and
+            (.files | type == "object" and length > 0 and all(to_entries[];
+              (.key | test("^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$") and
+                (split("/") | all(. != "." and . != ".."))) and
+              (.value.sha256 | type == "string" and test("^[0-9a-f]{64}$")) and
+              (.value.license | type == "string" and test("\\S"))
+            ))
+          ' "$stage/host-source.json" >/dev/null
+
+          core="$(gh release view "v$core_version" --repo marin-ai-tech/crucible-core --json tagName,isDraft,isPrerelease)"
+          jq -e --arg tag "v$core_version" '.tagName == $tag and .isDraft == false and .isPrerelease == false' <<< "$core" >/dev/null
+
+          source_root="crucible-station-$version-source"
+          source_archive="$source_root.tar.gz"
+          station_archive="station-$version.tar"
+          standard_archive="crucible-station-host-standard-$core_version-linux-x86_64.tar.gz"
+          campaign_archive="crucible-station-host-campaign-$core_version-linux-x86_64.tar.gz"
+          draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,assets)"
+          jq -e --arg tag "$TAG" '.tagName == $tag and .isDraft == true' <<< "$draft" >/dev/null
+          expected="$(printf '%s\n' "$source_archive" "$station_archive" "$standard_archive" "$campaign_archive" SHA256SUMS | LC_ALL=C sort)"
+          actual="$(jq -r '.assets[].name' <<< "$draft" | LC_ALL=C sort)"
+          test "$actual" = "$expected"
+
+          mkdir "$stage/assets"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$stage/assets"
+          (
+            cd "$stage/assets"
+            test "$(sha256sum SHA256SUMS | cut -d ' ' -f 1)" = "$approved_checksums"
+            sha256sum "$source_archive" "$station_archive" "$standard_archive" "$campaign_archive" | cmp - SHA256SUMS
+            tar -xOzf "$source_archive" "$source_root/HOST-SOURCE-MANIFEST.json" | cmp - "$stage/host-source.json"
+          )
+
+          git show "$commit:CHANGELOG.md" | awk -v heading="## $version" '
+            index($0, heading " ") == 1 || $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' > "$stage/notes.md"
+          grep -q '[^[:space:]]' "$stage/notes.md"
+
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + ":" + .object.sha')" = "tag:$tag_object"
+          current="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,assets)"
+          draft_identity() {
+            jq -cS '{tagName, isDraft, assets: ([.assets[] |
+              {id, apiUrl, name, size, digest, updatedAt}] | sort_by(.name))}'
+          }
+          test "$(draft_identity <<< "$current")" = "$(draft_identity <<< "$draft")"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft=false \
+            --prerelease --title "Crucible Station $version" --notes-file "$stage/notes.md"

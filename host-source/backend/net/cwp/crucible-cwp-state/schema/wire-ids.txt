@@ -1,0 +1,11 @@
+# Snapshot/Input/Ack assignments match the product table at salt=0.
+# Message numbers 19-23 and component numbers 1-9 are reserved for the product types.
+message 16 core.Snapshot
+message 17 core.Input
+message 18 core.Ack
+message 24 core.RequestFull
+message 25 core.Command
+message 26 core.Controlled
+component 10 core.Map
+component 11 core.LocalTransform
+component 12 core.Motion

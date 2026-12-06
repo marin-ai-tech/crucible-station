@@ -1,0 +1,130 @@
+extension station.round 1.0
+
+# Round state and round results of the own Station client (add-station-round-results).
+# A separate optional extension next to station.hud, station.crew, station.lobby, station.interact,
+# station.world and station.device 1.0. Every record is typed; lists are sequences of typed row
+# messages announced by a header, not strings with separators.
+#
+# Times are whole seconds relative to the moment the server sent the message, like
+# station.lobby JobList.starts_in: a session in the lobby has no controlled entity and no tick of its
+# own to compare with. The client counts them down or up locally from the receipt.
+#
+# Hidden roles (rule 9): nothing in this extension names a private role or a private objective of
+# another player before the round has ended. RoundResult and its rows are sent only after the end.
+# Text on the wire is IDs, keys and the server's English text; the client localizes the keys.
+
+# Every session, when it is accepted and whenever phase, alert level or evacuation changes.
+# phase: 0 lobby, 1 round running, 2 round ended (results; the next lobby follows).
+# elapsed: seconds since the round start, 0 in the lobby.
+# lobby_in: seconds until the next lobby opens after the results, 0 when not counting.
+# alert_level: the station alert level ID, for example green or red.
+# evac_phase: 0 none, 1 called (counting down), 2 arrived (docked), 3 departed.
+# evac_in: seconds until the next evacuation step (arrival when called, departure when docked),
+# 0 when none.
+message RoundState reliable {
+    round: varuint
+    phase: uint(2)
+    elapsed: varuint
+    lobby_in: varuint
+    alert_level: string
+    evac_phase: uint(2)
+    evac_in: varuint
+}
+
+# Every session, once, when the round has ended; the rows follow in order: players RoundPlayer,
+# objectives RoundObjective, events RoundEvent, departments RoundDepartment, then RoundPersonal to
+# a participant. A newer RoundResult replaces an incomplete earlier one.
+# preset: the round preset ID, for example StationExpanded. map: the map ID.
+# duration: the round length in seconds.
+# end_reason: a key: timer, evacuation, rule, admin, empty.
+# outcome: a key of the crew's outcome, for example crew-evacuated, crew-stranded, station-lost;
+# outcome_text: the server's English sentence, for example "The crew evacuated; the Syndicate
+# completed 2 of 5 objectives."
+# lobby_in: seconds until the next lobby opens.
+# truncated: the server dropped the oldest events above its limit (at most 128 events).
+message RoundResult reliable {
+    round: varuint
+    preset: string
+    map: string
+    duration: varuint
+    end_reason: string
+    outcome: string
+    outcome_text: string
+    lobby_in: varuint
+    players: varuint
+    objectives: varuint
+    events: varuint
+    departments: varuint
+    truncated: bool
+}
+
+# One participant of the ended round. index: 0-based row number, referenced by RoundObjective.
+# name: the character name. job: the job RoleId. role: the revealed role's English name, for
+# example "Crew" or "Syndicate agent"; antagonist: the role is hostile to the crew.
+# llm: the seat was played by a language model agent. you: this row is the receiving session.
+# fate: a key: evacuated, stayed, dead, arrested, left.
+message RoundPlayer reliable {
+    round: varuint
+    index: varuint
+    name: string
+    job: string
+    role: string
+    antagonist: bool
+    llm: bool
+    you: bool
+    fate: string
+}
+
+# One objective of a participant, revealed after the round. player: the RoundPlayer index.
+# key: the objective key; text: the server's English description.
+# completed: the objective was achieved at the round end. status: the server's short English
+# result, for example "Completed", "Arrested 00:55", "On board".
+message RoundObjective reliable {
+    round: varuint
+    player: varuint
+    key: string
+    text: string
+    completed: bool
+    status: string
+}
+
+# One line of the round chronicle, oldest first. at: seconds since the round start.
+# kind: a key: incident-started, incident-resolved, evacuation-called, evacuation-recalled,
+# evacuation-arrived, evacuation-departed, death, revival, alert-changed, role-revealed, round-ended.
+# subject: the character name the line is about, empty when none.
+# detail: an ID or short value, for example the incident target S2, the alert level or a cause.
+# text: the server's English line.
+message RoundEvent reliable {
+    round: varuint
+    index: varuint
+    at: varuint
+    kind: string
+    subject: string
+    detail: string
+    text: string
+}
+
+# One department line. department: a DepartmentId, for example Engineering.
+# metric: a key, for example outages-resolved, crew-alive, arrests, orders-delivered.
+# value, total: the numbers; total 0 means a count without a total.
+# text: the server's English line.
+message RoundDepartment reliable {
+    round: varuint
+    department: string
+    metric: string
+    value: varuint
+    total: varuint
+    text: string
+}
+
+# Owner only: the receiving participant's own round. played: seconds in the round.
+# repairs: long repair actions this participant completed (power panels and the like).
+# uplink_spent: telecrystals spent; 0 without an uplink.
+message RoundPersonal reliable {
+    round: varuint
+    objectives_done: varuint
+    objectives_total: varuint
+    repairs: varuint
+    uplink_spent: varuint
+    played: varuint
+}

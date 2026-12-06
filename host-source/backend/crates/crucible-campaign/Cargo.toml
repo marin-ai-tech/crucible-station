@@ -1,0 +1,16 @@
+[package]
+name = "crucible-campaign"
+description = "File-based campaign storage and a journal of changes between rounds"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rusqlite = { version = "0.43.0", features = ["bundled", "backup"] }
+serde_json = "1.0.154"
+tempfile = "3.27.0"
+
+[lints]
+workspace = true

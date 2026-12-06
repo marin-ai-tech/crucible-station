@@ -1,0 +1,2 @@
+# Optional station.crew 1.0. Message 43 follows the station.hud messages 40–42.
+message 43 station.crew.CrewTask

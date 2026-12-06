@@ -1,0 +1,17 @@
+# Test extension: data and a backend only, no client part.
+# The map `data/maps/testbed.yml` and the tiles `data/tiles.yml` are data of the `map` module;
+# bodies and movement belong to the `physics` module.
+[extension]
+id = "testbed"
+version = "0.1.0"
+core = "^0.2"
+id_prefix = "Test"
+
+[modules]
+require = ["map", "physics", "replication", "damage", "effects", "items", "interaction", "light", "access", "vitals", "status", "substances", "ai", "environment", "combat", "crafting", "roles"]
+
+[content]
+roots = ["data"]
+
+[ignore]
+client_only = ["Sprite"]

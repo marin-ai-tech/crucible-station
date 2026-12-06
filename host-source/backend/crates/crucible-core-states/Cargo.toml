@@ -1,0 +1,22 @@
+[package]
+name = "crucible-core-states"
+description = "Neutral state serializers for core modules, shared by all protocols"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+crucible-damage.workspace = true
+crucible-ecs.workspace = true
+crucible-interaction.workspace = true
+crucible-items.workspace = true
+crucible-replication.workspace = true
+crucible-roles.workspace = true
+crucible-status.workspace = true
+crucible-vitals.workspace = true
+tracing = "0.1.44"

@@ -1,0 +1,57 @@
+extension core 1.6 required
+
+# Neutral map state from crucible-replication.
+component Map {
+    map_id: varuint
+    paused: bool
+}
+
+# Coordinates relative to the parent. ID 0 means no parent.
+component LocalTransform {
+    parent: varuint
+    local_x: fixed(24,64)
+    local_y: fixed(24,64)
+    local_rotation: fixed(18,4096)
+    anchored: bool
+    teleport_count: varuint
+}
+
+# Velocity along the map axes in m/s and angular velocity in rad/s.
+component Motion {
+    velocity_x: fixed(24,256)
+    velocity_y: fixed(24,256)
+    angular_velocity: fixed(24,256)
+}
+
+message Snapshot unreliable {
+    payload: bytes
+}
+
+# Axes of the product input table, decoded separately from core commands that carry a client tick.
+message Input unreliable {
+    seq: varuint
+    dx: sint(2)
+    dy: sint(2)
+    run: bool
+}
+
+message Ack unreliable {
+    tick: varuint
+}
+
+message RequestFull reliable {}
+
+# Button transition. function: 0 up, 1 down, 2 left, 3 right, 4 walk.
+message Command reliable {
+    tick: uint(32)
+    subTick: uint(16)
+    sequence: varuint
+    function: uint(3)
+    down: bool
+}
+
+# Assignment of the controlled entity at a server tick. entity=0 means detach.
+message Controlled reliable {
+    tick: varuint
+    entity: varuint
+}

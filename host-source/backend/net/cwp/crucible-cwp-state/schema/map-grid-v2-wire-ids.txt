@@ -1,0 +1,5 @@
+# Optional grid.chunks 2.0. Component 14 follows the 1.0 MapGrid (13) and messages 27–28 follow
+# core.Controlled (26), inside the room station.hud left for core and grid growth.
+component 14 grid.chunks.GridManifest
+message 27 grid.chunks.Catalogue
+message 28 grid.chunks.ChunkBatch

@@ -1,0 +1,26 @@
+[package]
+name = "crucible-environment"
+description = "Cell environments, material and heat exchange, and exposure"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crucible-damage.workspace = true
+crucible-ecs.workspace = true
+crucible-ext.workspace = true
+crucible-interaction.workspace = true
+crucible-items.workspace = true
+crucible-loop.workspace = true
+crucible-map.workspace = true
+crucible-physics.workspace = true
+crucible-players.workspace = true
+crucible-proto.workspace = true
+crucible-replication.workspace = true
+crucible-substances.workspace = true
+crucible-vitals.workspace = true
+
+[lints]
+workspace = true

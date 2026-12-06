@@ -1,0 +1,20 @@
+extension station.crew 1.0
+
+# Crew task tracker of the own Station client (add-station-crew-duties).
+# A separate optional extension next to station.hud 1.0: optional extensions are accepted only
+# with the exact major, minor and fingerprint, so a station.hud 1.1 would cut every 1.0 client
+# off the whole HUD.
+
+# Owner only. The current task of the controlled character: the standing duty of its job, or the
+# task of the earliest active round incident its job answers for.
+# source: 0 duty, 1 incident.
+# key: localization key, "duty-<RoleId>" or "task-<incident>".
+# args: newline-separated name=value lines for the placeholders of the key, for example target=S2.
+# objective and steps: the server's English text with args filled in; steps newline-separated.
+message CrewTask reliable {
+    source: uint(2)
+    key: string
+    args: string
+    objective: string
+    steps: string
+}

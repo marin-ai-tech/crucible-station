@@ -1,0 +1,17 @@
+# Tile definitions of the testbed extension (kind `tile`, core fields from crucible-map `register_tile_kind`).
+# The core assigns numeric IDs: the empty tile (`empty: true`) is 0, the rest follow prototype IDs.
+
+- type: tile
+  id: TestEmpty
+  name: test-tile-empty
+  empty: true
+
+- type: tile
+  id: TestPlating
+  name: test-tile-plating
+  isSubfloor: true
+
+- type: tile
+  id: TestFloor
+  name: test-tile-floor
+  baseTurf: TestPlating

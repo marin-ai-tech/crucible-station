@@ -1,0 +1,24 @@
+[package]
+name = "crucible-device-network"
+description = "Deterministic server-side device port routing foundation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crucible-ecs.workspace = true
+crucible-ext.workspace = true
+crucible-loop.workspace = true
+crucible-proto.workspace = true
+crucible-access.workspace = true
+crucible-interaction.workspace = true
+crucible-replication.workspace = true
+crucible-physics.workspace = true
+crucible-players.workspace = true
+crucible-environment.workspace = true
+crucible-map.workspace = true
+
+[lints]
+workspace = true

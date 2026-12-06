@@ -1,0 +1,166 @@
+# Neutral AI fixture and shared Testbed operations.
+
+- type: aiBudget
+  id: TestAiBudgets
+  planPerTick: 4
+  pathPerTick: 128
+
+- type: aiFaction
+  id: TestHunterFaction
+  relations:
+    TestTargetFaction: hostile
+- type: aiFaction
+  id: TestTargetFaction
+- type: aiFaction
+  id: TestNeutralFaction
+
+- type: aiTask
+  id: TestPursue
+  methods:
+  - when: target
+    steps:
+    - operator: approach
+      range: 1.2
+    - operator: contact
+      range: 1.2
+      effect:
+        effects:
+        - !type:TestAiImpact
+          amount: 200
+  - when: noTarget
+    steps:
+    - operator: wait
+      ticks: 1
+
+- type: aiTask
+  id: TestOrdered
+  methods:
+  - when: noTarget
+    steps:
+    - operator: wait
+      ticks: 2
+  - when: target
+    steps:
+    - task: TestTwoContacts
+- type: aiTask
+  id: TestTwoContacts
+  methods:
+  - steps:
+    - operator: contact
+      range: 1.5
+      effect:
+        effects:
+        - !type:TestAddValue
+          value: 3
+    - operator: contact
+      range: 1.5
+      effect:
+        effects:
+        - !type:TestMultiplyValue
+          value: 2
+
+- type: aiTask
+  id: TestRecursive
+  methods:
+  - when: target
+    steps:
+    - operator: contact
+      range: 1.5
+      effect:
+        effects:
+        - !type:TestAiImpact
+          amount: 100
+    - task: TestRecursive
+
+- type: aiTask
+  id: TestBrief
+  methods:
+  - when: visibleTarget
+    steps:
+    - operator: contact
+      range: 1.5
+      effect:
+        effects:
+        - !type:TestAiImpact
+          amount: 200
+
+- type: statusDefinition
+  id: TestNoConsciousAI
+  durationTicks: 60
+  blockedActions: [consciousness]
+
+- type: entity
+  id: TestAiRunner
+  parent: TestHuman
+  components:
+  - type: AiFactions
+    factions: [TestHunterFaction]
+  - type: AiController
+    task: TestPursue
+    memoryTicks: 90
+    replanTicks: 3
+  - type: TestAiProbe
+
+- type: entity
+  id: TestAiOrdered
+  parent: TestAiRunner
+  components:
+  - type: AiController
+    task: TestOrdered
+    replanTicks: 60
+
+- type: entity
+  id: TestAiBounded
+  parent: TestAiRunner
+  components:
+  - type: AiController
+    task: TestRecursive
+    planNodes: 3
+    replanTicks: 2
+
+- type: entity
+  id: TestAiBrief
+  parent: TestAiRunner
+  components:
+  - type: AiController
+    task: TestBrief
+    replanTicks: 60
+
+- type: entity
+  id: TestAiShortMemory
+  parent: TestAiRunner
+  components:
+  - type: AiController
+    task: TestPursue
+    memoryTicks: 6
+
+- type: entity
+  id: TestAiTinyPath
+  parent: TestAiRunner
+  components:
+  - type: AiController
+    task: TestPursue
+    pathNodes: 1
+
+- type: entity
+  id: TestAiAvoidPlating
+  parent: TestAiRunner
+  components:
+  - type: AiController
+    task: TestPursue
+    blockedTiles: [TestPlating]
+
+- type: entity
+  id: TestAiTarget
+  parent: TestVitalActor
+  components:
+  - type: AiFactions
+    factions: [TestTargetFaction]
+  - type: TestEffectValue
+
+- type: entity
+  id: TestAiNeutral
+  parent: TestVitalActor
+  components:
+  - type: AiFactions
+    factions: [TestNeutralFaction]

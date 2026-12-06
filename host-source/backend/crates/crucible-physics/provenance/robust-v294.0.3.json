@@ -1,0 +1,1980 @@
+{
+ "name": "RobustToolbox",
+ "ref": "v294.0.3",
+ "cutoff": "2019-03-13T12:00:00Z",
+ "pathspecs": [
+  "Robust.Shared/Physics",
+  "Robust.Shared.Maths/Angle.cs",
+  "Robust.Shared.Maths/Direction.cs",
+  "Robust.Shared.Maths/Box2.cs",
+  "Robust.Shared.Maths/MathHelper.cs"
+ ],
+ "summary": {
+  "files": 101,
+  "mit": 85,
+  "gray": 3,
+  "gpl": 10,
+  "foreign": 3,
+  "notice": 37,
+  "noticeMit": 32,
+  "review": 0
+ },
+ "results": [
+  {
+   "file": "Robust.Shared.Maths/Angle.cs",
+   "born": "2017-08-12",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 353,
+   "substantive": 220,
+   "pre": 135,
+   "preSubstantive": 82,
+   "preAuthors": [
+    [
+     "Acruid",
+     78
+    ],
+    [
+     "Centronias",
+     4
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared.Maths/Box2.cs",
+   "born": "2018-01-26",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 641,
+   "substantive": 399,
+   "pre": 86,
+   "preSubstantive": 26,
+   "preAuthors": [
+    [
+     "Acruid",
+     26
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared.Maths/Direction.cs",
+   "born": "2017-08-12",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 292,
+   "substantive": 208,
+   "pre": 58,
+   "preSubstantive": 35,
+   "preAuthors": [
+    [
+     "Acruid",
+     35
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared.Maths/MathHelper.cs",
+   "born": "2018-01-26",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "the OpenTK Team"
+     ],
+     "source": null,
+     "line": 3,
+     "via": "text"
+    }
+   ],
+   "total": 776,
+   "substantive": 506,
+   "pre": 266,
+   "preSubstantive": 180,
+   "preAuthors": [
+    [
+     "Acruid",
+     167
+    ],
+    [
+     "Centronias",
+     12
+    ],
+    [
+     "clusterfack",
+     1
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared/Physics/B2DynamicTree.cs",
+   "born": "2020-02-06",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 2546,
+   "substantive": 1576,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/BodyType.cs",
+   "born": "2019-09-03",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 36,
+   "substantive": 25,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/BroadPhase/DynamicTreeBroadPhase.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 200,
+   "substantive": 96,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/BroadphaseComponent.cs",
+   "born": "2021-07-21",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 32,
+   "substantive": 21,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/ClipVertex.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 35,
+   "substantive": 27,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/CollisionManager.Circles.cs",
+   "born": "2022-05-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 35,
+   "substantive": 18,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/CollisionManager.cs",
+   "born": "2022-05-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 188,
+   "substantive": 121,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/CollisionManager.EdgeCircle.cs",
+   "born": "2022-05-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 149,
+   "substantive": 106,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/CollisionManager.EdgePolygon.cs",
+   "born": "2022-05-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 341,
+   "substantive": 207,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/CollisionManager.Overlap.cs",
+   "born": "2022-05-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 48,
+   "substantive": 32,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/CollisionManager.PolygonCircle.cs",
+   "born": "2022-05-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 135,
+   "substantive": 82,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/CollisionManager.Polygons.cs",
+   "born": "2022-05-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 23,
+     "via": "text"
+    }
+   ],
+   "total": 270,
+   "substantive": 179,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/DistanceInput.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 37,
+   "substantive": 32,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/DistanceManager.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 191,
+   "substantive": 133,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/DistanceProxy.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 835,
+   "substantive": 590,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/IManifoldManager.cs",
+   "born": "2022-05-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 40,
+   "substantive": 27,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/InternalPhysicsHull.cs",
+   "born": "2023-04-22",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 350,
+   "substantive": 197,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/Manifold.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 289,
+   "substantive": 185,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/PointState.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 50,
+   "substantive": 41,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/Shapes/ChainShape.cs",
+   "born": "2023-10-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 177,
+   "substantive": 103,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/Shapes/EdgeShape.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 162,
+   "substantive": 100,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/Shapes/IPhysShape.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 44,
+   "substantive": 28,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/Shapes/PhysShapeAabb.cs",
+   "born": "2019-09-03",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 105,
+   "substantive": 52,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/Shapes/PhysShapeCircle.cs",
+   "born": "2019-09-03",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 97,
+   "substantive": 47,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/Shapes/PolygonShape.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 388,
+   "substantive": 225,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Collision/SimplexCache.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 48,
+   "substantive": 39,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/CollisionRay.cs",
+   "born": "2020-02-06",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 106,
+   "substantive": 61,
+   "pre": 65,
+   "preSubstantive": 40,
+   "preAuthors": [
+    [
+     "Acruid",
+     40
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared/Physics/Components/FixturesChangeComponent.cs",
+   "born": "2024-08-25",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 17,
+   "substantive": 7,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Components/JointRelayTargetComponent.cs",
+   "born": "2023-05-27",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 16,
+   "substantive": 7,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Components/PhysicsComponent.Collision.cs",
+   "born": "2011-10-07",
+   "history": "gray",
+   "klass": "gray",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 12,
+   "substantive": 5,
+   "pre": 2,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Components/PhysicsComponent.Physics.cs",
+   "born": "2011-09-22",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 267,
+   "substantive": 214,
+   "pre": 11,
+   "preSubstantive": 11,
+   "preAuthors": [
+    [
+     "Acruid",
+     11
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared/Physics/Components/PhysicsComponentState.cs",
+   "born": "2013-07-07",
+   "history": "gray",
+   "klass": "gray",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 149,
+   "substantive": 96,
+   "pre": 3,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/ComponentTreeEntry.cs",
+   "born": "2022-06-04",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 57,
+   "substantive": 27,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Controllers/VirtualController.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 89,
+   "substantive": 44,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/DebugDrawingHandle.cs",
+   "born": "2020-01-13",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 21,
+   "substantive": 11,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Contacts/Contact.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "foreign",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Ms-PL",
+     "verdict": "foreign",
+     "holders": [
+      "Kastellanos Nikolaos",
+      "Ian Qvist"
+     ],
+     "source": null,
+     "line": 3,
+     "via": "text"
+    },
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 8,
+     "via": "text"
+    }
+   ],
+   "total": 507,
+   "substantive": 336,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Contacts/ContactPositionConstraint.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 67,
+   "substantive": 43,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Contacts/ContactVelocityConstraint.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 82,
+   "substantive": 52,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Fixture.cs",
+   "born": "2021-02-28",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 208,
+   "substantive": 153,
+   "pre": 4,
+   "preSubstantive": 3,
+   "preAuthors": [
+    [
+     "Acruid",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/FixtureProxy.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 69,
+   "substantive": 50,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Joints/DistanceJoint.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 592,
+   "substantive": 411,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Joints/FrictionJoint.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 335,
+   "substantive": 225,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Joints/Joint.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 357,
+   "substantive": 249,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Joints/JointEdge.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 57,
+   "substantive": 45,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Joints/MouseJoint.cs",
+   "born": "2022-05-12",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 315,
+   "substantive": 200,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Joints/PrismaticJoint.cs",
+   "born": "2021-11-11",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 657,
+   "substantive": 459,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Joints/RevoluteJoint.cs",
+   "born": "2021-08-18",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 521,
+   "substantive": 358,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Joints/WeldJoint.cs",
+   "born": "2021-11-11",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 403,
+   "substantive": 264,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/MassData.cs",
+   "born": "2021-11-10",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 39,
+   "substantive": 24,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/PhysicsIsland.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    },
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 42,
+     "via": "text"
+    }
+   ],
+   "total": 168,
+   "substantive": 140,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Dynamics/Sweep.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 98,
+   "substantive": 71,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/DynamicTree.cs",
+   "born": "2020-02-06",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 387,
+   "substantive": 217,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/DynamicTree.Proxy.cs",
+   "born": "2020-02-06",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 70,
+   "substantive": 37,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Events/CollisionChangeEvent.cs",
+   "born": "2020-06-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 25,
+   "substantive": 12,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Events/CollisionLayerChangeEvent.cs",
+   "born": "2020-06-08",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 19,
+   "substantive": 8,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Events/EndCollideEvent.cs",
+   "born": "2022-09-14",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 41,
+   "substantive": 27,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Events/MassChangedEvent.cs",
+   "born": "2024-07-06",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 28,
+   "substantive": 19,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Events/PhysicsBodyStatusChangedEvent.cs",
+   "born": "2026-06-27",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 13,
+   "substantive": 8,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Events/PhysicsBodyTypeChangedEvent.cs",
+   "born": "2022-09-14",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 33,
+   "substantive": 20,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Events/PreventCollideEvent.cs",
+   "born": "2022-09-14",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 62,
+   "substantive": 46,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Events/StartCollideEvent.cs",
+   "born": "2022-09-14",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 57,
+   "substantive": 37,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/FixturesComponent.cs",
+   "born": "2021-12-01",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 43,
+   "substantive": 26,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/FixtureSerializer.cs",
+   "born": "2022-11-26",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 92,
+   "substantive": 39,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/IBroadPhase.cs",
+   "born": "2020-01-10",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 117,
+   "substantive": 73,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/IslandSolveMessage.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 16,
+   "substantive": 4,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/JointComponent.cs",
+   "born": "2021-10-04",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 42,
+   "substantive": 20,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/JointMessages.cs",
+   "born": "2021-06-05",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 59,
+   "substantive": 34,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/PhysicsConstants.cs",
+   "born": "2021-09-01",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 41,
+   "substantive": 26,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/PhysicsHull.cs",
+   "born": "2025-03-03",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 13,
+   "substantive": 4,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/PhysicsWakeEvent.cs",
+   "born": "2022-04-23",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 10,
+   "substantive": 4,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Ray.cs",
+   "born": "2018-03-09",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 173,
+   "substantive": 101,
+   "pre": 138,
+   "preSubstantive": 73,
+   "preAuthors": [
+    [
+     "Acruid",
+     73
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared/Physics/RayCastResults.cs",
+   "born": "2018-03-09",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 31,
+   "substantive": 17,
+   "pre": 15,
+   "preSubstantive": 6,
+   "preAuthors": [
+    [
+     "Acruid",
+     6
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared/Physics/Shapes/Polygon.cs",
+   "born": "2024-08-27",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 279,
+   "substantive": 163,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Shapes/SlimPolygon.cs",
+   "born": "2025-03-20",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 183,
+   "substantive": 105,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/FixturesChangeSystem.cs",
+   "born": "2024-08-25",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 55,
+   "substantive": 31,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/FixtureSystem.cs",
+   "born": "2021-12-01",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 416,
+   "substantive": 238,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/FixtureSystem.Shapes.cs",
+   "born": "2021-08-29",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 201,
+   "substantive": 134,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/RayCastSystem.cs",
+   "born": "2024-12-16",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 476,
+   "substantive": 309,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/RayCastSystem.Geometry.cs",
+   "born": "2024-12-16",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 762,
+   "substantive": 450,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedBroadphaseSystem.cs",
+   "born": "2021-07-21",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 684,
+   "substantive": 428,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedJointSystem.cs",
+   "born": "2021-10-04",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 648,
+   "substantive": 382,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedJointSystem.Relay.cs",
+   "born": "2023-05-27",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 155,
+   "substantive": 75,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Components.cs",
+   "born": "2022-01-25",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 905,
+   "substantive": 523,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Contacts.cs",
+   "born": "2022-09-14",
+   "history": "mit",
+   "klass": "foreign",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Ms-PL",
+     "verdict": "foreign",
+     "holders": [
+      "Kastellanos Nikolaos",
+      "Ian Qvist"
+     ],
+     "source": null,
+     "line": 3,
+     "via": "text"
+    },
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 8,
+     "via": "text"
+    }
+   ],
+   "total": 914,
+   "substantive": 581,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.cs",
+   "born": "2013-08-05",
+   "history": "gray",
+   "klass": "gray",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 359,
+   "substantive": 216,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Fixtures.cs",
+   "born": "2022-02-17",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 281,
+   "substantive": 153,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Island.cs",
+   "born": "2022-12-25",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "MIT",
+     "verdict": "notice",
+     "holders": [
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 21,
+     "via": "text"
+    }
+   ],
+   "total": 1100,
+   "substantive": 706,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Map.cs",
+   "born": "2023-07-01",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 44,
+   "substantive": 18,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Queries.cs",
+   "born": "2021-10-10",
+   "history": "gpl",
+   "klass": "gpl",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 676,
+   "substantive": 442,
+   "pre": 22,
+   "preSubstantive": 18,
+   "preAuthors": [
+    [
+     "Acruid",
+     15
+    ],
+    [
+     "spoogemonster",
+     3
+    ]
+   ]
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Shapes.cs",
+   "born": "2023-01-15",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 159,
+   "substantive": 95,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Solver.cs",
+   "born": "2022-12-25",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 884,
+   "substantive": 603,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.Velocities.cs",
+   "born": "2022-03-12",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 270,
+   "substantive": 173,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Systems/SharedPhysicsSystem.World.cs",
+   "born": "2025-05-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": false,
+   "review": false,
+   "header": [],
+   "total": 63,
+   "substantive": 40,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Transform.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 278,
+   "substantive": 166,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Vector4Helpers.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 61,
+   "substantive": 38,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/Vertices.cs",
+   "born": "2021-02-28",
+   "history": "mit",
+   "klass": "mit",
+   "notice": true,
+   "review": false,
+   "header": [
+    {
+     "license": "Zlib",
+     "verdict": "notice",
+     "holders": [
+      "Ian Qvist",
+      "Erin Catto"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 79,
+   "substantive": 50,
+   "pre": 2,
+   "preSubstantive": 0,
+   "preAuthors": []
+  },
+  {
+   "file": "Robust.Shared/Physics/VerticesSimplifier.cs",
+   "born": "2021-08-15",
+   "history": "mit",
+   "klass": "foreign",
+   "notice": false,
+   "review": false,
+   "header": [
+    {
+     "license": "Ms-PL",
+     "verdict": "foreign",
+     "holders": [
+      "Ian Qvist"
+     ],
+     "source": null,
+     "line": 1,
+     "via": "text"
+    }
+   ],
+   "total": 165,
+   "substantive": 91,
+   "pre": 0,
+   "preSubstantive": 0,
+   "preAuthors": []
+  }
+ ]
+}

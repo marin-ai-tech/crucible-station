@@ -1,0 +1,106 @@
+- type: roleDepartment
+  id: TestWorkshop
+- type: slotCategory
+  id: TestRoleBadgeSlot
+- type: slotCategory
+  id: TestRoleToolSlot
+- type: inventoryTemplate
+  id: TestRoleInventory
+  slots:
+  - id: badge
+    category: TestRoleBadgeSlot
+  - id: tool
+    category: TestRoleToolSlot
+- type: entity
+  id: TestRoleBody
+  parent: TestHuman
+  components:
+  - type: Inventory
+    template: TestRoleInventory
+- type: entity
+  id: TestRoleObserverBody
+  components:
+  - type: TestLabel
+    text: observer
+- type: entity
+  id: TestRoleBadge
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [TestRoleBadgeSlot]
+- type: entity
+  id: TestRoleTool
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [TestRoleToolSlot]
+- type: role
+  id: TestTechnician
+  department: TestWorkshop
+  body: TestRoleBody
+  requirements: { training: 1 }
+  equipment: { badge: TestRoleBadge, tool: TestRoleTool }
+- type: role
+  id: TestVisitor
+  body: TestRoleBody
+- type: role
+  id: TestBadKit
+  body: TestRoleBody
+  equipment: { badge: TestRoleBadge, tool: TestRoleBadge }
+- type: role
+  id: TestOtherRole
+  body: TestRoleBody
+- type: role
+  id: TestBadNestedKit
+  body: TestRoleBody
+  equipment: {badge: TestRoleBadge}
+  equipmentContents:
+    badge: {document: TestRoleBadge}
+- type: roleObserver
+  id: TestObservation
+  body: TestRoleObserverBody
+  actions: [watch, follow]
+- type: roleSlotSet
+  id: TestBerthVacancies
+  observer: TestObservation
+  slots:
+  - role: TestTechnician
+    capacity: 1
+  - role: TestVisitor
+  - role: TestBadKit
+    capacity: 1
+  - role: TestBadNestedKit
+    capacity: 1
+- type: entity
+  id: TestRolesHub
+  components:
+  - type: RoleHub
+    key: test-berth
+    slotSet: TestBerthVacancies
+- type: entity
+  id: TestRolesStart
+  components:
+  - type: RoleSpawnPoint
+    hub: test-berth
+    kind: start
+- type: entity
+  id: TestRolesLate
+  components:
+  - type: RoleSpawnPoint
+    hub: test-berth
+    kind: lateJoin
+- type: entity
+  id: TestRolesTechnicianLate
+  components:
+  - type: RoleSpawnPoint
+    hub: test-berth
+    kind: lateJoin
+    role: TestTechnician
+- type: entity
+  id: TestRolesObserve
+  components:
+  - type: RoleSpawnPoint
+    hub: test-berth
+    kind: observe

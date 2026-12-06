@@ -1,0 +1,18 @@
+{
+  "room": "engineering",
+  "role": "ChiefEngineer",
+  "spawn": [14, 28],
+  "glass": [13, 25],
+  "approach": [14, 24],
+  "launch": [14, 25],
+  "roomCell": [15, 25],
+  "buffer": [16, 25],
+  "supply": [15, 24],
+  "feeder": [14, 23],
+  "feederTurns": [[15, 23], [15, 24], [15, 25]],
+  "fixtureSources": {
+    "pane": "content/station/prototypes/pressure-window.yml",
+    "fragment": "content/station/prototypes/grand-breach-recovery.yml",
+    "distro": "content/station/prototypes/grand-breach-recovery.yml"
+  }
+}

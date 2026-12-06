@@ -1,0 +1,80 @@
+[package]
+name = "crucible-server"
+default-run = "crucible-server"
+description = "Crucible server with a setting extension, core modules, and the Robust and CWP adapters"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "crucible-server"
+path = "src/main.rs"
+
+[[bin]]
+name = "crucible-plugin-tick-lab"
+path = "src/bin/plugin_tick_lab.rs"
+required-features = ["plugin-tick-lab"]
+
+[features]
+default = []
+campaign-testbed = ["dep:ext-testbed"]
+plugin-tick-lab = ["dep:cc", "dep:crucible-combat", "dep:crucible-crafting", "dep:crucible-device-network", "dep:crucible-light", "dep:crucible-power-grid", "dep:crucible-proto", "dep:crucible-testkit", "dep:crucible-transport", "dep:crucible-robust-content", "dep:crucible-robust-net", "dep:crucible-schema", "dep:ext-testbed", "dep:zstd"]
+
+[build-dependencies]
+cc = { version = "1.11.2", optional = true }
+
+[dependencies]
+crucible-access.workspace = true
+crucible-admin = { path = "../admin" }
+crucible-agent-gateway = { path = "../../net/agent/crucible-agent-gateway" }
+crucible-ai.workspace = true
+crucible-campaign.workspace = true
+crucible-combat = { workspace = true, optional = true }
+crucible-comms.workspace = true
+crucible-core-states.workspace = true
+crucible-crafting = { workspace = true, optional = true }
+crucible-cwp.workspace = true
+crucible-cwp-state = { path = "../../net/cwp/crucible-cwp-state" }
+crucible-damage.workspace = true
+crucible-device-network = { path = "../../crates/crucible-device-network", optional = true }
+crucible-ecs.workspace = true
+crucible-environment.workspace = true
+crucible-ext.workspace = true
+crucible-interaction.workspace = true
+crucible-items.workspace = true
+crucible-loc.workspace = true
+crucible-light = { workspace = true, optional = true }
+crucible-loop.workspace = true
+crucible-map.workspace = true
+crucible-physics.workspace = true
+crucible-players.workspace = true
+crucible-power-grid = { workspace = true, optional = true }
+crucible-proto = { workspace = true, optional = true }
+crucible-replication.workspace = true
+crucible-robust-content = { workspace = true, optional = true }
+crucible-robust-net = { workspace = true, optional = true }
+crucible-robust-state.workspace = true
+crucible-roles.workspace = true
+crucible-rounds.workspace = true
+crucible-schema = { workspace = true, optional = true }
+crucible-status.workspace = true
+crucible-substances.workspace = true
+crucible-testkit = { workspace = true, optional = true }
+crucible-transport = { path = "../../crates/crucible-transport", optional = true }
+crucible-vitals.workspace = true
+ext-testbed = { path = "../../extensions/ext-testbed", optional = true }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+# SHA-256 of the content zip for the SS14 launcher (`launcher`). License: MIT OR Apache-2.0.
+sha2 = "0.10"
+# HTTP server of the SS14 launcher (`launcher`), as in `crucible-admin`. License: MIT OR Apache-2.0.
+tiny_http = "0.12"
+tracing = "0.1.44"
+# Server log to stdout. License: MIT.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+zstd = { version = "0.13", optional = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,47 @@
+[package]
+name = "crucible-robust-state"
+description = "Robust game state: PlayerStateFrame -> GameState, connection and lobby"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crucible-comms.workspace = true
+crucible-combat.workspace = true
+crucible-core-states.workspace = true
+crucible-crafting.workspace = true
+crucible-damage.workspace = true
+crucible-ecs.workspace = true
+crucible-environment.workspace = true
+crucible-ext.workspace = true
+crucible-interaction.workspace = true
+crucible-items.workspace = true
+crucible-light.workspace = true
+crucible-loc.workspace = true
+crucible-loop.workspace = true
+crucible-map.workspace = true
+crucible-physics.workspace = true
+crucible-players.workspace = true
+crucible-replication.workspace = true
+crucible-roles.workspace = true
+crucible-rounds.workspace = true
+crucible-robust-content.workspace = true
+crucible-robust-net.workspace = true
+crucible-schema.workspace = true
+crucible-status.workspace = true
+crucible-substances.workspace = true
+crucible-vitals.workspace = true
+base64 = "0.22.1"
+# Serializer string package hash and guest UserId (BLAKE2b). License: MIT OR Apache-2.0.
+blake2 = "0.10"
+# Serializer string package compression (a single zstd frame). License: MIT; libzstd is BSD.
+zstd = "0.13"
+# Structured disconnect reason (JSON, robust-protocol §12.4).
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tracing = "0.1.44"
+
+[lints]
+workspace = true

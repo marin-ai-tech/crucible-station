@@ -1,0 +1,9 @@
+- type: entity
+  id: TestVitalActor
+  components:
+    - type: Transform
+    - type: Damageable
+    - type: Vitals
+      criticalAt: 100
+      deadAt: 200
+      criticalActions: [rest]

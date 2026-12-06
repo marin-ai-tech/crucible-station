@@ -1,0 +1,11 @@
+# Optional station.device 1.0. Components 41–42 follow station.world (38–40); messages 61–67 follow
+# station.interact (47–60).
+component 41 station.device.PanelWindow
+component 42 station.device.CommsWindow
+message 61 station.device.WindowOpen
+message 62 station.device.WindowClose
+message 63 station.device.CommsAnnounce
+message 64 station.device.CommsCallEvacuation
+message 65 station.device.CommsRecallEvacuation
+message 66 station.device.CommsSetAlert
+message 67 station.device.WindowRefused

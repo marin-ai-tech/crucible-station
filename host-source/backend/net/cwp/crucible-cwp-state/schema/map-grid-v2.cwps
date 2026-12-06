@@ -1,0 +1,48 @@
+extension grid.chunks 2.0
+
+# Streamed tile grids (add-cwp-mapgrid-deltas). Unlike 1.0, the snapshot carries only a small
+# manifest per grid entity. Tiles travel as keyed chunk records in reliable ordered ChunkBatch
+# messages, so a grid of any size streams within the 16 KiB field limit, and a tile change sends
+# only its chunk. A server may declare 1.0 and 2.0 together; a peer negotiates one of them.
+
+# Snapshot record of a grid entity whose chunks this peer's stream holds.
+# revision: the stream revision of the last ChunkBatch applied to this grid before the snapshot.
+# chunk_count: the number of nonempty chunks at that revision.
+# A receiver holding a lower revision has not received the grid of this snapshot yet.
+component GridManifest {
+    chunk_size: uint(8)
+    revision: varuint
+    chunk_count: varuint
+}
+
+# The session's tile catalogue, sent once before the first ChunkBatch. Same canonical bytes as
+# the 1.0 tile_catalogue field: count, then ascending (type:u32, utf8_name:bytes). Type 0 is void.
+# Names are unique and 1–255 bytes; the field is at most 16 KiB.
+message Catalogue reliable {
+    tiles: bytes
+}
+
+# One atomic change of one grid entity. A receiver applies all of it or nothing.
+# kind: 0 update, 1 reset, 2 drop.
+#   update: base must equal the revision the receiver holds for the entity.
+#   reset: base is 0; replaces any held state of the entity with an empty grid of chunk_size
+#          and then applies the entries. Later updates complete a grid larger than one batch.
+#   drop: base must equal the held revision; the receiver forgets the grid. replace and remove
+#         are empty.
+# revision: strictly greater than any revision this stream sent before, for every entity.
+# chunk_size: 1–32; an update or drop repeats the held size.
+# replace: count, then ascending signed (x, y) chunk keys (CWP sint(32)) with exactly
+#   chunk_size² row-major tiles (type:u32, flags:u8, variant:u8, rotation_mirroring:u8).
+#   Each replaced chunk has a nonvoid tile whose type is in the catalogue.
+# remove: count, then ascending signed (x, y) chunk keys of held chunks that are now empty.
+# A key appears at most once in replace and remove together. Each field is at most 16 KiB.
+# An omitted chunk is unchanged.
+message ChunkBatch reliable {
+    entity: varuint
+    kind: uint(2)
+    base: varuint
+    revision: varuint
+    chunk_size: uint(8)
+    replace: bytes
+    remove: bytes
+}

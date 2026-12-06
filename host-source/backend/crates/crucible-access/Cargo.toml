@@ -1,0 +1,24 @@
+[package]
+name = "crucible-access"
+description = "Access checks, locks and opening states"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crucible-crafting.workspace = true
+crucible-ecs.workspace = true
+crucible-ext.workspace = true
+crucible-interaction.workspace = true
+crucible-items.workspace = true
+crucible-loop.workspace = true
+crucible-map.workspace = true
+crucible-physics.workspace = true
+crucible-players.workspace = true
+crucible-proto.workspace = true
+crucible-replication.workspace = true
+
+[lints]
+workspace = true

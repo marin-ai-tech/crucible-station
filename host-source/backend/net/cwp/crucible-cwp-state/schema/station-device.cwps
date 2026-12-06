@@ -1,0 +1,109 @@
+extension station.device 1.0
+
+# Device windows of the own Station client (add-station-device-windows).
+# A separate optional extension next to station.hud, station.crew, station.lobby, station.interact
+# and station.world 1.0. Every window kind has its own typed record; there is no generic envelope
+# with a kind and name=value strings. New window kinds (APC, power monitor, medical...) go to new
+# records of the extensions of their areas (station.power 1.0, station.medical 1.0...), not to a
+# station.device 1.1.
+#
+# A window is a server lease: the server opens it on WindowOpen when the controlled entity may use
+# the device, keeps it while the entity stays within reach and the device's own rules allow, and
+# closes it on WindowClose, on leaving reach, on losing control or when the device's own lease ends.
+# The open window is the owner's record on the controlled entity; a closed window is the record's
+# removal. At most one window is open per controlled entity; opening another closes the first.
+#
+# Client requests (WindowOpen .. CommsSetAlert) carry tick and sequence of core.Command: one counter
+# for movement, station.interact intents and these requests; a repeated or older sequence is
+# ignored. A refused request is answered with WindowRefused. Text on the wire is IDs, reason keys
+# and the server's English text; the client localizes the keys.
+
+# Owner only, on the controlled entity, while a power panel window is open.
+# sector: the power sector ID, for example S2. tool: the prototype ID of the tool the repair needs,
+# for example Screwdriver; empty when the panel needs none. tool_held: the active hand holds it.
+# repairing: the owner's repair action on this panel runs now. repair_ticks: the length of the
+# repair action in server ticks.
+component PanelWindow {
+    target: varuint
+    sector: string
+    operational: bool
+    tool: string
+    tool_held: bool
+    repairing: bool
+    repair_ticks: varuint
+}
+
+# Owner only, on the controlled entity, while a communications console window is open.
+# can_*: the owner may do that now (access, round phase, evacuation state).
+# cooldown_end: the tick from which the next announcement is accepted; 0 when it is accepted now.
+# countdown_end: the tick at which the called evacuation arrives; 0 when none is called.
+# alert_level: the station alert level ID, for example green or red.
+# expires: the tick at which the server closes the window unless it is reopened.
+component CommsWindow {
+    target: varuint
+    can_announce: bool
+    cooldown_end: varuint
+    can_call: bool
+    can_recall: bool
+    countdown_end: varuint
+    alert_level: string
+    can_set_alert: bool
+    expires: varuint
+}
+
+# Open the window of the target device. The server picks the window kind from the device.
+message WindowOpen reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+}
+
+# Close the window of the target device.
+message WindowClose reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+}
+
+# Publish a station announcement from the open console window. text: at most the server's
+# announcement length, no control characters, not blank.
+message CommsAnnounce reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+    text: string
+}
+
+# Call the evacuation from the open console window.
+message CommsCallEvacuation reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+}
+
+# Recall the called evacuation from the open console window.
+message CommsRecallEvacuation reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+}
+
+# Set the station alert level from the open console window. level: an alert level ID.
+message CommsSetAlert reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+    level: string
+}
+
+# Owner only. The server refused a request of this extension.
+# request: the refused message name, for example WindowOpen or CommsAnnounce.
+# reason: a reason key: no-character, not-visible, too-far, too-fast, not-a-device, not-open,
+# no-access, cooldown, invalid, refused (the device's own rules said no; text says why).
+# text: the server's English text.
+message WindowRefused reliable {
+    target: varuint
+    request: string
+    reason: string
+    text: string
+}

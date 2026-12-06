@@ -1,0 +1,32 @@
+extension station.world 1.0
+
+# Device state of the Station world for the own Station client (add-station-hands-and-doors).
+# A separate optional extension: station.hud, station.crew, station.lobby and station.interact
+# 1.0 stay as they are. New device kinds go to new records of new extensions, not to a 1.1.
+
+# Every viewer of an access-controlled door.
+# denying: the door refused an opening within the last half second.
+# access: the tags the door's reader requires: alternatives separated by '|', tags of one
+# alternative by '+'; empty when the door has no reader or opens for anyone.
+# allowed: for this viewer's controlled entity and its worn ID: 0 no reader, 1 allowed, 2 denied.
+component Door {
+    open: bool
+    locked: bool
+    welded: bool
+    powered: bool
+    denying: bool
+    access: string
+    allowed: uint(2)
+}
+
+# Every viewer of a power panel. sector: the power sector ID, for example S2.
+component Panel {
+    sector: string
+    operational: bool
+}
+
+# Owner only, on the controlled entity: the access tags of its worn ID, sorted and separated by
+# '+'; empty without an ID.
+component Credential {
+    tags: string
+}

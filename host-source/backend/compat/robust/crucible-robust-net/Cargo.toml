@@ -1,0 +1,20 @@
+[package]
+name = "crucible-robust-net"
+description = "Robust transport: Lidgren port (MIT), bit buffer, network thread"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# `ConnectionId` is the transport connection identifier from the core (player sessions).
+crucible-players.workspace = true
+# Network thread: UDP and channels to the simulation loop. MIT license.
+tokio = { version = "1.47", features = ["rt", "net", "sync", "time", "macros"] }
+# Dual-stack IPv6 and socket buffer sizes (as in Lidgren). License: MIT OR Apache-2.0.
+socket2 = "0.6"
+tracing = "0.1.44"
+
+[lints]
+workspace = true

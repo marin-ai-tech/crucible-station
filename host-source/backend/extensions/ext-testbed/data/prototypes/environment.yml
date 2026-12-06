@@ -1,0 +1,38 @@
+# Original Testbed data; environment units are given in the module schema.
+- type: environmentSubstance
+  id: TestGasAlpha
+  substance: TestAlpha
+  heatCapacity: 1
+- type: environmentSubstance
+  id: TestGasBeta
+  substance: TestBeta
+  heatCapacity: 1
+- type: environmentProfile
+  id: TestBreather
+  breathSubstance: TestAlpha
+  minBreathFraction: 0.25
+  minBreathPressure: 30
+  minPressure: 60
+  maxPressure: 200
+  minTemperature: 250
+  maxTemperature: 350
+  breathMoles: 0.01
+  exhaleSubstance: TestBeta
+  effectInterval: 2
+  breathDamage: {TestPoint: 2}
+  breathRecovery: {TestPoint: -1}
+  lowPressureDamage: {TestImpact: 1}
+  highPressureDamage: {TestImpact: 3}
+  coldDamage: {TestHeat: 1}
+  hotDamage: {TestHeat: 4}
+- type: entity
+  id: TestEnvironmentActor
+  components:
+  - type: Transform
+  - type: Damageable
+  - type: Vitals
+    criticalAt: 2
+    deadAt: 100
+  - type: EnvironmentExposure
+    profile: TestBreather
+  - type: TestExposureProbe

@@ -1,0 +1,46 @@
+- type: statusDefinition
+  id: TestTimedRestriction
+  durationTicks: 3
+  maxStacks: 2
+  refresh: extend
+  blockedActions: [move, interact, context, do-after]
+
+- type: statusDefinition
+  id: TestResetRestriction
+  durationTicks: 3
+
+- type: actionDefinition
+  id: TestInstantAction
+  cooldownTicks: 3
+  checkCanInteract: true
+  effect:
+    effects:
+    - !type:TestAddValue
+      value: 1
+
+- type: actionDefinition
+  id: TestTargetAction
+  target: entity
+  range: 2
+  cooldownTicks: 3
+  effect:
+    conditions:
+    - !type:TestValueAtLeast
+      value: 1
+    effects:
+    - !type:TestAddValue
+      value: 5
+
+- type: actionDefinition
+  id: TestInterruptedAction
+  target: entity
+  range: 2
+  cooldownTicks: 3
+  effect:
+    effects:
+    - !type:TestAddValue
+      value: 1
+    - !type:TestDeleteTarget
+      queued: true
+    - !type:TestAddValue
+      value: 10

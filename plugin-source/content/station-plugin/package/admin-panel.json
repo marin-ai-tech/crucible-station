@@ -1,0 +1,28 @@
+{
+  "schema": "admin.panel.v1",
+  "title": "Station",
+  "description": "Station roles, departments, and round profiles on the Grand and Classic maps.",
+  "fields": [
+    {
+      "label": "Package version",
+      "source": "package.version"
+    },
+    {
+      "label": "Profiles",
+      "source": "literal",
+      "value": "Grand Greenshift, Classic, evacuation, engineering and antagonist profiles"
+    },
+    {
+      "label": "Round",
+      "source": "host.round_number"
+    },
+    {
+      "label": "Phase",
+      "source": "host.round_phase"
+    },
+    {
+      "label": "Players",
+      "source": "host.player_count"
+    }
+  ]
+}

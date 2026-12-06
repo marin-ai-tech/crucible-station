@@ -1,0 +1,4 @@
+# Optional station.lobby 1.0. Messages 44–46 follow station.crew.CrewTask (43).
+message 44 station.lobby.JobList
+message 45 station.lobby.JobRequest
+message 46 station.lobby.JobResult

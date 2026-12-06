@@ -1,0 +1,171 @@
+# Original neutral profiles and test items.
+- type: combatAmmo
+  id: TestRound
+- type: combatAmmo
+  id: TestIncompatibleRound
+- type: combatMelee
+  id: TestLightStrike
+  range: 1.5
+  arcDegrees: 60
+  intervalTicks: 3
+  blockingMask: 4
+  damage: {TestImpact: 4}
+- type: combatMelee
+  id: TestHeavyStrike
+  range: 2
+  arcDegrees: 100
+  intervalTicks: 5
+  windupTicks: 2
+  blockingMask: 4
+  damage: {TestImpact: 7}
+- type: combatProjectile
+  id: TestBolt
+  speed: 300
+  lifeTicks: 2
+  collisionMask: 6
+  obstacleMask: 4
+  damage: {TestPoint: 16}
+- type: combatProjectile
+  id: TestFaultedBolt
+  entityPrototype: TestFaultedBoltEntity
+  speed: 300
+  lifeTicks: 2
+  collisionMask: 6
+  obstacleMask: 4
+  damage: {TestPoint: 16}
+- type: combatShot
+  id: TestRelease
+  projectile: TestBolt
+  ammunition: TestRound
+  supplierSlot: feeder
+  intervalTicks: 3
+  aimRange: 50
+- type: combatShot
+  id: TestFaultedRelease
+  projectile: TestFaultedBolt
+  ammunition: TestRound
+  supplierSlot: feeder
+  intervalTicks: 3
+  aimRange: 50
+- type: combatGuard
+  id: TestGuardSector
+  arcDegrees: 100
+  kinds: [shot]
+  raisedReduction: {TestPoint: 3}
+  raisedItemPermille: 1000
+- type: combatGuard
+  id: TestGuardAllDirections
+  arcDegrees: 360
+  kinds: [shot]
+  passiveReduction: {TestPoint: 3}
+  raisedReduction: {TestPoint: 3}
+  passiveItemPermille: 500
+  raisedItemPermille: 1000
+- type: combatGuard
+  id: TestGuardAbsorb
+  arcDegrees: 360
+  kinds: [shot]
+  raisedReduction: {TestPoint: 16}
+  raisedItemPermille: 1000
+- type: damageModifierSet
+  id: TestCombatMitigation
+  modifiers:
+  - type: TestPoint
+    coefficient: 0.5
+- type: statusDefinition
+  id: TestCombatRestriction
+  durationTicks: 9
+  blockedActions: [attack, block]
+- type: inventoryTemplate
+  id: TestCombatFeed
+  slots:
+  - id: feeder
+    category: TestCarrySlot
+
+- type: entity
+  id: TestCombatActor
+  parent: TestCargoOwner
+  components:
+  - type: Damageable
+  - type: Vitals
+    criticalAt: 20
+    deadAt: 100
+- type: entity
+  id: TestCombatDefender
+  parent: TestCombatActor
+  components:
+  - type: Damageable
+    modifierSet: TestCombatMitigation
+- type: entity
+  id: TestCombatItem
+  abstract: true
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [TestCarrySlot]
+- type: entity
+  id: TestCombatTool
+  parent: TestCombatItem
+  components:
+  - type: CombatMeleeWeapon
+    light: TestLightStrike
+    heavy: TestHeavyStrike
+- type: entity
+  id: TestCombatLauncher
+  parent: TestCombatItem
+  components:
+  - type: Inventory
+    template: TestCombatFeed
+  - type: CombatRangedWeapon
+    profile: TestRelease
+- type: entity
+  id: TestCombatFaultedLauncher
+  parent: TestCombatLauncher
+  components:
+  - type: CombatRangedWeapon
+    profile: TestFaultedRelease
+- type: entity
+  id: TestCombatSupply
+  parent: TestCombatItem
+  components:
+  - type: CombatAmmoSupply
+    ammunition: TestRound
+    rounds: 3
+- type: entity
+  id: TestCombatWrongSupply
+  parent: TestCombatItem
+  components:
+  - type: CombatAmmoSupply
+    ammunition: TestIncompatibleRound
+    rounds: 3
+- type: entity
+  id: TestCombatEmptySupply
+  parent: TestCombatItem
+  components:
+  - type: CombatAmmoSupply
+    ammunition: TestRound
+    rounds: 0
+- type: entity
+  id: TestFaultedBoltEntity
+  components:
+  - type: TestRejectProjectileStartup
+- type: entity
+  id: TestCombatShield
+  parent: TestCombatItem
+  components:
+  - type: Damageable
+  - type: CombatGuard
+    profile: TestGuardSector
+- type: entity
+  id: TestCombatBroadShield
+  parent: TestCombatShield
+  components:
+  - type: CombatGuard
+    profile: TestGuardAllDirections
+- type: entity
+  id: TestCombatAbsorber
+  parent: TestCombatShield
+  components:
+  - type: CombatGuard
+    profile: TestGuardAbsorb

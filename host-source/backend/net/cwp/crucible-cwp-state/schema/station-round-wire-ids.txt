@@ -1,0 +1,8 @@
+# Optional station.round 1.0. Messages 68–74 follow station.device (61–67); no components.
+message 68 station.round.RoundState
+message 69 station.round.RoundResult
+message 70 station.round.RoundPlayer
+message 71 station.round.RoundObjective
+message 72 station.round.RoundEvent
+message 73 station.round.RoundDepartment
+message 74 station.round.RoundPersonal

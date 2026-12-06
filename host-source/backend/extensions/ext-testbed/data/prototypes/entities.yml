@@ -1,0 +1,101 @@
+# Prototypes of the test extension. The IDs `TestHuman`, `TestCrate`, `TestLamp`, `TestWall`
+# are used by the test map of the map module.
+# Collision layers are numeric masks: 1 is obstacles (walls, crates), 2 is characters.
+
+- type: entity
+  id: TestBaseObject
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Objects/testbed.rsi
+  - type: TestLabel
+    text: object
+
+- type: entity
+  id: TestBaseStructure
+  parent: TestBaseObject
+  abstract: true
+  components:
+  - type: TestSolid
+  - type: TestHealth
+    max: 200
+
+- type: entity
+  id: TestBaseContainer
+  abstract: true
+  components:
+  - type: TestStorage
+    capacity: 10
+
+- type: entity
+  id: TestHuman
+  parent: TestBaseObject
+  name: test human
+  components:
+  - type: TestLabel
+    text: human
+  - type: TestHealth
+    max: 100
+  - type: TestMover
+    speed: 4.5
+  - type: Physics
+    bodyType: KinematicController
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 185
+        layer: [2]
+        mask: [1]
+  - type: InputMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 4.5
+
+- type: entity
+  id: TestCrate
+  parent: [ TestBaseStructure, TestBaseContainer ]
+  name: test crate
+  components:
+  - type: TestStorage
+    capacity: 20
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 50
+        layer: [1]
+        mask: [3]
+
+- type: entity
+  id: TestLamp
+  parent: TestBaseObject
+  name: test lamp
+  components:
+  - type: TestLight
+    radius: 5
+    color: white
+    enabled: true
+
+- type: entity
+  id: TestWall
+  parent: TestBaseStructure
+  name: test wall
+  components:
+  - type: TestHealth
+    max: 1000
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        layer: [1]

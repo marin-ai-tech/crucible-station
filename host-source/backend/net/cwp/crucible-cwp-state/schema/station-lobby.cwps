@@ -1,0 +1,39 @@
+extension station.lobby 1.0
+
+# Job choice of the own Station client (add-station-job-choice).
+# A separate optional extension next to station.hud 1.0 and station.crew 1.0: optional extensions are
+# accepted only with the exact major, minor and fingerprint, so changing either of them would cut
+# their 1.0 clients off. Text on the wire is IDs and reason keys; the client localizes them.
+
+# Owner only. Jobs of the round's station, sent when the session is accepted and whenever the list
+# changes.
+# phase: 0 lobby (a request is the preference for the round start), 1 round running (a request
+# joins the round now), 2 closed (preparation or results; requests are refused).
+# round: the server's round number.
+# starts_in: whole seconds to the round start in the lobby, 0 when there is no running countdown.
+# jobs: one line per job, "<RoleId> <DepartmentId> <free> <total>"; free and total are decimal
+# numbers or "-" for no limit. At most 64 lines.
+message JobList reliable {
+    phase: uint(2)
+    round: varuint
+    starts_in: varuint
+    jobs: string
+}
+
+# Client to server. role: a RoleId of the latest JobList, or empty for no preference (lobby) or any
+# job (round running).
+message JobRequest reliable {
+    role: string
+}
+
+# Owner only. The answer to a JobRequest, and in the lobby also the round-start assignment.
+# requested: the role of the request. role: the assigned or recorded role, empty when none.
+# outcome: 0 accepted, 1 fell back to the normal assignment, 2 refused.
+# reason: empty when accepted, otherwise a reason key: taken, unavailable, closed, joined,
+# spawn-failed, invalid.
+message JobResult reliable {
+    requested: string
+    role: string
+    outcome: uint(2)
+    reason: string
+}

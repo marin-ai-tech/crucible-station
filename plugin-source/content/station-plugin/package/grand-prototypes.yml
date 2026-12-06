@@ -1,0 +1,6270 @@
+# Composed Station server prototypes from the verified 0.86.0 field input.
+# See tools/station-release/PLUGIN.md for provenance and release review.
+# SS14 tile: space-wizards/space-station-14 @ 52cf1558aa, Resources/Prototypes/Tiles/space.yml.
+# MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+
+- type: tile
+  id: Space
+  name: tiles-space
+  empty: true
+  friction: 0
+  isSubfloor: true
+
+# SS14 tiles: space-wizards/space-station-14 @ 52cf1558aa, Resources/Prototypes/Tiles/plating.yml.
+# MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+
+- type: tile
+  id: Plating
+  name: tiles-plating
+  friction: 1.5
+  isSubfloor: true
+  baseTurf: Lattice
+
+- type: tile
+  id: Lattice
+  name: tiles-lattice
+  baseTurf: Space
+  isSubfloor: true
+  friction: 1.5
+
+# SS14 tile: space-wizards/space-station-14 @ 52cf1558aa, Resources/Prototypes/Tiles/basic.yml
+# (parent `BaseStationTile` — Resources/Prototypes/Tiles/floors.yml).
+# MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+
+- type: tile
+  id: FloorSteel
+  name: tiles-steel-floor
+  isSubfloor: false
+  baseTurf: Plating
+
+- type: entity
+  id: Poweredlight
+  name: light
+  components:
+  - type: Sprite
+    sprite: Structures/Wallmounts/Lighting/light-tube.rsi
+  - type: LightEmitter
+    radius: 4
+    intensity: 200
+    enabled: true
+  - type: ExternalLightPower
+    available: false
+
+
+# Original Crucible server prototype. The terminal is relative to its anchored cell.
+- type: entity
+  id: CruciblePowerMonitor
+  name: power network monitor
+  components:
+  - type: PowerMonitorPoint
+    layer: lv
+    offsetX: 0
+    offsetY: 0
+
+- type: entity
+  id: ComputerPowerMonitoring
+  parent: CruciblePowerMonitor
+  name: power network console
+
+# SS14 prototype subset: space-wizards/space-station-14 @ 52cf1558aa,
+# Resources/Prototypes/Entities/Markers/marker_base.yml. MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+
+- type: entity
+  id: MarkerBase
+  abstract: true
+  components:
+  - type: Transform
+    anchored: true
+  - type: Marker
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Tag
+    tags:
+    - ForceFixRotations
+  - type: Sprite
+    drawdepth: Overdoors
+    sprite: Markers/cross.rsi
+
+# SS14 prototype subset: space-wizards/space-station-14 @ 52cf1558aa,
+# Resources/Prototypes/Entities/Markers/Spawners/jobs.yml. MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+
+- type: entity
+  id: SpawnPointJobBase
+  parent: MarkerBase
+  abstract: true
+  suffix: Job Spawn
+  components:
+  - type: SpawnPoint
+    spawn_type: Job
+  - type: Sprite
+    sprite: Markers/jobs.rsi
+
+- type: entity
+  name: latejoin spawn point
+  id: SpawnPointLatejoin
+  parent: SpawnPointJobBase
+  components:
+  - type: Sprite
+    state: green
+  - type: SpawnPoint
+    spawn_type: LateJoin
+
+- type: entity
+  id: SpawnPointPassenger
+  parent: SpawnPointJobBase
+  name: passenger
+  components:
+  - type: SpawnPoint
+    job_id: Passenger
+  - type: Sprite
+    layers:
+      - state: green
+      - state: passenger
+
+# SS14 data subset at 52cf1558aa, MIT, Copyright (c) 2017-2026 Space Wizards Federation.
+- type: damageType
+  id: Blunt
+
+- type: damageType
+  id: Piercing
+
+- type: damageModifierSet
+  id: SteelStaticMod
+  modifiers:
+  - type: Blunt
+    flat: 10
+  - type: Piercing
+    coefficient: 0.7
+    flat: 10
+
+# SS14 prototype subset: space-wizards/space-station-14 @ 52cf1558aa,
+# Resources/Prototypes/Entities/Structures/base_structure.yml. MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+
+- type: entity
+  id: BaseStructure
+  abstract: true
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: GravityAffected
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 60
+        mask:
+        - 22 # MachineMask
+        layer:
+        - 4 # MidImpassable
+        - 16 # LowImpassable
+  - type: Pullable
+  - type: Tag
+    tags:
+      - Structure
+
+# SS14 prototype subset: space-wizards/space-station-14 @ 52cf1558aa,
+# Resources/Prototypes/Entities/Structures/Bases/structure_health.yml. MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+
+- type: entity
+  abstract: true
+  id: BaseStructureHealth
+  components:
+  - type: Destructible
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+
+- type: entity
+  abstract: true
+  parent: BaseStructureHealth
+  id: StructureHealthDoor
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 200
+
+- type: entity
+  abstract: true
+  parent: BaseStructureHealth
+  id: StructureHealthWall
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 250
+
+# SS14 prototype subset: space-wizards/space-station-14 @ 52cf1558aa,
+# Resources/Prototypes/Entities/Structures/Walls/walls.yml. MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+
+- type: entity
+  abstract: true
+  parent: BaseStructure
+  id: BaseStructureWall
+  name: basewall
+  description: Keeps the air in and the greytide out.
+  components:
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: Rotatable
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          MetalBulletImpact
+    soundTypes:
+      Heat:
+        collection:
+          MetalLaserImpact
+  - type: Wall
+  - type: IsRoof
+  - type: Sprite
+    drawdepth: Walls
+  - type: Icon
+    state: full
+  - type: PlacementReplacement
+    key: walls
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - 158 # FullTileMask
+        layer:
+        - 223 # WallLayer
+        density: 1000
+  - type: Airtight
+  - type: StaticPrice
+    price: 75
+  - type: RadiationBlocker
+    resistance: 2
+  - type: BlockWeather
+  - type: SunShadowCast
+  - type: TrayScanReveal
+
+- type: entity
+  abstract: true
+  parent: BaseStructureWall
+  id: BaseWall
+  components:
+  - type: Occluder # Breaks on diagonal walls
+  - type: PlacementReplacement
+    key: walls
+  - type: StructureAlignerPylon
+    pylons:
+    - Door
+    - Firelock
+
+- type: entity
+  parent: [ BaseWall, StructureHealthWall ]
+  id: WallSolid
+  name: solid wall
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/solid.rsi
+  - type: WallReplacementMarker
+  - type: Construction
+    graph: Girder
+    node: wall
+  - type: Icon
+    sprite: Structures/Walls/solid.rsi
+  - type: RCDDeconstructable
+    cost: 6
+    delay: 8
+    fx: EffectRCDDeconstruct8
+  - type: Damageable
+    modifierSet: SteelStaticMod
+  - type: Destructible
+  - type: IconSmooth
+    key: walls
+    states:
+    - !type:CardinalCornerSpriteSmoothing
+      mask: [ walls ]
+      altMask:
+      - windows
+      - windows-reinf
+      - windows-tinted
+      - windows-plasma
+      - windows-plasma-reinf
+      - windows-uranium
+      - windows-uranium-reinf
+      - windows-exo
+      - windows-shuttle
+      - windows-plastitanium
+      - windows-regal
+      - walls-exo
+      - walls-shuttle
+      - walls-plastitanium
+      - walls-material
+      - walls-marble
+      - walls
+      - grilles
+      - doors
+      base: wall
+
+- type: slotCategory
+  id: Handheld
+
+- type: slotCategory
+  id: Wearable
+
+- type: toolQuality
+  id: Screwing
+
+
+- type: craftingMaterial
+  id: Steel
+  stackKind: StationSteel
+  unitsPerItem: 100
+
+- type: craftingMaterial
+  id: Plastic
+  stackKind: StationPlastic
+  unitsPerItem: 100
+
+- type: constructionGraph
+  id: StationGirder
+  nodes:
+    girder: {entityPrototype: Girder}
+    wall: {entityPrototype: WallSolid}
+  transitions:
+    wall:
+      from: girder
+      to: wall
+      durationTicks: 60
+      range: 1.5
+      movementLimit: 0.3
+      anchored: true
+      materials: {Steel: 2}
+    dismantle:
+      from: wall
+      to: girder
+      durationTicks: 60
+      range: 1.5
+      movementLimit: 0.3
+      anchored: true
+      toolQuality: Screwing
+      returnPreviousMaterials: true
+
+- type: entity
+  id: Girder
+  parent: BaseStructure
+  name: girder
+  components:
+  - type: ConstructionSite
+    graph: StationGirder
+    node: girder
+  - type: Sprite
+    sprite: Structures/Walls/solid.rsi
+    state: wall_girder
+
+- type: entity
+  abstract: true
+  id: StationCraftingItem
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+
+- type: entity
+  abstract: true
+  id: StationCraftingSteel
+  parent: StationCraftingItem
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/Sheets/metal.rsi
+  - type: Stack
+    kind: StationSteel
+    count: 1
+    capacity: 30
+
+- type: entity
+  id: SheetSteel10
+  parent: StationCraftingSteel
+  name: steel sheets
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  id: SheetPlastic1
+  parent: StationCraftingItem
+  name: plastic sheet
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/Sheets/other.rsi
+  - type: Stack
+    kind: StationPlastic
+    count: 1
+    capacity: 30
+
+- type: entity
+  id: Screwdriver
+  parent: StationCraftingItem
+  name: screwdriver
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/screwdriver.rsi
+    state: screwdriver
+  - type: ToolQualities
+    qualities: [Screwing]
+
+- type: entity
+  id: Beaker
+  name: beaker
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/beaker.rsi
+
+- type: entity
+  id: PassengerIDCard
+  name: passenger ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+  - type: RoleDocument
+    role: Passenger
+    department: Civilian
+    icon: JobIconPassenger
+  - {type: AccessCredential, tags: [Common]}
+
+- type: toolQuality
+  id: StationDoorPrying
+
+- type: toolQuality
+  id: StationDoorWelding
+
+- type: entity
+  id: Crowbar
+  parent: StationCraftingItem
+  name: crowbar
+  components:
+  - type: ToolQualities
+    qualities: [StationDoorPrying]
+
+- type: entity
+  id: Welder
+  parent: StationCraftingItem
+  name: welding tool
+  components:
+  - type: ToolQualities
+    qualities: [StationDoorWelding]
+
+- type: entity
+  id: MopItem
+  name: mop
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Janitorial/mop.rsi
+  - type: Item
+    width: 1
+    height: 3
+    categories: [Handheld]
+  - type: GroundPickup
+
+
+- type: entity
+  id: ChemistryHotplate
+  name: hotplate
+  components:
+  - type: StationSolutionHeater
+  - type: Sprite
+    sprite: Structures/Machines/hotplate.rsi
+
+- type: speechMode
+  id: Say
+  radius: 9
+
+- type: speechMode
+  id: Whisper
+  radius: 2
+
+- type: speechMode
+  id: Emote
+  radius: 9
+
+- type: speechPolicy
+  id: default
+  maxCharacters: 1000
+  maxMessages: 10
+  windowTicks: 60
+
+- type: commsChannel
+  id: Engineering
+  transmit: StationEngineeringTx
+  receive: StationEngineeringRx
+
+- type: entity
+  id: CrucibleEngineeringRepeater
+  name: engineering radio repeater
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/telecomms.rsi
+  - type: StationCommsRelay
+    channel: Engineering
+
+- type: entity
+  id: Autolathe
+  parent: BaseStructure
+  name: autolathe
+  components:
+  - type: StationLathe
+  - type: CraftingMachine
+    recipes: [Screwdriver]
+    queueCapacity: 2
+    maxQuantity: 5
+  - type: Sprite
+    sprite: Structures/Machines/autolathe.rsi
+    state: icon
+
+- type: craftingRecipe
+  id: Screwdriver
+  materials: {Steel: 200, Plastic: 50}
+  durationTicks: 60
+  output: Screwdriver
+
+# SS14 prototype subset: space-wizards/space-station-14 @ 52cf1558aa,
+# Resources/Prototypes/Entities/Structures/Doors/Airlocks/base_structureairlocks.yml
+# (BaseAirlockIndestructible, Airlock). MIT license, Copyright (c) 2017-2026 Space Wizards Federation.
+- type: entity
+  abstract: true
+  parent: BaseStructure
+  id: BaseAirlockIndestructible
+  name: airlock
+  description: It opens, it closes, and maybe crushes you.
+  components:
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: Rotatable
+  - type: StationAiWhitelist
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path:
+          "/Audio/Weapons/smash.ogg"
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: Structures/Doors/Airlocks/Standard/airlock-base.rsi
+    layers:
+    - state: closed
+      map: ["enum.DoorVisualLayers.Base"]
+    - state: closed_unlit
+      shader: unshaded
+      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
+      map: ["enum.DoorVisualLayers.BaseUnlit"]
+      visible: true
+    - state: welded
+      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
+      map: ["enum.WeldableLayers.BaseWelded"]
+    - state: bolted_unlit
+      shader: unshaded
+      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
+      map: ["enum.DoorVisualLayers.BaseBolted"]
+    - state: emergency_unlit
+      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
+      map: ["enum.DoorVisualLayers.BaseEmergencyAccess"]
+      shader: unshaded
+    - state: panel_open
+      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+    - state: electrified_ai
+      sprite: Interface/Misc/ai_hud.rsi
+      shader: unshaded
+      visible: false
+      map: ["enum.ElectrifiedLayers.HUD"]
+    - state: electrified
+      sprite: Effects/electricity.rsi
+      shader: unshaded
+      visible: false
+      map: ["enum.ElectrifiedLayers.Sparks"]
+    - state: sparks
+      sprite: Structures/Doors/Airlocks/Effects/airlock-effects.rsi
+      map: ["enum.DoorVisualLayers.BaseEmagging"]
+      shader: unshaded
+      visible: false
+  - type: IconSmooth
+    key: doors
+  - type: AnimationPlayer
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,0.49" # don't want this colliding with walls or they won't close
+        density: 100
+        mask:
+        - 158 # FullTileMask
+        layer:
+        - 223 # WallLayer; unlike airlocks, this blocks LowImpassable (mice, rat king etc)
+  - type: ContainerFill
+    containers:
+      board: [ DoorElectronics ]
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+  - type: AccessReader
+    containerAccessProvider: board
+  - type: Door
+    crushDamage:
+      types:
+        Blunt: 15
+    openSound:
+      path: /Audio/Machines/airlock_open.ogg
+    closeSound:
+      path: /Audio/Machines/airlock_close.ogg
+    denySound:
+      path: /Audio/Machines/airlock_deny.ogg
+  - type: Weldable
+    fuel: 5
+    time: 3
+  - type: Airlock
+    openUnlitVisible: true
+  - type: NavMapDoor
+  - type: DoorBolt
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ElectrifiedVisuals.ShowSparks:
+        enum.ElectrifiedLayers.Sparks:
+          True: { visible: True }
+          False: { visible: False }
+  - type: WiresVisuals
+  - type: ElectrocutionHUDVisuals
+  - type: ApcPowerReceiver
+    powerLoad: 20
+  - type: ExtensionCableReceiver
+  - type: Electrified
+    enabled: false
+    usesApcPower: true
+    onActivateInWorld: true
+  - type: WiresPanel
+  - type: WiresPanelSecurity
+  - type: Wires
+    boardName: wires-board-name-airlock
+    layoutId: Airlock
+  - type: UserInterface
+    interfaces:
+      enum.AiUi.Key:
+        type: StationAiBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Airtight
+    noAirWhenFullyAirBlocked: false
+  - type: RadiationBlocker
+    resistance: 3
+  - type: Occluder
+  - type: Damageable
+    modifierSet: SteelStaticMod
+  - type: Construction
+    graph: Airlock
+    node: airlock
+    containers:
+    - board
+  - type: PlacementReplacement
+    key: walls
+  - type: LightningTarget
+    priority: 1
+  - type: Tag
+    tags:
+    - Airlock
+    # This tag is used to navigate the Airlock construction graph. It's needed because the construction graph is shared between Airlock, AirlockGlass, and HighSecDoor
+    - DoorRemoteWhitelist
+    # This tag is used by door remotes to allow or not a door remote to normally be able to interact with a door
+  - type: BlockWeather
+  - type: GuideHelp
+    guides:
+    - Airlocks
+    - WirePanels
+  - type: StaticPrice
+    price: 150
+  - type: StructureAligner
+  - type: StructureAlignerPylon
+
+- type: entity
+  parent: [ BaseAirlockIndestructible, StructureHealthDoor ]
+  id: Airlock
+  name: airlock
+  description: It opens, it closes, and maybe crushes you.
+  components:
+  - type: LayerChangeOnWeld
+    unWeldedLayer: AirlockLayer
+    weldedLayer: WallLayer
+  - type: Fixtures
+    fixtures:
+      fix1:
+        layer:
+        - 205 # AirlockLayer
+  - type: DoorSignalControl
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+  - type: WirelessNetwork
+    range: 200
+  - type: DeviceLinkSink
+    ports:
+    - Open
+    - Close
+    - Toggle
+    - AutoClose
+    - DoorBolt
+  - type: DeviceLinkSource
+    ports:
+    - DoorStatus
+    - DoorBoltStatus
+    lastSignals:
+      DoorStatus: false
+      DoorBoltStatus: false
+  - type: EntityEffectOnDeviceOverload
+    effects:
+    - !type:SpawnEntity
+      entity: EffectSparks
+      predicted: false
+    - !type:PlaySound
+      sound: /Audio/Items/Defib/defib_zap.ogg
+      predicted: false
+  - type: RCDDeconstructable
+    cost: 6
+    delay: 8
+    fx: EffectRCDDeconstruct8
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      # TODO this should go to the broken node first
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalSlam
+  - type: Paintable
+    group: AirlockStandard
+  - type: PryUnpowered
+  - type: GuideHelp
+    guides:
+    - Airlocks
+    - WirePanels
+    - Networking
+
+- type: accessTag
+  id: Medical
+
+- type: accessTag
+  id: Brig
+
+
+- type: entity
+  id: APCBasic
+  name: APC
+  components:
+  - type: Sprite
+    sprite: Structures/Wallmounts/apc.rsi
+  - type: StationPanelService
+    toolQuality: Screwing
+    cutTicks: 150
+    restoreTicks: 150
+    movementLimit: 1.0
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: accessTag
+  id: Engineering
+
+- type: toolQuality
+  id: StationRelayTightening
+
+- type: entity
+  id: Wrench
+  name: wrench
+  description: A wrench for tightening and loosening fittings.
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+  - type: ToolQualities
+    qualities: [StationRelayTightening]
+  - type: StationMeleeReaction
+  - type: CombatMeleeWeapon
+    light: StationWrenchLight
+    heavy: StationWrenchHeavy
+
+- type: combatMelee
+  id: StationWrenchLight
+  range: 1.5
+  arcDegrees: 60
+  intervalTicks: 20
+  blockingMask: 128
+  damage: {Blunt: 4.5}
+
+- type: combatMelee
+  id: StationWrenchHeavy
+  range: 1.5
+  arcDegrees: 60
+  intervalTicks: 20
+  windupTicks: 1
+  blockingMask: 128
+  damage: {Blunt: 4.5}
+
+- type: entity
+  id: Stunbaton
+  name: stun baton
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/stunbaton.rsi
+  - type: Item
+    width: 1
+    height: 2
+    categories: [Handheld]
+  - type: GroundPickup
+  - type: StationMeleeReaction
+  - type: CombatMeleeWeapon
+    light: StationStunbatonLight
+  - type: StationStunOnHit
+    status: StationBatonStun
+
+- type: statusDefinition
+  id: StationBatonStun
+  entityPrototype: StatusEffectStunned
+  durationTicks: 100
+  refresh: reset
+  blockedActions: [move, interact, context, do-after, attack]
+
+
+- type: combatMelee
+  id: StationStunbatonLight
+  range: 1.5
+  arcDegrees: 60
+  intervalTicks: 23
+  blockingMask: 128
+  damage: {Blunt: 7}
+
+
+- type: entity
+  id: StatusEffectStunned
+  name: stunned
+
+- type: combatGuard
+  id: StationRiotBlock
+  arcDegrees: 360
+  kinds: [shot]
+  passiveReduction: {Piercing: 3}
+  raisedReduction: {Piercing: 3}
+  passiveItemPermille: 500
+  raisedItemPermille: 1000
+
+- type: entity
+  id: RiotShield
+  name: riot shield
+  components:
+  - type: Item
+    width: 2
+    height: 3
+    categories: [Handheld]
+  - type: GroundPickup
+  - type: Damageable
+  - type: StationShieldAction
+  - type: CombatGuard
+    profile: StationRiotBlock
+
+- type: entity
+  id: ActionToggleBlock
+  name: Block
+
+- type: actionDefinition
+  id: StationToggleBlock
+  entityPrototype: ActionToggleBlock
+  target: instant
+  checkConsciousness: true
+  checkCanInteract: true
+  effect: {}
+
+- type: entity
+  id: Handcuffs
+  name: handcuffs
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/handcuffs.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+  - type: StationRestraint
+    status: StationDetained
+    applyTicks: 60
+    removeTicks: 150
+    movementLimit: 1.0
+
+- type: statusDefinition
+  id: StationDetained
+  durationTicks: 20000
+  refresh: reset
+  blockedActions: [interact, context, attack, do-after]
+
+
+- type: damageType
+  id: Slash
+
+- type: entity
+  id: Brutepack1
+  name: bruise pack
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+  - type: Sprite
+    sprite: Objects/Specific/Medical/medical.rsi
+    state: brutepack
+  - type: Stack
+    kind: StationBruisePack
+    count: 1
+    capacity: 1
+  - type: StationHealingDose
+    types: [Blunt, Piercing, Slash]
+    amount: 500
+    durationSeconds: 3
+
+- type: inventoryTemplate
+  id: StationAccessAdminSlot
+  slots:
+  - {id: credential, category: Handheld}
+
+- type: entity
+  id: StationAccessAdminConsole
+  parent: BaseStructure
+  name: credential administration console
+  components:
+  - type: Inventory
+    template: StationAccessAdminSlot
+  - type: CredentialReader
+    allowed: [[HeadOfPersonnel], [Captain]]
+    slots: [id]
+  - type: AccessAdminConsole
+    delegable: [Common, Engineering, Maintenance, Medical, Chemistry, Security, Brig, Cargo, Service, Janitor]
+  - type: Sprite
+    sprite: Structures/Machines/computers.rsi
+    layers:
+    - state: computer
+    - state: generic_keyboard
+
+# The stock ID supplies the model. The inherited behavior uses Crucible's server events.
+
+- type: entity
+  id: ComputerId
+  parent: StationAccessAdminConsole
+
+# Author-owned opt-in console. Slot identifiers were observed in the stock capture.
+
+- type: accessTag
+  id: Captain
+
+- type: accessTag
+  id: HeadOfPersonnel
+
+- type: accessTag
+  id: Command
+
+- type: accessTag
+  id: Common
+
+- type: accessTag
+  id: Cargo
+
+- type: accessTag
+  id: Security
+
+- type: accessTag
+  id: Maintenance
+
+- type: accessTag
+  id: Chemistry
+
+- type: accessTag
+  id: Service
+
+- type: accessTag
+  id: Janitor
+
+- type: role
+  id: CargoTechnician
+  department: Cargo
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetGrey
+    id: CargoIDCard
+
+- type: roleDepartment
+  id: Cargo
+
+- type: entity
+  id: CargoIDCard
+  name: cargo ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Common, Cargo]
+  - type: RoleDocument
+    role: CargoTechnician
+    department: Cargo
+    icon: JobIconCargoTechnician
+
+- type: entity
+  id: ComputerComms
+  name: communications computer
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/computers.rsi
+    layers:
+    - state: computer
+    - state: generic_keyboard
+    - state: comm
+    - state: generic_keys
+  - type: StationEmergencyConsole
+    announcementCooldownTicks: 300
+  - type: CredentialReader
+    allowed: [[Command]]
+    slots: [id]
+
+- type: role
+  id: Captain
+  department: Command
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetGrey
+    id: CaptainIDCard
+
+- type: entity
+  id: CaptainIDCard
+  name: captain ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+    layers:
+    - state: gold
+    - sprite: Interface/Misc/job_icons.rsi
+      state: Captain
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Command, Engineering]
+  - type: RoleDocument
+    role: Captain
+    department: Command
+    icon: JobIconCaptain
+
+- type: roleDepartment
+  id: Command
+
+- type: entity
+  id: SeniorEngineerIDCard
+  name: engineer ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Common, Engineering]
+  - type: RoleDocument
+    role: StationEngineer
+    department: Engineering
+    icon: JobIconStationEngineer
+
+- type: roleDepartment
+  id: Engineering
+
+- type: role
+  id: StationEngineer
+  department: Engineering
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetEngineering
+    id: SeniorEngineerIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyEngineering
+
+- type: role
+  id: AtmosphericTechnician
+  department: Engineering
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetEngineering
+    id: AtmosIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyEngineering
+  equipmentStorage:
+    back: [Wrench, Screwdriver]
+
+- type: entity
+  id: AtmosIDCard
+  name: atmospheric technician ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Common, Atmospherics, Engineering, Maintenance, External]
+  - type: RoleDocument
+    role: AtmosphericTechnician
+    department: Engineering
+    icon: JobIconAtmosphericTechnician
+
+- type: role
+  id: Passenger
+  department: Civilian
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetGrey
+    id: PassengerIDCard
+  equipmentContents:
+    ears: {key_slots: EncryptionKeyCommon}
+
+- type: roleDepartment
+  id: Civilian
+
+- type: entity
+  id: ClothingHeadsetGrey
+  name: passenger headset
+  components:
+  - type: Inventory
+    template: StationCommsKeyHolder
+  - type: StationCommsHeadset
+    channel: Common
+    transmit: true
+    receive: true
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/base.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+
+
+- type: inventoryTemplate
+  id: StationHumanoid
+  slots:
+  - id: right
+    category: Handheld
+  - id: left
+    category: Handheld
+  - {id: shoes, category: Wearable}
+  - {id: jumpsuit, category: Wearable}
+  - {id: outerClothing, category: Wearable}
+  - {id: gloves, category: Wearable}
+  - {id: neck, category: Wearable}
+  - {id: mask, category: Wearable}
+  - {id: eyes, category: Wearable}
+  - {id: ears, category: Wearable}
+  - {id: head, category: Wearable}
+  - {id: pocket1, category: Wearable}
+  - {id: pocket2, category: Wearable}
+  - {id: suitstorage, category: Wearable}
+  - {id: id, category: Wearable}
+  - {id: belt, category: Wearable}
+  - {id: back, category: Wearable}
+
+- type: entity
+  id: ClothingBackpack
+  name: backpack
+  description: A backpack for carrying items.
+  components:
+  - type: Sprite
+    sprite: Clothing/Back/Backpacks/backpack.rsi
+  - type: Item
+    width: 3
+    height: 3
+    categories: [Wearable]
+  - type: StorageContainer
+    width: 6
+    height: 3
+
+- type: commsChannel
+  id: Common
+  transmit: StationCommonTx
+  receive: StationCommonRx
+
+- type: slotCategory
+  id: StationRadioKey
+
+- type: inventoryTemplate
+  id: StationCommsKeyHolder
+  slots:
+  - {id: key_slots, category: StationRadioKey}
+
+
+- type: entity
+  id: MobHuman
+  name: station crew test body
+  components:
+  - {type: Inventory, template: StationHumanoid}
+  - type: InitialBody
+    organs:
+      Torso: OrganHumanTorso
+      Head: OrganHumanHead
+      ArmLeft: OrganHumanArmLeft
+      ArmRight: OrganHumanArmRight
+      HandRight: OrganHumanHandRight
+      HandLeft: OrganHumanHandLeft
+      LegLeft: OrganHumanLegLeft
+      LegRight: OrganHumanLegRight
+      FootLeft: OrganHumanFootLeft
+      FootRight: OrganHumanFootRight
+      Brain: OrganHumanBrain
+      Eyes: OrganHumanEyes
+      Tongue: OrganHumanTongue
+      Appendix: OrganHumanAppendix
+      Ears: OrganHumanEars
+      Lungs: OrganHumanLungs
+      Heart: OrganHumanHeart
+      Stomach: OrganHumanStomach
+      Liver: OrganHumanLiver
+      Kidneys: OrganHumanKidneys
+  - {type: Hands, slots: [right, left], active: right}
+  - {type: Damageable}
+  - {type: Vitals, criticalAt: 100, deadAt: 200}
+  - {type: Physics, bodyType: KinematicController, fixedRotation: true}
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle {radius: 0.35}
+        density: 50
+        mask: [30]
+        layer: [65]
+  - {type: InputMover}
+  - {type: MovementSpeedModifier, baseWalkSpeed: 3.0, baseSprintSpeed: 4.0}
+- type: roleSlotSet
+  id: StationSignedGrandCrew
+  observer: StationRoleObserver
+  limit: 2
+  slots:
+  - {role: Captain, capacity: 1}
+  - {role: StationEngineer, capacity: 1}
+  - {role: ChiefEngineer, capacity: 1}
+  - {role: MedicalDoctor, capacity: 1}
+  - {role: SecurityOfficer, capacity: 1}
+  - {role: HeadOfPersonnel, capacity: 1}
+  - {role: CargoTechnician, capacity: 1}
+  - {role: ChiefMedicalOfficer, capacity: 1}
+  - {role: MedicalIntern, capacity: 1}
+  - {role: Paramedic, capacity: 1}
+  - {role: Chemist, capacity: 1}
+  - {role: Chef, capacity: 1}
+  - {role: Bartender, capacity: 1}
+  - {role: Botanist, capacity: 1}
+  - role: Passenger
+
+- type: roleSlotSet
+  id: StationSignedGreenshiftCrew
+  observer: StationRoleObserver
+  limit: 3
+  slots:
+  - {role: Captain, capacity: 1}
+  - {role: StationEngineer, capacity: 1}
+  - {role: ChiefEngineer, capacity: 1}
+  - {role: MedicalDoctor, capacity: 1}
+  - {role: SecurityOfficer, capacity: 1}
+  - {role: HeadOfPersonnel, capacity: 1}
+  - {role: CargoTechnician, capacity: 1}
+  - {role: ChiefMedicalOfficer, capacity: 1}
+  - {role: MedicalIntern, capacity: 1}
+  - {role: Paramedic, capacity: 1}
+  - {role: Chemist, capacity: 1}
+  - {role: Chef, capacity: 1}
+  - {role: Bartender, capacity: 1}
+  - {role: Botanist, capacity: 1}
+  - role: Passenger
+  - {role: AtmosphericTechnician, capacity: 1}
+
+- type: roleSlotSet
+  id: StationSignedGrandMedicalCrew
+  observer: StationRoleObserver
+  limit: 30
+  slots:
+  - {role: Captain, capacity: 1}
+  - {role: HeadOfPersonnel, capacity: 1}
+  - {role: ChiefEngineer, capacity: 1}
+  - {role: ChiefMedicalOfficer, capacity: 1}
+  - {role: ResearchDirector, capacity: 1}
+  - {role: Quartermaster, capacity: 1}
+  - {role: StationEngineer, capacity: 2}
+  - {role: AtmosphericTechnician, capacity: 1}
+  - {role: MedicalDoctor, capacity: 2}
+  - {role: Chemist, capacity: 1}
+  - {role: Paramedic, capacity: 1}
+  - {role: MedicalIntern, capacity: 1}
+  - {role: CargoTechnician, capacity: 2}
+  - {role: SalvageSpecialist, capacity: 1}
+  - {role: SecurityOfficer, capacity: 2}
+  - {role: Warden, capacity: 1}
+  - {role: Detective, capacity: 1}
+  - {role: Bartender, capacity: 1}
+  - {role: Janitor, capacity: 1}
+  - {role: Botanist, capacity: 1}
+  - {role: Chef, capacity: 1}
+  - {role: TechnicalAssistant, capacity: 1}
+  - role: Passenger
+
+- type: role
+  id: MedicalDoctor
+  department: Medical
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetMedical
+    id: MedicalIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyMedical
+  equipmentStorage:
+    back: [Brutepack1]
+
+- type: roleDepartment
+  id: Medical
+
+- type: entity
+  id: MedicalIDCard
+  name: medical ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Common, Medical]
+  - type: RoleDocument
+    role: MedicalDoctor
+    department: Medical
+    icon: JobIconMedicalDoctor
+
+- type: entity
+  id: EncryptionKeyCommon
+  name: common encryption key
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/encryption_keys.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [StationRadioKey]
+  - type: StationCommsEncryptionKey
+    channel: Common
+
+- type: entity
+  id: ClothingHeadsetMedical
+  name: medical headset
+  components:
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/medical.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable, Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Inventory
+    template: StationCommsDepartmentKeyHolder
+  - type: StationCommsHeadset
+    channel: Common
+    transmit: true
+    receive: true
+
+- type: entity
+  id: EncryptionKeyMedical
+  name: medical encryption key
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/encryption_keys.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [StationRadioKey]
+  - type: StationCommsEncryptionKey
+    channel: Medical
+
+- type: commsChannel
+  id: Medical
+  transmit: StationDepartmentTx
+  receive: StationDepartmentRx
+
+- type: inventoryTemplate
+  id: StationCommsDepartmentKeyHolder
+  slots:
+  - {id: key_slots, category: StationRadioKey}
+  - {id: department_key, category: StationRadioKey}
+
+# Author-owned, opt-in physical handling fixtures.
+- type: entity
+  id: CrucibleStationTowCrate
+  name: towable crate
+  components:
+  - type: StationTowable
+  - type: Physics
+    bodyType: Dynamic
+    fixedRotation: true
+    linearDamping: 2.0
+  - type: Fixtures
+    fixtures:
+      crate:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.24,-0.24,0.24,0.24"
+        density: 30.0
+        hard: true
+        layer: [4]
+        mask: [30]
+
+- type: entity
+  id: CrucibleStationSeatStrap
+  name: seat strap
+  components:
+  - type: StationStrap
+
+- type: entity
+  id: CrucibleStationHandlingChair
+  parent: CrucibleStationSeatStrap
+  name: medbay training chair
+
+- type: role
+  id: ChiefMedicalOfficer
+  department: Medical
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetAltCommand
+    id: CMOIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyCommand
+
+- type: entity
+  id: CMOIDCard
+  parent: StationGrandCommandIDCard
+  name: chief medical officer ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Medical, Command, Maintenance, Chemistry, ChiefMedicalOfficer, Brig, Cryogenics]
+  - type: RoleDocument
+    role: ChiefMedicalOfficer
+    department: Medical
+    icon: JobIconChiefMedicalOfficer
+
+- type: entity
+  id: StationGrandCommandIDCard
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+    layers:
+    - state: silver
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+
+- type: entity
+  id: EncryptionKeyCommand
+  name: command encryption key
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/encryption_keys.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [StationRadioKey]
+  - type: StationCommsEncryptionKey
+    channel: Command
+
+- type: role
+  id: MedicalIntern
+  department: Medical
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetMedical
+    id: MedicalInternIDCard
+    jumpsuit: CrucibleGrandMedicalUniform
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyMedical
+
+- type: role
+  id: Paramedic
+  department: Medical
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetMedical
+    id: ParamedicIDCard
+    jumpsuit: CrucibleGrandMedicalUniform
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyMedical
+
+- type: entity
+  id: MedicalInternIDCard
+  parent: StationGrandDepartmentIDCard
+  name: medical intern ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Medical, Maintenance]
+  - type: RoleDocument
+    role: MedicalIntern
+    department: Medical
+    icon: JobIconMedicalIntern
+
+- type: entity
+  id: ParamedicIDCard
+  parent: StationGrandDepartmentIDCard
+  name: paramedic ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Medical, Maintenance]
+  - type: RoleDocument
+    role: Paramedic
+    department: Medical
+    icon: JobIconParamedic
+
+- type: entity
+  id: StationGrandDepartmentIDCard
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+
+- type: entity
+  id: CrucibleGrandMedicalUniform
+  name: medical duty uniform
+  description: Grand medical workwear with wearer-controlled crew sensors.
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+  - type: StationCrewSensorUniform
+
+# Author-owned single-use supplies. Blood reserves use simulation units.
+
+- type: entity
+  id: ClothingHeadsetAltCommand
+  name: command over-ear headset
+  components:
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/command.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+  - type: Inventory
+    template: StationCommsDepartmentKeyHolder
+  - type: StationCommsHeadset
+    channel: Common
+    transmit: true
+    receive: true
+
+- type: commsChannel
+  id: Command
+  transmit: StationDepartmentTx
+  receive: StationDepartmentRx
+
+- type: accessTag
+  id: ChiefMedicalOfficer
+
+- type: accessTag
+  id: Cryogenics
+
+- type: entity
+  id: OrganBase
+  name: organ
+  abstract: true
+  components:
+  - type: Organ
+
+- type: entity
+  id: OrganBaseOrganic
+  name: organ
+  abstract: true
+  parent: OrganBase
+
+- type: entity
+  abstract: true
+  id: OrganBaseParent
+
+- type: entity
+  abstract: true
+  id: OrganBaseChildExternal
+
+- type: entity
+  id: OrganBaseHeadSexed
+  abstract: true
+  components:
+  - type: Sprite
+    state: head_m
+  - type: VisualOrgan
+    data:
+      state: head_m
+    sexStateOverrides:
+      Male: head_m
+      Female: head_f
+
+- type: entity
+  id: OrganBaseTorsoSexed
+  abstract: true
+  components:
+  - type: Sprite
+    state: torso_m
+  - type: VisualOrgan
+    data:
+      state: torso_m
+    sexStateOverrides:
+      Male: torso_m
+      Female: torso_f
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseParent
+  - OrganBaseChildExternal
+  id: OrganBaseTorso
+  name: torso
+  abstract: true
+  components:
+  - type: Organ
+    category: Torso
+  - type: Sprite
+    state: torso
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.Chest
+    data:
+      state: torso
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseParent
+  - OrganBaseChildExternal
+  id: OrganBaseHead
+  name: head
+  abstract: true
+  components:
+  - type: Organ
+    category: Head
+  - type: Sprite
+    state: head
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.Head
+    data:
+      state: head
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseParent
+  - OrganBaseChildExternal
+  id: OrganBaseArmLeft
+  name: left arm
+  abstract: true
+  components:
+  - type: Organ
+    category: ArmLeft
+  - type: Sprite
+    state: l_arm
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.LArm
+    data:
+      state: l_arm
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseParent
+  - OrganBaseChildExternal
+  id: OrganBaseArmRight
+  name: right arm
+  abstract: true
+  components:
+  - type: Organ
+    category: ArmRight
+  - type: Sprite
+    state: r_arm
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.RArm
+    data:
+      state: r_arm
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseChildExternal
+  id: OrganBaseHandLeft
+  name: left hand
+  abstract: true
+  components:
+  - type: Organ
+    category: HandLeft
+  - type: Sprite
+    state: l_hand
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.LHand
+    data:
+      state: l_hand
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseChildExternal
+  id: OrganBaseHandRight
+  name: right hand
+  abstract: true
+  components:
+  - type: Organ
+    category: HandRight
+  - type: Sprite
+    state: r_hand
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.RHand
+    data:
+      state: r_hand
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseParent
+  - OrganBaseChildExternal
+  id: OrganBaseLegLeft
+  name: left leg
+  abstract: true
+  components:
+  - type: Organ
+    category: LegLeft
+  - type: Sprite
+    state: l_leg
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.LLeg
+    data:
+      state: l_leg
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseParent
+  - OrganBaseChildExternal
+  id: OrganBaseLegRight
+  name: right leg
+  abstract: true
+  components:
+  - type: Organ
+    category: LegRight
+  - type: Sprite
+    state: r_leg
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.RLeg
+    data:
+      state: r_leg
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseChildExternal
+  id: OrganBaseFootLeft
+  name: left foot
+  abstract: true
+  components:
+  - type: Organ
+    category: FootLeft
+  - type: Sprite
+    state: l_foot
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.LFoot
+    data:
+      state: l_foot
+
+- type: entity
+  parent:
+  - OrganBase
+  - OrganBaseChildExternal
+  id: OrganBaseFootRight
+  name: right foot
+  abstract: true
+  components:
+  - type: Organ
+    category: FootRight
+  - type: Sprite
+    state: r_foot
+  - type: VisualOrgan
+    layer: enum.HumanoidVisualLayers.RFoot
+    data:
+      state: r_foot
+
+- type: entity
+  parent: OrganBaseOrganic
+  id: OrganHuman
+  abstract: true
+  suffix: human
+
+- type: entity
+  parent: OrganHuman
+  id: OrganHumanExternal
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+  - type: VisualOrgan
+    data:
+      sprite: Mobs/Species/Human/parts.rsi
+
+- type: entity
+  parent: [ OrganBaseTorsoSexed, OrganBaseTorso, OrganHumanExternal ]
+  id: OrganHumanTorso
+
+- type: entity
+  parent: [ OrganBaseHeadSexed, OrganBaseHead, OrganHumanExternal ]
+  id: OrganHumanHead
+
+- type: entity
+  parent: [ OrganBaseArmLeft, OrganHumanExternal ]
+  id: OrganHumanArmLeft
+
+- type: entity
+  parent: [ OrganBaseArmRight, OrganHumanExternal ]
+  id: OrganHumanArmRight
+
+- type: entity
+  parent: [ OrganBaseHandLeft, OrganHumanExternal ]
+  id: OrganHumanHandLeft
+
+- type: entity
+  parent: [ OrganBaseHandRight, OrganHumanExternal ]
+  id: OrganHumanHandRight
+
+- type: entity
+  parent: [ OrganBaseLegLeft, OrganHumanExternal ]
+  id: OrganHumanLegLeft
+
+- type: entity
+  parent: [ OrganBaseLegRight, OrganHumanExternal ]
+  id: OrganHumanLegRight
+
+- type: entity
+  parent: [ OrganBaseFootLeft, OrganHumanExternal ]
+  id: OrganHumanFootLeft
+
+- type: entity
+  parent: [ OrganBaseFootRight, OrganHumanExternal ]
+  id: OrganHumanFootRight
+
+- type: damageType
+  id: Cellular
+
+- type: damageType
+  id: Holy
+
+- type: entity
+  id: CrucibleGrandRevenantOffer
+  name: revenant guest offer
+
+- type: entity
+  id: CrucibleGrandRevenantRite
+  name: revenant rite control
+
+- type: entity
+  id: CrucibleGrandRevenant
+  name: revenant
+  components:
+  - type: Physics
+    bodyType: Dynamic
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      revenant-body:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.22,-0.20,0.22,0.20"
+        hard: true
+        layer: [2]
+        mask: [65, 128]
+  - type: InputMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.25
+    baseSprintSpeed: 3.75
+  - type: Damageable
+  - type: Vitals
+    criticalAt: 18.0
+    deadAt: 26.0
+
+- type: combatMelee
+  id: CrucibleGrandConsecratedStaffAttack
+  range: 1.5
+  arcDegrees: 55
+  intervalTicks: 18
+  blockingMask: 128
+  damage: {Holy: 13}
+
+- type: entity
+  id: CrucibleGrandConsecratedStaff
+  name: consecrated staff
+  components:
+  - type: Item
+    width: 1
+    height: 2
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: CombatMeleeWeapon
+    light: CrucibleGrandConsecratedStaffAttack
+  - type: StationMeleeReaction
+
+- type: entity
+  id: CrucibleWizardControl
+  name: Wizard shuttle control
+
+- type: entity
+  id: CrucibleWizardCoins
+  name: WizCoin purse
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: Stack
+    kind: WizCoin
+    count: 5
+    capacity: 5
+  - type: ServerOnlyStack
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleWizardArcOffer
+  name: "Learn Arc Strike (2 WizCoin)"
+
+- type: entity
+  id: CrucibleWizardMothOffer
+  name: "Learn Moth Form (3 WizCoin)"
+
+- type: entity
+  id: CrucibleWizardArcFocus
+  name: Arc Strike focus
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleWizardMothFocus
+  name: Moth Form focus
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleWizardMothBody
+  name: Glasswing moth
+  components:
+  - type: Physics
+    bodyType: Dynamic
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      glasswing-body:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.16,-0.12,0.16,0.12"
+        hard: true
+        layer: [2]
+        mask: [65]
+  - type: InputMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.3
+    baseSprintSpeed: 4.1
+  - type: Damageable
+  - type: Vitals
+    criticalAt: 45.0
+    deadAt: 95.0
+
+- type: entity
+  id: CrucibleGrandDragonOffer
+  name: dragon guest offer
+
+- type: entity
+  id: CrucibleGrandDragonRift
+  name: dormant carp rift anchor
+
+- type: entity
+  id: CrucibleGrandRiftPike
+  name: rift-sealing pike
+  components:
+  - type: Item
+    width: 1
+    height: 2
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: CombatMeleeWeapon
+    light: CrucibleGrandRiftPikeAttack
+  - type: StationMeleeReaction
+
+- type: entity
+  id: CrucibleGrandSpaceDragon
+  name: space dragon
+  components:
+  - type: Physics
+    bodyType: Dynamic
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      dragon-body:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.29,-0.23,0.29,0.23"
+        hard: true
+        layer: [2]
+        mask: [65, 128]
+  - type: InputMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 3.8
+  - type: Damageable
+  - type: Vitals
+    criticalAt: 35.0
+    deadAt: 48.0
+  - type: AiFactions
+    factions: [StationAiHostile]
+  - type: CombatMeleeWeapon
+    light: CrucibleGrandRiftClaw
+
+- type: entity
+  id: CrucibleGrandRiftCarp
+  name: rift carp
+  components:
+  - type: Physics
+    bodyType: Dynamic
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      carp-body:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.15,-0.11,0.15,0.11"
+        hard: true
+        layer: [2]
+        mask: [65, 128]
+  - type: InputMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.4
+    baseSprintSpeed: 3.8
+  - type: Damageable
+  - type: Vitals
+    criticalAt: 20.0
+    deadAt: 32.0
+  - type: AiFactions
+    factions: [StationAiHostile]
+  - type: AiController
+    task: StationCarpHunt
+    sightRange: 10.0
+    memoryTicks: 90
+    replanTicks: 3
+    planNodes: 32
+    planDepth: 8
+    pathNodes: 256
+
+- type: combatMelee
+  id: CrucibleGrandRiftClaw
+  range: 1.5
+  arcDegrees: 55
+  intervalTicks: 18
+  blockingMask: 128
+  damage: {Slash: 7}
+
+- type: combatMelee
+  id: CrucibleGrandRiftPikeAttack
+  range: 1.5
+  arcDegrees: 60
+  intervalTicks: 18
+  blockingMask: 128
+  damage: {Piercing: 16}
+
+- type: roundPreset
+  id: StationArenaDeathmatch
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+
+- type: roleSlotSet
+  id: StationArenaDeathmatchRoles
+  observer: StationRoleObserver
+  limit: 15
+  slots:
+  - role: Passenger
+
+- type: roundPreset
+  id: StationGrandXenoborgs
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationGrandXenoborgRoles, fallback: Passenger}
+
+- type: roleSlotSet
+  id: StationGrandXenoborgRoles
+  observer: StationRoleObserver
+  limit: 30
+  slots:
+  - {role: Captain, capacity: 1}
+  - {role: HeadOfPersonnel, capacity: 1}
+  - {role: ChiefEngineer, capacity: 1}
+  - {role: ChiefMedicalOfficer, capacity: 1}
+  - {role: ResearchDirector, capacity: 1}
+  - {role: Quartermaster, capacity: 1}
+  - {role: StationEngineer, capacity: 2}
+  - {role: AtmosphericTechnician, capacity: 1}
+  - {role: MedicalDoctor, capacity: 2}
+  - {role: Chemist, capacity: 1}
+  - {role: Paramedic, capacity: 1}
+  - {role: MedicalIntern, capacity: 1}
+  - {role: CargoTechnician, capacity: 2}
+  - {role: SalvageSpecialist, capacity: 1}
+  - {role: SecurityOfficer, capacity: 2}
+  - {role: Warden, capacity: 1}
+  - {role: Detective, capacity: 1}
+  - {role: Bartender, capacity: 1}
+  - {role: Janitor, capacity: 1}
+  - {role: Botanist, capacity: 1}
+  - {role: Chef, capacity: 1}
+  - {role: TechnicalAssistant, capacity: 1}
+  - role: Passenger
+  - {role: XenoborgCollector, capacity: 2}
+
+- type: roleDepartment
+  id: StationGrandXenoborgs
+
+- type: role
+  id: XenoborgCollector
+  department: StationGrandXenoborgs
+  body: CrucibleXenoborgCollectorBody
+
+- type: inventoryTemplate
+  id: CrucibleXenoborgManipulatorSlots
+  slots:
+  - {id: right, category: Handheld}
+  - {id: left, category: Handheld}
+
+- type: inventoryTemplate
+  id: CrucibleXenoborgCoreSlots
+  slots:
+  - {id: brain-a, category: Handheld}
+  - {id: brain-b, category: Handheld}
+  - {id: brain-c, category: Handheld}
+
+- type: entity
+  id: CrucibleXenoborgCollectorBody
+  name: xenoborg collector
+  components:
+  - type: Transform
+  - type: Physics
+    bodyType: KinematicController
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      chassis:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 60
+        mask: [30]
+        layer: [65]
+  - type: InputMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 3.5
+  - type: Inventory
+    template: CrucibleXenoborgManipulatorSlots
+  - type: Hands
+    slots: [right, left]
+    active: right
+  - type: Damageable
+  - type: Vitals
+    criticalAt: 90
+    deadAt: 120
+
+- type: entity
+  id: CrucibleXenoborgAuxiliaryFeeder
+  name: xenoborg intake auxiliary feeder
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleXenoborgDock
+  name: mothership docking control
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleXenoborgGangway
+  name: mothership gangway
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleXenoborgHelm
+  name: mothership helm
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleXenoborgEnergyExtractor
+  name: mothership energy extractor
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleXenoborgFuel
+  name: mothership fuel packs
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: XenoborgReactorFuel
+    count: 2
+    capacity: 4
+
+- type: craftingRecipe
+  id: XenoborgServiceWrench
+  materials: {Steel: 200}
+  durationTicks: 30
+  output: Wrench
+
+- type: entity
+  id: CrucibleXenoborgLathe
+  name: mothership fabricator
+  components:
+  - type: Transform
+  - type: PowerLoad
+    layer: lv
+    requested: 1
+    minimum: 1
+  - type: CraftingMachine
+    recipes: [XenoborgServiceWrench]
+    queueCapacity: 1
+    maxQuantity: 1
+
+- type: entity
+  id: CrucibleXenoborgBrain
+  name: extracted crew brain
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleXenoborgMothershipCore
+  name: mothership core
+  components:
+  - type: Transform
+  - type: CrucibleXenoborgIntake
+  - type: Damageable
+  - type: Inventory
+    template: CrucibleXenoborgCoreSlots
+  - type: PowerLoad
+    layer: lv
+    requested: 1
+    minimum: 1
+
+- type: aiFaction
+  id: StationAiCrew
+
+- type: aiFaction
+  id: StationAiHostile
+  relations:
+    StationAiCrew: hostile
+
+- type: aiTask
+  id: StationCarpHunt
+  methods:
+  - when: target
+    steps:
+    - operator: approach
+      range: 1.2
+    - operator: contact
+      range: 1.2
+      effect:
+        effects:
+        - !type:ChangeDamage
+          changes:
+          - type: Slash
+            amount: 7
+    - operator: wait
+      ticks: 30
+  - when: noTarget
+    steps:
+    - operator: wait
+      ticks: 1
+
+
+- type: entity
+  id: StationClassicBreachRule
+  components:
+  - type: RoundRule
+    event: station-classic-engineering-breach
+    afterTicks: 1800
+    chanceBasisPoints: 10000
+
+- type: entity
+  id: StationDynamicCovertRule
+  components:
+  - type: RoundRule
+    event: station-classic-dynamic-covert
+    afterTicks: 1800
+    minParticipants: 6
+    chanceBasisPoints: 10000
+
+- type: roleSlotSet
+  id: StationEvacuationRoles
+  observer: StationRoleObserver
+  slots:
+  - role: Captain
+    capacity: 1
+  - role: Passenger
+
+# Original Grand fixture data. These quantities and effects exist only in the game.
+- type: substance
+  id: Dylovene
+
+- type: substance
+  id: Hyronalin
+
+- type: entity
+  id: GrandPoisonExposureProbe
+  name: controlled poison exposure probe
+  components: []
+
+- type: entity
+  id: GrandRadiationExposureProbe
+  name: controlled radiation exposure probe
+  components: []
+
+- type: entity
+  id: GrandDyloveneSyringe
+  name: metered Dylovene syringe
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: CredentialReader
+    allowed: [[Medical]]
+    slots: [id]
+  - type: SubstanceSolution
+    capacity: 200
+    contents: {Dylovene: 200}
+
+- type: entity
+  id: GrandHyronalinSyringe
+  name: metered Hyronalin syringe
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: CredentialReader
+    allowed: [[Medical]]
+    slots: [id]
+  - type: SubstanceSolution
+    capacity: 200
+    contents: {Hyronalin: 200}
+
+- type: slotCategory
+  id: StationCloningBiomass
+
+- type: inventoryTemplate
+  id: CrucibleGrandCloningPodSlots
+  slots:
+  - {id: biomass, category: StationCloningBiomass}
+
+- type: entity
+  id: CrucibleGrandCloningScanner
+  name: identity scanner
+  description: Records an eligible dead crewmember on the nearby examination tile.
+  components:
+  - type: CredentialReader
+    allowed: [[Medical]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandCloningConsole
+  name: cloning console
+  description: Starts the attached pod when it has a valid identity scan and a biomass pack.
+  components:
+  - type: CredentialReader
+    allowed: [[Medical]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandCloningPod
+  name: cloning pod
+  description: Place one biomass pack into its tray before starting a cloning cycle.
+  components:
+  - type: CredentialReader
+    allowed: [[Medical]]
+    slots: [id]
+  - type: Inventory
+    template: CrucibleGrandCloningPodSlots
+
+- type: entity
+  id: CrucibleGrandBiomassPack
+  name: biomass pack
+  description: A sealed game resource for one cloning cycle.
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, StationCloningBiomass]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+# Original StationGrand bar fixture. Quantities are fictional game units.
+- type: entity
+  id: CrucibleGrandBarLumenDispenser
+  name: lumen cordial dispenser
+  components:
+  - type: CredentialReader
+    allowed: [[Service]]
+    slots: [id]
+  - type: SubstanceSolution
+    capacity: 100
+    contents: {CrucibleLumenCordial: 100}
+
+- type: entity
+  id: CrucibleGrandBarDuskDispenser
+  name: dusk nectar dispenser
+  components:
+  - type: CredentialReader
+    allowed: [[Service]]
+    slots: [id]
+  - type: SubstanceSolution
+    capacity: 100
+    contents: {CrucibleDuskNectar: 100}
+
+- type: entity
+  id: CrucibleGrandBarServingGlass
+  name: Grand bar serving glass
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: SubstanceSolution
+    capacity: 200
+
+- type: substance
+  id: CrucibleLumenCordial
+
+- type: substance
+  id: CrucibleDuskNectar
+
+- type: substance
+  id: CrucibleDuskLumen
+
+- type: substanceReaction
+  id: CrucibleDuskLumen
+  inputs: {CrucibleLumenCordial: 100, CrucibleDuskNectar: 100}
+  products: {CrucibleDuskLumen: 200}
+  priority: 0
+
+- type: metabolismProfile
+  id: CrucibleGrandBarMetabolism
+  capacity: 200
+  stages:
+  - id: digestion
+    intervalTicks: 4
+    portion: 200
+
+- type: statusDefinition
+  id: CrucibleGrandBarIntoxication
+  durationTicks: 90
+  maxStacks: 1
+  refresh: reset
+
+# Author-owned fictional Lumen Pod crop. Counters are game units.
+- type: entity
+  id: CrucibleHydroponicTray
+  name: hydroponic tray
+  components:
+  - type: StationHydroponicTray
+  - type: CredentialReader
+    allowed: [[Hydroponics]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleSeedExtractor
+  name: seed extractor
+  components:
+  - type: CredentialReader
+    allowed: [[Hydroponics]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleHydroponicHandheld
+  abstract: true
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: ServerOnlyStack
+
+- type: entity
+  id: CrucibleLumenPodSeeds
+  parent: CrucibleHydroponicHandheld
+  name: Lumen Pod seed packet
+  components:
+  - type: Stack
+    kind: LumenPodSeed
+    count: 1
+    capacity: 1
+
+- type: entity
+  id: CrucibleHydroponicWater
+  parent: CrucibleHydroponicHandheld
+  name: hydroponic water cartridge
+  components:
+  - type: Stack
+    kind: LumenWater
+    count: 4
+    capacity: 4
+
+- type: entity
+  id: CrucibleHydroponicFeed
+  parent: CrucibleHydroponicHandheld
+  name: hydroponic feed cartridge
+  components:
+  - type: Stack
+    kind: LumenFeed
+    count: 4
+    capacity: 4
+
+- type: entity
+  id: CrucibleLumenPod
+  parent: CrucibleHydroponicHandheld
+  name: ripe Lumen Pod
+  components:
+  - type: Stack
+    kind: LumenPodFruit
+    count: 1
+    capacity: 1
+  - type: StationFoodPortion
+  - type: SubstanceSolution
+    capacity: 200
+    contents: {StationMealPortion: 200}
+
+- type: entity
+  id: CrucibleHydroponicPrismCharge
+  parent: CrucibleHydroponicHandheld
+  name: hydroponic Prism charge cartridge
+  components:
+  - type: Stack
+    kind: LumenPrismCharge
+    count: 2
+    capacity: 2
+
+- type: entity
+  id: CruciblePrismLumenPodSeeds
+  parent: CrucibleLumenPodSeeds
+  name: Prism Lumen Pod seed packet
+
+- type: entity
+  id: CruciblePrismLumenPod
+  parent: CrucibleLumenPod
+  name: ripe Prism Lumen Pod
+
+- type: role
+  id: Bartender
+  department: Service
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetService
+    id: BartenderIDCard
+
+- type: entity
+  id: BartenderIDCard
+  name: bartender ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Common, Service]
+  - type: RoleDocument
+    role: Bartender
+    department: Service
+    icon: JobIconBartender
+
+- type: damageType
+  id: Poison
+
+
+- type: damageGroup
+  id: Toxin
+  types: [Poison, Radiation]
+
+# Original opt-in Grand kitchen apparatus and fictional Lumen grazer ingredients.
+- type: slotCategory
+  id: GrandButcherySocket
+
+- type: inventoryTemplate
+  id: GrandButcherySlots
+  slots:
+  - id: socket
+    category: GrandButcherySocket
+
+- type: entity
+  id: CrucibleGrandButcheryHook
+  name: kitchen processing hook
+  components:
+  - type: Transform
+  - type: Inventory
+    template: GrandButcherySlots
+  - type: CredentialReader
+    allowed: [[Kitchen]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleLumenGrazerCarcass
+  name: Lumen grazer carcass
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, GrandButcherySocket]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: StationButcherable
+  - type: ServerOnlyStack
+  - type: Stack
+    kind: GrandLumenGrazerCarcass
+    count: 1
+    capacity: 1
+
+- type: entity
+  id: CrucibleLumenGrazerPortion
+  name: Lumen grazer portion
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: StationButcheryPortion
+  - type: SubstanceSolution
+    capacity: 100
+    contents: {StationMealPortion: 100}
+
+# Authored finite inbound parcel fixture.
+- type: entity
+  id: CrucibleGrandInboundMailTeleporter
+  name: Grand inbound mail teleporter
+  components:
+  - type: Transform
+  - type: StorageContainer
+    width: 1
+    height: 1
+    replicateContents: false
+
+- type: entity
+  id: CrucibleGrandSealedParcel
+  name: ID-locked mail parcel
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: StorageContainer
+    width: 1
+    height: 1
+    replicateContents: false
+
+- type: entity
+  id: CrucibleGrandDispatchPacket
+  name: Grand dispatch packet
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+# Original Crucible prototypes for the opt-in research acceptance site.
+- type: entity
+  id: CrucibleGrandResearchTerminal
+  parent: BaseStructure
+  name: research terminal
+  components:
+  - type: CredentialReader
+    allowed: [[Research]]
+    slots: [id]
+  - type: PowerLoad
+    layer: lv
+    requested: 4
+    minimum: 4
+- type: entity
+  id: CrucibleGrandResearchFabricator
+  parent: Autolathe
+  name: research fabricator
+  components:
+  - type: CraftingMachine
+    recipes: [Screwdriver, CrucibleCalibrationTile]
+  - type: PowerLoad
+    layer: lv
+    requested: 4
+    minimum: 4
+- type: craftingRecipe
+  id: CrucibleCalibrationTile
+  materials: {Steel: 100}
+  durationTicks: 30
+  unlockPolicy: CrucibleSurfaceCalibration
+  output: CrucibleCalibrationTile
+- type: entity
+  id: CrucibleCalibrationTile
+  parent: StationCraftingItem
+  name: calibration tile
+
+# Original Crucible prototypes for the opt-in Grand resonance site.
+- type: entity
+  id: CrucibleGrandResonancePlate
+  parent: BaseStructure
+  name: resonance plate
+- type: entity
+  id: CrucibleGrandPulseProbe
+  parent: StationCraftingItem
+  name: pulse probe
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+- type: entity
+  id: CrucibleGrandResonanceAnalyzer
+  parent: BaseStructure
+  name: resonance analyzer
+  components:
+  - type: CredentialReader
+    allowed: [[Research]]
+    slots: [id]
+  - type: PowerCable
+    layer: lv
+    directions: [east]
+  - type: PowerLoad
+    layer: lv
+    requested: 4
+    minimum: 4
+- type: entity
+  id: CrucibleGrandResonanceFeeder
+  name: resonance analyzer supply
+  components:
+  - type: PowerCable
+    layer: lv
+    directions: [west]
+  - type: FixedPowerSource
+    layer: lv
+    available: 4
+
+# Original Crucible prototypes for the opt-in Grand phase knot.
+- type: entity
+  id: CrucibleGrandAnomalyControl
+  abstract: true
+  parent: BaseStructure
+  components:
+  - type: CredentialReader
+    allowed: [[Research]]
+    slots: [id]
+- type: entity
+  id: CrucibleGrandAnomalyVessel
+  parent: CrucibleGrandAnomalyControl
+  name: phase knot vessel
+- type: entity
+  id: CrucibleGrandAnomalyEmitter
+  parent: CrucibleGrandAnomalyControl
+  name: anomaly pulse emitter
+  components:
+  - type: PowerCable
+    layer: lv
+    directions: [east, west]
+  - type: PowerLoad
+    layer: lv
+    requested: 3
+    minimum: 3
+- type: entity
+  id: CrucibleGrandAnomalyGenerator
+  parent: CrucibleGrandAnomalyControl
+  name: phase knot generator
+  components:
+  - type: PowerCable
+    layer: lv
+    directions: [east]
+  - type: PowerLoad
+    layer: lv
+    requested: 3
+    minimum: 3
+- type: entity
+  id: CrucibleGrandAnomalyFeeder
+  name: phase site supply
+  components:
+  - type: PowerCable
+    layer: lv
+    directions: [west]
+  - type: FixedPowerSource
+    layer: lv
+    available: 6
+- type: entity
+  id: CrucibleGrandPhaseKnot
+  name: phase knot
+
+- type: entity
+  id: CrucibleGrandCargoFreightHatch
+  parent: AirlockExternal
+  name: freight dispatch hatch
+  components:
+  - type: StationAirlock
+  - type: AccessDoor
+  - type: CredentialReader
+    allowed: [[Cargo]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandCargoDispatchPallet
+  name: freight dispatch pallet
+  components:
+  - type: Transform
+    anchored: true
+
+- type: entity
+  id: CrucibleGrandCargoDispatchConsole
+  name: freight dispatch console
+  components:
+  - type: Transform
+    anchored: true
+  - type: CredentialReader
+    allowed: [[Quartermaster]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandFreightHold
+  parent: BaseStructure
+  name: freight carrier hold
+  components:
+  - type: StorageContainer
+    width: 4
+    height: 3
+    replicateContents: false
+  - type: CredentialReader
+    allowed: [[Cargo]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandFreightReceivingStore
+  parent: BaseStructure
+  name: trading station receiving store
+  components:
+  - type: StorageContainer
+    width: 4
+    height: 3
+    replicateContents: false
+  - type: CredentialReader
+    allowed: [[Quartermaster]]
+    slots: [id]
+  - type: StationWorldStorage
+    requiresAccess: true
+
+# Author-owned crew control for the optional Grand freight route.
+- type: entity
+  id: CrucibleGrandFreightCrewGangway
+  name: freight crew gangway
+  components:
+  - type: Transform
+    anchored: true
+  - type: CredentialReader
+    allowed: [[Cargo]]
+    slots: [id]
+
+# Original opt-in Grand bounty fixtures.
+- type: entity
+  id: CrucibleGrandBountyPrinter
+  name: cargo bounty manifest printer
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Cargo]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandBountyManifest
+  name: Grand cargo toolkit bounty manifest
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleGrandBountyPackingCrate
+  name: cargo bounty packing crate
+  components:
+  - type: Transform
+  - type: Item
+    width: 2
+    height: 2
+    categories: [Handheld]
+  - type: CredentialReader
+    allowed: [[Cargo]]
+    slots: [id]
+  - type: StorageContainer
+    width: 4
+    height: 3
+
+- type: entity
+  id: CrucibleGrandBountyDispatchConsole
+  name: cargo bounty dispatch console
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Quartermaster]]
+    slots: [id]
+
+# Original opt-in Grand salvage apparatus.
+- type: entity
+  id: CrucibleGrandSalvageMagnet
+  name: salvage capture magnet
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Salvage]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandSalvageBerth
+  name: salvage capture berth
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleGrandSalvageVein
+  name: derelict mineral vein
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleGrandSalvageEgress
+  parent: AirlockExternal
+  name: salvage exterior hatch
+  components:
+  - type: StationAirlock
+  - type: AccessDoor
+  - type: CredentialReader
+    allowed: [[Salvage]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandSalvageEvaMarker
+  name: salvage exterior deck marker
+  components:
+  - type: Transform
+  - type: StationEvaDeckCell
+
+- type: entity
+  id: CrucibleGrandSalvageAir
+  parent: CrucibleStationBreathingTank
+  name: salvage breathing supply
+  components:
+  - type: StationPersonalBreathingSupply
+    breath: Oxygen
+    breaths: 96
+
+- type: environmentProfile
+  id: GrandSalvageEva
+  breathSubstance: Oxygen
+  minBreathFraction: 0.19
+  minBreathPressure: 14.0
+  breathMoles: 0.01
+  minPressure: 50.0
+  minTemperature: 260.0
+  effectInterval: 20
+  breathDamage: {Asphyxiation: 1.0}
+  breathRecovery: {Asphyxiation: -1.0}
+  lowPressureDamage: {Blunt: 1.5}
+  coldDamage: {Cold: 1.0}
+
+- type: entity
+  id: CrucibleGrandSalvagePick
+  name: salvage mining pick
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 2
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: craftingMaterial
+  id: GrandSalvageOre
+  stackKind: GrandSalvageOre
+  unitsPerItem: 1
+
+- type: craftingRecipe
+  id: GrandSalvageIngot
+  materials: {GrandSalvageOre: 2}
+  durationTicks: 18
+  output: CrucibleGrandSalvageIngot
+
+- type: entity
+  id: CrucibleGrandSalvageOre
+  name: derelict ore
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: GrandSalvageOre
+    count: 2
+    capacity: 2
+
+- type: entity
+  id: CrucibleGrandSalvageIngot
+  name: refined salvage ingot
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleGrandSalvageOreProcessor
+  name: salvage ore processor
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Salvage]]
+    slots: [id]
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+  - type: CraftingMachine
+    recipes: [GrandSalvageIngot]
+    queueCapacity: 1
+    maxQuantity: 1
+
+# Author-owned access profile, entrances and inventory for the opt-in Grand armory.
+- type: accessRuleProfile
+  id: CrucibleGrandArmoryAndBrig
+  allowed: [[Armory, Brig]]
+
+- type: inventoryTemplate
+  id: CrucibleGrandArmoryRack
+  slots:
+  - {id: armory_issue, category: Handheld}
+
+- type: entity
+  id: CrucibleGrandArmoryGate
+  parent: Airlock
+  name: armory access airlock
+  components:
+  - type: StationAirlock
+  - type: AccessDoor
+  - type: CredentialReader
+    allowed: [[Armory]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandArmoryRack
+  name: armory issue rack
+  description: Use with an empty active hand and a worn Armory credential to take the stocked item.
+  components:
+  - type: Inventory
+    template: CrucibleGrandArmoryRack
+  - type: CredentialReader
+    allowed: [[Armory]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandArmoryPistol
+  parent: WeaponPistolMk58
+  name: armory Mk 58
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleGrandBrigTimer
+  name: West brig timer
+  description: A round-controlled release timer for the west brig airlock.
+
+- type: actionDefinition
+  id: StationToggleCombat
+  entityPrototype: ActionCombatModeToggle
+  target: instant
+  checkConsciousness: true
+  checkCanInteract: true
+  effect: {}
+
+- type: entity
+  id: ActionCombatModeToggle
+  name: Combat mode
+
+# Author-owned equipment for the opt-in Grand forensic investigation.
+- type: entity
+  id: CrucibleGrandSealedCase
+  name: sealed evidence case
+  description: Open the latch with an empty hand. A detective can later take both traces with the trace kit.
+  components:
+  - type: CredentialReader
+    allowed: [[Detective]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandReferenceStand
+  name: comparison sample stand
+  description: Use with an empty hand to volunteer your comparison samples for this round.
+
+- type: entity
+  id: CrucibleGrandTraceAnalyzer
+  name: trace analyzer
+  description: Use the filled trace kit while wearing a Detective credential to compare both samples.
+  components:
+  - type: CredentialReader
+    allowed: [[Detective]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandTraceKit
+  parent: StationCraftingItem
+  name: trace collection kit
+  description: A detective can collect the fingerprint and fibre from the opened evidence case.
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+
+# Original terminal for the opt-in Grand security records scene.
+- type: entity
+  id: CrucibleGrandSecurityRecordsTerminal
+  name: criminal records terminal
+  description: Use with an empty hand and a worn Brig credential to view this round's criminal records.
+  components:
+  - type: CredentialReader
+    allowed: [[Brig]]
+    slots: [id]
+
+# Author-owned devices for the opt-in Grand MindShield encounter.
+- type: entity
+  id: CrucibleGrandMindShieldApplicator
+  parent: StationCraftingItem
+  name: MindShield applicator
+  description: A medical crewmember can use this single-use applicator on the newly appointed Chief Engineer.
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: CredentialReader
+    allowed: [[Medical]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandRecruitmentFlash
+  parent: StationCraftingItem
+  name: recruitment flash
+  description: An assigned recruiter can use the flash on a nearby crewmember. MindShield blocks recruitment.
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+
+# Original Crucible prototypes for a local opt-in Grand disposal route.
+- type: entity
+  id: CrucibleGrandDisposalIntake
+  parent: BaseStructure
+  name: disposal intake
+  components:
+  - type: CredentialReader
+    allowed: [[Janitor]]
+    slots: [id]
+  - type: PowerCable
+    layer: lv
+    directions: [south]
+  - type: PowerLoad
+    layer: lv
+    requested: 4
+    minimum: 4
+- type: entity
+  id: CrucibleGrandDisposalFeeder
+  name: disposal feeder
+  components:
+  - type: PowerCable
+    layer: lv
+    directions: [north]
+  - type: FixedPowerSource
+    layer: lv
+    available: 4
+- type: entity
+  id: CrucibleGrandDisposalPipe
+  name: disposal pipe
+- type: entity
+  id: CrucibleGrandDisposalSwitch
+  name: disposal routing switch
+- type: entity
+  id: CrucibleGrandDisposalReclaim
+  name: scrap reclaim outlet
+- type: entity
+  id: CrucibleGrandDisposalRecovery
+  name: body recovery outlet
+- type: entity
+  id: CrucibleGrandDisposalScrap
+  parent: StationCraftingItem
+  name: crumpled packing
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+- type: entity
+  id: CrucibleGrandDisposalTrainingBody
+  parent: CrucibleStationTowCrate
+  name: recovery mannequin
+
+- type: role
+  id: Janitor
+  department: Service
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetService
+    id: JanitorIDCard
+
+
+- type: entity
+  id: JanitorIDCard
+  name: janitor ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Common, Janitor, Service, Maintenance]
+  - type: RoleDocument
+    role: Janitor
+    department: Service
+    icon: JobIconJanitor
+
+- type: role
+  id: TechnicalAssistant
+  department: Engineering
+  body: MobHuman
+  equipment: {back: ClothingBackpack, ears: ClothingHeadsetEngineering, id: TechnicalAssistantIDCard}
+  equipmentContents:
+    ears: {key_slots: EncryptionKeyCommon, department_key: EncryptionKeyEngineering}
+
+- type: entity
+  id: TechnicalAssistantIDCard
+  parent: StationGrandDepartmentIDCard
+  name: Technical Assistant ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Maintenance, Engineering, External]
+  - type: RoleDocument
+    role: TechnicalAssistant
+    department: Engineering
+    icon: JobIconTechnicalAssistant
+
+- type: entity
+  id: ClothingHeadsetEngineering
+  name: engineering headset
+  components:
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/engineering.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+  - type: Inventory
+    template: StationCommsDepartmentKeyHolder
+  - type: StationCommsHeadset
+    channel: Common
+    transmit: true
+    receive: true
+
+- type: entity
+  id: EncryptionKeyEngineering
+  name: engineering encryption key
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/encryption_keys.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [StationRadioKey]
+  - type: StationCommsEncryptionKey
+    channel: Engineering
+
+# Author-owned assembly steps for the opt-in Grand construction yard.
+- type: toolQuality
+  id: CrucibleRapidConstruction
+
+- type: craftingMaterial
+  id: GrandYardGlass
+  stackKind: StationPressureGlass
+  unitsPerItem: 1
+
+- type: craftingMaterial
+  id: GrandYardEngineeringBoard
+  stackKind: GrandYardEngineeringBoard
+  unitsPerItem: 1
+
+- type: constructionGraph
+  id: StationGrandConstructionYard
+  nodes:
+    wall-frame: {entityPrototype: CrucibleGrandYardWallFrame}
+    wall: {entityPrototype: WallSolid}
+    window-frame: {entityPrototype: CrucibleGrandYardWindowFrame}
+    window: {entityPrototype: CrucibleStationPressureWindow}
+    door-frame: {entityPrototype: CrucibleGrandYardAirlockFrame}
+    airlock: {entityPrototype: CrucibleGrandYardAirlock}
+    rapid-pad: {entityPrototype: CrucibleGrandYardRapidPad}
+    rapid-wall: {entityPrototype: CrucibleGrandYardRapidWall}
+  transitions:
+    wall:
+      from: wall-frame
+      to: wall
+      durationTicks: 26
+      range: 2.0
+      movementLimit: 0.3
+      anchored: true
+      materials: {Steel: 1}
+    window:
+      from: window-frame
+      to: window
+      durationTicks: 26
+      range: 2.0
+      movementLimit: 0.3
+      anchored: true
+      materials: {GrandYardGlass: 1}
+    airlock:
+      from: door-frame
+      to: airlock
+      durationTicks: 30
+      range: 2.0
+      movementLimit: 0.3
+      anchored: true
+      materials: {GrandYardEngineeringBoard: 1}
+    rapid-build:
+      from: rapid-pad
+      to: rapid-wall
+      durationTicks: 12
+      range: 2.0
+      movementLimit: 0.3
+      anchored: true
+      toolQuality: CrucibleRapidConstruction
+    rapid-remove:
+      from: rapid-wall
+      to: rapid-pad
+      durationTicks: 12
+      range: 2.0
+      movementLimit: 0.3
+      anchored: true
+      toolQuality: CrucibleRapidConstruction
+
+- type: entity
+  abstract: true
+  id: CrucibleGrandYardPad
+  components:
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: Sprite
+    sprite: Structures/Walls/solid.rsi
+    state: wall_girder
+
+- type: entity
+  id: CrucibleGrandYardWallFrame
+  parent: CrucibleGrandYardPad
+  name: steel wall frame
+  description: Install a steel sheet with an Engineering credential to finish this wall.
+  components:
+  - type: ConstructionSite
+    graph: StationGrandConstructionYard
+    node: wall-frame
+
+- type: entity
+  id: CrucibleGrandYardWindowFrame
+  parent: CrucibleGrandYardPad
+  name: window frame
+  description: Fit a glass sheet with an Engineering credential to finish this window.
+  components:
+  - type: ConstructionSite
+    graph: StationGrandConstructionYard
+    node: window-frame
+
+- type: entity
+  id: CrucibleGrandYardAirlockFrame
+  parent: CrucibleGrandYardPad
+  name: Engineering airlock frame
+  description: Fit Engineering access electronics to finish this airlock.
+  components:
+  - type: ConstructionSite
+    graph: StationGrandConstructionYard
+    node: door-frame
+
+- type: entity
+  id: CrucibleGrandYardAirlock
+  parent: Airlock
+  name: Engineering yard airlock
+  components:
+  - type: AccessDoor
+  - type: StationAirlock
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandYardRapidPad
+  parent: CrucibleGrandYardPad
+  name: rapid construction pad
+  description: Use the rapid construction device to raise a steel wall here.
+  components:
+  - type: ConstructionSite
+    graph: StationGrandConstructionYard
+    node: rapid-pad
+
+- type: entity
+  id: CrucibleGrandYardRapidWall
+  parent: WallSolid
+  name: rapid construction wall
+  description: Use the rapid construction device to restore the construction pad.
+  components:
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: ConstructionSite
+    graph: StationGrandConstructionYard
+    node: rapid-wall
+
+- type: entity
+  id: CrucibleGrandEngineeringBoard
+  parent: StationCraftingItem
+  name: Engineering access electronics
+  description: Programs an Engineering-only access rule on a yard airlock.
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: GrandYardEngineeringBoard
+    count: 1
+    capacity: 1
+
+- type: entity
+  id: CrucibleGrandRapidConstructor
+  parent: StationCraftingItem
+  name: rapid construction device
+  description: Builds or removes the steel wall on the yard's rapid construction pad.
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: ToolQualities
+    qualities: [CrucibleRapidConstruction]
+
+- type: slotCategory
+  id: StationPdaCartridge
+
+- type: inventoryTemplate
+  id: CrucibleGrandPdaSlots
+  slots:
+  - {id: messaging-cartridge, category: StationPdaCartridge}
+
+- type: entity
+  id: CrucibleGrandPda
+  name: station PDA
+  description: A handheld terminal for direct messages. Fit a messaging cartridge while holding the terminal.
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: Inventory
+    template: CrucibleGrandPdaSlots
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleGrandMessagingCartridge
+  name: messaging cartridge
+  description: A module for the station PDA's messaging slot.
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, StationPdaCartridge]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: PuddleSmear
+  name: puddle
+  components:
+  - type: Sprite
+    sprite: Fluids/puddle.rsi
+    layers:
+    - state: splat0
+  - type: StationSpillPuddle
+    cleaner: MopItem
+    cleanTicks: 90
+    movementLimit: 1.0
+
+
+- type: substance
+  id: Water
+
+# Explicit author-only liquid fixtures. No default map places these entities.
+- type: entity
+  id: CrucibleJanitorLiquidPuddle
+  parent: PuddleSmear
+  components:
+  - type: StationSpillPuddle
+    cleaner: CrucibleJanitorLiquidMop
+    cleanTicks: 90
+    movementLimit: 1.0
+  - type: StationMoppableLiquid
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      liquid-contact:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.10,-0.10,0.10,0.10"
+        hard: false
+        layer: [2]
+        mask: [65]
+  - type: SubstanceSolution
+    capacity: 200
+    contents: {Water: 200}
+
+- type: entity
+  id: CrucibleJanitorLiquidMop
+  parent: MopItem
+  components:
+  - type: SubstanceSolution
+    capacity: 200
+    contents: {}
+
+# A brief server-side movement interruption, not an animated knockdown.
+- type: statusDefinition
+  id: CrucibleJanitorSlip
+  durationTicks: 15
+  refresh: reset
+  blockedActions: [move]
+
+# Opt-in test equipment; these IDs have no approved stock presentation yet.
+- type: entity
+  id: CrucibleJanitorBucket
+  name: janitorial bucket
+  components:
+  - type: Item
+    width: 2
+    height: 2
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: SubstanceSolution
+    capacity: 400
+    contents: {}
+
+- type: entity
+  id: CrucibleJanitorFloorDrain
+  name: floor drain
+  components:
+  - type: StationJanitorFloorDrain
+
+- type: entity
+  id: CrucibleGrandReliefVolunteer
+  parent: MobHuman
+  name: Emergency response volunteer
+  description: An Arrivals relief volunteer. A former crewmember observing this round can take over by using this body.
+
+- type: entity
+  id: CrucibleGrandEvacuationGangway
+  name: emergency shuttle gangway
+  components:
+  - type: Transform
+
+- type: entity
+  id: StationZombieModeRule
+  components:
+  - type: RoundRule
+    event: station-grand-zombie-mode
+    afterTicks: 30
+    minParticipants: 20
+    chanceBasisPoints: 10000
+
+- type: entity
+  id: StationGrandZombieOutbreakRule
+  components:
+  - type: RoundRule
+    event: station-grand-zombie-outbreak
+    afterTicks: 30
+    minParticipants: 40
+    chanceBasisPoints: 10000
+
+- type: entity
+  id: CrucibleGrandOutbreakAnalyzer
+  parent: CrucibleMedicalAnalyzer
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: combatMelee
+  id: StationZombieBite
+  range: 1.25
+  arcDegrees: 90
+  intervalTicks: 20
+  blockingMask: 128
+  damage:
+    Piercing: 8
+
+- type: inventoryTemplate
+  id: CrucibleThiefCollectionCase
+  slots:
+  - {id: collection, category: Handheld}
+
+- type: entity
+  id: CrucibleThiefExhibit
+  name: station history display
+  components:
+  - type: Inventory
+    template: CrucibleThiefCollectionCase
+
+- type: entity
+  id: CrucibleStationHistoryMedal
+  name: station founding medal
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: CrucibleThiefExtractionBeacon
+  name: collection extraction beacon
+  components:
+  - type: Inventory
+    template: CrucibleThiefCollectionCase
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: role
+  id: Warden
+  department: Security
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetSecurity
+    id: WardenIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeySecurity
+
+- type: role
+  id: Detective
+  department: Security
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetSecurity
+    id: DetectiveIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeySecurity
+
+- type: entity
+  id: WardenIDCard
+  parent: StationGrandDepartmentIDCard
+  name: warden ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Security, Brig, Armory, Maintenance, External, Detective, Cryogenics, GenpopEnter, GenpopLeave]
+  - type: RoleDocument
+    role: Warden
+    department: Security
+    icon: JobIconWarden
+
+- type: entity
+  id: DetectiveIDCard
+  parent: StationGrandDepartmentIDCard
+  name: detective ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Security, Brig, Maintenance, Detective, Cryogenics, External]
+  - type: RoleDocument
+    role: Detective
+    department: Security
+    icon: JobIconDetective
+
+- type: inventoryTemplate
+  id: StationMk58
+  slots:
+  - {id: gun_magazine, category: StationMagazine}
+  - {id: gun_chamber, category: StationCartridge}
+
+- type: entity
+  id: WeaponPistolMk58
+  name: Mk 58
+  components:
+  - type: Item
+    width: 2
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+  - type: Inventory
+    template: StationMk58
+  - type: StationGunReaction
+  - type: CombatRangedWeapon
+    profile: StationMk58Shot
+
+- type: slotCategory
+  id: StationMagazine
+
+- type: slotCategory
+  id: StationCartridge
+
+- type: combatShot
+  id: StationMk58Shot
+  projectile: StationPistolBullet
+  ammunition: StationPistolRound
+  supplierSlot: gun_magazine
+  intervalTicks: 6
+  aimRange: 50
+
+- type: combatAmmo
+  id: StationPistolRound
+
+- type: combatProjectile
+  id: StationPistolBullet
+  entityPrototype: BulletPistol
+  speed: 40
+  lifeTicks: 300
+  collisionMask: 192
+  obstacleMask: 128
+  damage: {Piercing: 16}
+
+- type: entity
+  id: BulletPistol
+  name: pistol bullet
+
+- type: accessTag
+  id: Armory
+
+- type: accessTag
+  id: Detective
+
+- type: accessTag
+  id: GenpopEnter
+
+- type: accessTag
+  id: GenpopLeave
+
+- type: role
+  id: SalvageSpecialist
+  department: Cargo
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetCargo
+    id: SalvageIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyCargo
+
+- type: entity
+  id: SalvageIDCard
+  parent: StationGrandDepartmentIDCard
+  name: SalvageSpecialist ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Cargo, Salvage, Maintenance, External]
+  - type: RoleDocument
+    role: SalvageSpecialist
+    department: Cargo
+    icon: JobIconShaftMiner
+
+- type: entity
+  id: ClothingHeadsetCargo
+  name: cargo headset
+  components:
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/cargo.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+  - type: Inventory
+    template: StationCommsDepartmentKeyHolder
+  - type: StationCommsHeadset
+    channel: Common
+    transmit: true
+    receive: true
+
+- type: entity
+  id: EncryptionKeyCargo
+  name: cargo encryption key
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/encryption_keys.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [StationRadioKey]
+  - type: StationCommsEncryptionKey
+    channel: Supply
+
+- type: commsChannel
+  id: Supply
+  transmit: StationDepartmentTx
+  receive: StationDepartmentRx
+
+- type: entity
+  parent: Airlock
+  id: AirlockExternal
+  name: external airlock
+  components:
+  - type: Sprite
+    sprite: Structures/Doors/Airlocks/Standard/airlock-external.rsi
+
+- type: roleDepartment
+  id: Science
+
+- type: role
+  id: ResearchDirector
+  department: Science
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetAltCommand
+    id: RDIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyCommand
+
+- type: entity
+  id: RDIDCard
+  parent: StationGrandCommandIDCard
+  name: research director ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Research, Command, Maintenance, ResearchDirector, Brig, Cryogenics]
+  - type: RoleDocument
+    role: ResearchDirector
+    department: Science
+    icon: JobIconResearchDirector
+
+- type: entity
+  id: SheetSteel1
+  parent: StationCraftingSteel
+  name: steel sheet
+
+- type: accessTag
+  id: Research
+
+- type: accessTag
+  id: ResearchDirector
+
+# Crucible-authored game profile and a virtual nutritive portion.
+- type: substance
+  id: StationMealPortion
+  metabolism:
+  - stage: digestion
+    needs: {Satiety: 5.0}
+
+- type: metabolismProfile
+  id: StationSurvivalNeeds
+  stages:
+  - id: digestion
+    intervalTicks: 3
+    portion: 100
+  needs:
+    Satiety:
+      initial: 7.0
+      maximum: 10.0
+      rate: -1.0
+      thresholds:
+      - {minimum: 0, id: Empty}
+      - {minimum: 3, id: Hungry}
+      - {minimum: 6, id: Sated}
+    Thirst:
+      initial: 7.0
+      maximum: 10.0
+      rate: -1.0
+      thresholds:
+      - {minimum: 0, id: Parched}
+      - {minimum: 3, id: Thirsty}
+      - {minimum: 6, id: Okay}
+
+- type: entity
+  id: StationSurvivalBodyNeeds
+  abstract: true
+  components:
+  - type: StationBodyNeeds
+    metabolism: StationSurvivalNeeds
+    staminaCapacity: 10
+    meleeCost: 5
+    recoveryDelayTicks: 90
+    recoveryIntervalTicks: 15
+    recoveryAmount: 5
+
+# Author-owned serving for the opt-in Grand kitchen.
+- type: entity
+  id: CrucibleStationBreadSlice
+  name: slice of bread
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: StationFoodPortion
+  - type: SubstanceSolution
+    capacity: 200
+    contents: {StationMealPortion: 200}
+
+- type: craftingMaterial
+  id: GrandLumenHarvest
+  stackKind: LumenPodFruit
+  unitsPerItem: 1
+
+- type: craftingMaterial
+  id: GrandPantryPacket
+  stackKind: GrandPantryPacket
+  unitsPerItem: 1
+
+- type: craftingRecipe
+  id: GrandLumenPantryMeal
+  materials: {GrandLumenHarvest: 1, GrandPantryPacket: 1}
+  durationTicks: 24
+  output: CrucibleGrandLumenPantryMeal
+
+- type: entity
+  id: CrucibleGrandMicrowave
+  name: Grand microwave
+  components:
+  - type: CredentialReader
+    allowed: [[Kitchen]]
+    slots: [id]
+  - type: CraftingMachine
+    recipes: [GrandLumenPantryMeal]
+
+- type: entity
+  id: CrucibleCargoPantryPacket
+  name: Cargo pantry packet
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: ServerOnlyStack
+  - type: Stack
+    kind: GrandPantryPacket
+    count: 1
+    capacity: 1
+
+- type: entity
+  id: CrucibleGrandLumenPantryMeal
+  parent: CrucibleStationBreadSlice
+  name: Lumen pantry meal
+
+- type: role
+  id: Chef
+  department: Service
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetService
+    id: ChefIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyService
+
+- type: role
+  id: Botanist
+  department: Service
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetService
+    id: BotanistIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyService
+
+- type: entity
+  id: ChefIDCard
+  parent: StationGrandDepartmentIDCard
+  name: Chef ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Service, Maintenance, Kitchen]
+  - type: RoleDocument
+    role: Chef
+    department: Service
+    icon: JobIconChef
+
+- type: entity
+  id: BotanistIDCard
+  parent: StationGrandDepartmentIDCard
+  name: Botanist ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Service, Maintenance, Hydroponics]
+  - type: RoleDocument
+    role: Botanist
+    department: Service
+    icon: JobIconBotanist
+
+- type: roleDepartment
+  id: Service
+
+- type: entity
+  id: ClothingHeadsetService
+  name: service headset
+  components:
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/service.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+  - type: Inventory
+    template: StationCommsDepartmentKeyHolder
+  - type: StationCommsHeadset
+    channel: Common
+    transmit: true
+    receive: true
+
+- type: entity
+  id: EncryptionKeyService
+  name: service encryption key
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/encryption_keys.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [StationRadioKey]
+  - type: StationCommsEncryptionKey
+    channel: Service
+
+
+- type: commsChannel
+  id: Service
+  transmit: StationDepartmentTx
+  receive: StationDepartmentRx
+
+
+- type: accessTag
+  id: Kitchen
+
+# Author-owned, opt-in survival fixtures. The tank counts virtual breaths.
+- type: entity
+  id: CrucibleStationPressureSuit
+  name: pressure suit
+  components:
+  - type: Item
+    width: 2
+    height: 2
+    categories: [Handheld, Wearable]
+  - type: GroundPickup
+  - type: StationPressureSuit
+
+- type: entity
+  id: CrucibleStationPressureHelmet
+  name: pressure helmet
+  components:
+  - type: Item
+    width: 2
+    height: 2
+    categories: [Handheld, Wearable]
+  - type: GroundPickup
+  - type: StationPressureHelmet
+
+- type: entity
+  id: CrucibleStationBreathingMask
+  name: breathing mask
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: GroundPickup
+  - type: StationBreathingMask
+
+- type: entity
+  id: CrucibleStationMagboots
+  name: magnetic boots
+  components:
+  - type: Transform
+  - type: Item
+    width: 2
+    height: 2
+    categories: [Handheld, Wearable]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: StationMagboots
+
+- type: entity
+  id: CrucibleStationBreathingTank
+  name: portable breathing supply
+  components:
+  - type: Item
+    width: 1
+    height: 2
+    categories: [Handheld, Wearable]
+  - type: GroundPickup
+  - type: StationPersonalBreathingSupply
+    breath: Oxygen
+    breaths: 3
+
+- type: environmentProfile
+  id: StationPersonalProtectionProbe
+  breathSubstance: Oxygen
+  minBreathFraction: 0.19
+  minBreathPressure: 14.0
+  breathMoles: 0.01
+  minPressure: 50.0
+  minTemperature: 260.0
+  effectInterval: 1
+  breathDamage: {Asphyxiation: 1.0}
+  breathRecovery: {Asphyxiation: -1.0}
+  lowPressureDamage: {Blunt: 1.5}
+  coldDamage: {Cold: 1.0}
+
+- type: entity
+  id: GrandEvaDeckMarker
+  name: EVA deck marker
+  components:
+  - type: Transform
+  - type: StationEvaDeckCell
+
+- type: substance
+  id: Oxygen
+
+- type: substance
+  id: Nitrogen
+
+- type: environmentSubstance
+  id: Oxygen
+  substance: Oxygen
+  heatCapacity: 29.0
+
+- type: environmentSubstance
+  id: Nitrogen
+  substance: Nitrogen
+  heatCapacity: 29.0
+
+- type: damageType
+  id: Asphyxiation
+
+- type: damageType
+  id: Heat
+
+
+- type: damageType
+  id: Cold
+
+- type: environmentProfile
+  id: StationSurvivalProbeProfile
+  breathSubstance: Oxygen
+  minBreathFraction: 0.19
+  minBreathPressure: 14.0
+  minPressure: 50.0
+  minTemperature: 260.0
+  maxTemperature: 325.0
+  effectInterval: 10
+  breathDamage: {Asphyxiation: 1.0}
+  breathRecovery: {Asphyxiation: -1.0}
+  lowPressureDamage: {Blunt: 1.5}
+  coldDamage: {Cold: 1.0}
+  hotDamage: {Heat: 0.4}
+
+- type: role
+  id: ChiefEngineer
+  department: Engineering
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetAltCommand
+    id: CEIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyCommand
+
+- type: entity
+  id: CEIDCard
+  parent: StationGrandCommandIDCard
+  name: chief engineer ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Maintenance, Engineering, Command, External, ChiefEngineer, Atmospherics, Brig, Cryogenics]
+  - type: RoleDocument
+    role: ChiefEngineer
+    department: Engineering
+    icon: JobIconChiefEngineer
+
+- type: accessTag
+  id: ChiefEngineer
+
+- type: accessTag
+  id: Atmospherics
+
+- type: accessTag
+  id: External
+
+- type: role
+  id: SecurityOfficer
+  department: Security
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetSecurity
+    id: SecurityIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeySecurity
+  equipmentStorage:
+    back: [Stunbaton, Handcuffs]
+
+- type: entity
+  id: SecurityIDCard
+  name: security ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Security, Brig, Maintenance, Common]
+  - type: RoleDocument
+    role: SecurityOfficer
+    department: Security
+    icon: JobIconSecurityOfficer
+
+- type: roleDepartment
+  id: Security
+
+- type: entity
+  id: ClothingHeadsetSecurity
+  name: security headset
+  components:
+  - type: Sprite
+    sprite: Clothing/Ears/Headsets/security.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+  - type: Inventory
+    template: StationCommsDepartmentKeyHolder
+  - type: StationCommsHeadset
+    channel: Common
+    transmit: true
+    receive: true
+
+
+- type: entity
+  id: EncryptionKeySecurity
+  name: security encryption key
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/encryption_keys.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [StationRadioKey]
+  - type: StationCommsEncryptionKey
+    channel: Security
+
+- type: commsChannel
+  id: Security
+  transmit: StationDepartmentTx
+  receive: StationDepartmentRx
+
+- type: role
+  id: HeadOfPersonnel
+  department: Service
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetAltCommand
+    id: HoPIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyCommand
+
+- type: entity
+  id: HoPIDCard
+  parent: StationGrandCommandIDCard
+  name: head of personnel ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Command, HeadOfPersonnel, Bar, Service, Maintenance, Janitor, Theatre, Kitchen, Chapel, Hydroponics, External, Cryogenics]
+  - type: RoleDocument
+    role: HeadOfPersonnel
+    department: Service
+    icon: JobIconHeadOfPersonnel
+
+- type: accessTag
+  id: Bar
+
+- type: accessTag
+  id: Theatre
+
+- type: accessTag
+  id: Chapel
+
+- type: accessTag
+  id: Hydroponics
+
+# Original Crucible-only layout. Selection and other wire effects are not implemented.
+- type: stationDoorWireLayout
+  id: CrucibleSingleBoltWire
+  wires:
+  - key: bolts
+    effect: bolts
+- type: toolQuality
+  id: CrucibleDoorWireCutting
+
+- type: entity
+  id: DoorWiringTestDoor
+  parent: Airlock
+  components:
+  - type: AccessDoor
+  - type: StationAirlock
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: StationDoorWirePanel
+    wireLayout: CrucibleSingleBoltWire
+    panelToolQuality: Screwing
+    wireToolQuality: CrucibleDoorWireCutting
+    panelTicks: 2
+    wireTicks: 2
+- type: entity
+  id: DoorWiringTestCutter
+  parent: StationCraftingItem
+  components:
+  - type: ToolQualities
+    qualities: [CrucibleDoorWireCutting]
+
+- type: toolQuality
+  id: DoorWiringTestPulse
+- type: entity
+  id: DoorWiringPulseDoor
+  parent: DoorWiringTestDoor
+  components:
+  - type: StationDoorWirePanel
+    wireLayout: CrucibleSingleBoltWire
+    panelToolQuality: Screwing
+    wireToolQuality: CrucibleDoorWireCutting
+    pulseToolQuality: DoorWiringTestPulse
+    panelTicks: 2
+    wireTicks: 2
+- type: entity
+  id: DoorWiringTestPulser
+  parent: StationCraftingItem
+  components:
+  - type: ToolQualities
+    qualities: [DoorWiringTestPulse]
+
+- type: entity
+  id: DoorWiringLivePulseDoor
+  parent: DoorWiringPulseDoor
+  components:
+  - type: StationDoorWirePanel
+    wireLayout: CrucibleSingleBoltWire
+    panelToolQuality: Screwing
+    wireToolQuality: CrucibleDoorWireCutting
+    pulseToolQuality: DoorWiringTestPulse
+    panelTicks: 2
+    wireTicks: 2
+    wireContactShockRaw: 120
+    requiresAccess: false
+  - type: PowerLoad
+    layer: lv
+    requested: 2
+
+- type: damageType
+  id: Shock
+
+# Author-owned interior window, installed explicitly by the Station server.
+- type: entity
+  id: CrucibleStationPressureWindow
+  name: interior pressure window
+  components:
+  - type: StationPressureWindow
+    breakDamage: 20
+    pressureLimitKpa: 75
+    pressureHoldTicks: 3
+  - type: Damageable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      pane:
+        shape: !type:PhysShapeAabb
+          bounds: "0.40,-0.50,0.50,0.50"
+        hard: true
+        layer: [4]
+        mask: [30]
+
+- type: entity
+  id: CrucibleStationPressureWindowFrame
+  name: interior pressure window frame
+  components:
+  - type: StationPressureWindowFrame
+
+- type: entity
+  id: CrucibleStationPressureGlass
+  name: pressure window glass sheets
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: StationPressureGlass
+    count: 2
+    capacity: 2
+
+# Original opt-in server apparatus on the authored Grand engineering deck.
+- type: entity
+  id: GrandWiringEvidenceTool
+  name: engineering link tool
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: DeviceWiringTool
+
+- type: entity
+  id: GrandWiringEvidenceButton
+  name: engineering test button
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: BinaryDeviceSwitch
+    initial: false
+  - type: DeviceWiringPorts
+    output: out
+
+- type: entity
+  id: GrandWiringEvidenceDoor
+  name: engineering test door
+  components:
+  - type: Transform
+  - type: AccessDoor
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      barrier:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.2,-0.5,0.2,0.5"
+        layer: [1]
+  - type: DeviceWiringPorts
+    input: close
+
+- type: roleDepartment
+  id: StationGrandSilicon
+
+- type: role
+  id: StationAi
+  department: StationGrandSilicon
+  body: CrucibleGrandSiliconCore
+
+- type: entity
+  id: CrucibleGrandSiliconCore
+  name: Station AI core
+  description: The fixed operator for the station camera circuit.
+  parent: BaseStructure
+  components:
+  - type: StationSiliconCore
+  - type: PowerLoad
+    layer: lv
+    requested: 1
+    minimum: 1
+
+- type: entity
+  id: CrucibleGrandSiliconCamera
+  name: Medbay north threshold camera
+  description: A fixed camera and control relay for the nearby Medbay airlock.
+  components:
+  - type: PowerLoad
+    layer: lv
+    requested: 1
+    minimum: 1
+
+- type: roleSlotSet
+  id: StationGrandSiliconRoles
+  observer: StationRoleObserver
+  limit: 2
+  slots:
+  - {role: Captain, capacity: 1}
+  - {role: StationEngineer, capacity: 1}
+  - {role: ChiefEngineer, capacity: 1}
+  - {role: MedicalDoctor, capacity: 1}
+  - {role: SecurityOfficer, capacity: 1}
+  - {role: HeadOfPersonnel, capacity: 1}
+  - {role: CargoTechnician, capacity: 1}
+  - {role: ChiefMedicalOfficer, capacity: 1}
+  - {role: MedicalIntern, capacity: 1}
+  - {role: Paramedic, capacity: 1}
+  - {role: Chemist, capacity: 1}
+  - {role: Chef, capacity: 1}
+  - {role: Bartender, capacity: 1}
+  - {role: Botanist, capacity: 1}
+  - role: Passenger
+  - {role: StationAi, capacity: 1}
+
+- type: substance
+  id: Cryoxadone
+
+- type: craftingMaterial
+  id: StationHvCable
+  stackKind: StationHvCable
+  unitsPerItem: 1
+- type: craftingMaterial
+  id: StationMvCable
+  stackKind: StationMvCable
+  unitsPerItem: 1
+- type: craftingMaterial
+  id: StationSubstationKit
+  stackKind: StationSubstationKit
+  unitsPerItem: 1
+
+- type: constructionGraph
+  id: StationGridConstruction
+  nodes:
+    hvSite: {entityPrototype: CrucibleHvConstructionSite}
+    mvSite: {entityPrototype: CrucibleMvConstructionSite}
+    substationSite: {entityPrototype: CrucibleSubstationConstructionSite}
+    hvCable: {entityPrototype: CrucibleBuiltHvCable}
+    mvCable: {entityPrototype: CrucibleBuiltMvCable}
+    substation: {entityPrototype: CrucibleBuiltSubstation}
+  transitions:
+    lay-hv:
+      from: hvSite
+      to: hvCable
+      durationTicks: 35
+      range: 1.5
+      movementLimit: 0.3
+      anchored: true
+      materials: {StationHvCable: 1}
+    lay-mv:
+      from: mvSite
+      to: mvCable
+      durationTicks: 35
+      range: 1.5
+      movementLimit: 0.3
+      anchored: true
+      materials: {StationMvCable: 1}
+    mount-substation:
+      from: substationSite
+      to: substation
+      durationTicks: 60
+      range: 1.5
+      movementLimit: 0.3
+      anchored: true
+      materials: {StationSubstationKit: 1}
+
+- type: entity
+  abstract: true
+  id: CrucibleGridConstructionSite
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+- type: entity
+  id: CrucibleHvConstructionSite
+  parent: CrucibleGridConstructionSite
+  name: high-voltage cable mounting site
+  components:
+  - type: StationGridConstruction
+    mount: hv
+  - type: ConstructionSite
+    graph: StationGridConstruction
+    node: hvSite
+- type: entity
+  id: CrucibleMvConstructionSite
+  parent: CrucibleGridConstructionSite
+  name: medium-voltage cable mounting site
+  components:
+  - type: StationGridConstruction
+    mount: mv
+  - type: ConstructionSite
+    graph: StationGridConstruction
+    node: mvSite
+- type: entity
+  id: CrucibleSubstationConstructionSite
+  parent: CrucibleGridConstructionSite
+  name: substation mounting site
+  components:
+  - type: StationGridConstruction
+    mount: substation
+  - type: ConstructionSite
+    graph: StationGridConstruction
+    node: substationSite
+
+- type: entity
+  abstract: true
+  id: CrucibleGridConstructionMaterial
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+- type: entity
+  id: CrucibleHvCableCoil
+  parent: CrucibleGridConstructionMaterial
+  name: high-voltage cable coil
+  components:
+  - type: Stack
+    kind: StationHvCable
+    count: 2
+    capacity: 10
+- type: entity
+  id: CrucibleMvCableCoil
+  parent: CrucibleGridConstructionMaterial
+  name: medium-voltage cable coil
+  components:
+  - type: Stack
+    kind: StationMvCable
+    count: 1
+    capacity: 10
+- type: entity
+  id: CrucibleSubstationKit
+  parent: CrucibleGridConstructionMaterial
+  name: substation assembly kit
+  components:
+  - type: Stack
+    kind: StationSubstationKit
+    count: 1
+    capacity: 1
+
+- type: entity
+  id: CrucibleBuiltHvCable
+  name: mounted high-voltage cable
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: hv
+    directions: [east, west]
+- type: entity
+  id: CrucibleBuiltMvCable
+  name: mounted medium-voltage cable
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: mv
+    directions: [east, west]
+- type: entity
+  id: CrucibleBuiltSubstation
+  name: mounted substation
+  components:
+  - type: Transform
+  - type: PowerRelay
+    step: hv-mv
+    capacity: 8
+
+- type: entity
+  id: GrandGridBuildFeeder
+  name: isolated high-voltage feeder
+  components:
+  - type: Transform
+  - type: FixedPowerSource
+    layer: hv
+    available: 8
+  - type: PowerCable
+    layer: hv
+    directions: [east]
+- type: entity
+  id: GrandGridBuildLamp
+  parent: Poweredlight
+  name: isolated medium-voltage test lamp
+  components:
+  - type: PowerLoad
+    layer: mv
+    requested: 2
+  - type: PowerCable
+    layer: mv
+    directions: [west]
+
+- type: entity
+  id: CrucibleGrandEngineAccelerator
+  name: particle accelerator
+  components:
+  - type: Transform
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandEngineEmitter
+  name: containment emitter
+  components:
+  - type: Transform
+  - type: PowerLoad
+    layer: lv
+    requested: 1
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandEngineChamber
+  name: singularity formation chamber
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleGrandEngineField
+  name: closed containment field
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleGrandEnginePulse
+  name: accelerator pulse
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleGrandEngineCore
+  name: contained singularity
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleGrandEnginePlasmaFeed
+  name: sealed collector plasma feed
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleGrandEngineCoolantFeed
+  name: sealed engine coolant feed
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleGrandEngineCollector
+  name: plasma radiation collector
+  components:
+  - type: Transform
+  - type: MeteredPowerSource
+    layer: hv
+    capacity: 8
+    reserve: 0
+    limitPerTick: 2
+    enabled: false
+    requiresSocket: true
+
+- type: entity
+  id: CrucibleGrandEngineSmes
+  parent: CrucibleSolarSmes
+  name: engine reserve SMES
+
+- type: entity
+  id: CrucibleGrandEngineReserveLamp
+  parent: Poweredlight
+  name: isolated reserve load
+  components:
+  - type: Transform
+  - type: PowerLoad
+    layer: mv
+    requested: 0
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: containedEngineLayout
+  id: StationGrandSingularity
+  accelerator: {prototype: CrucibleGrandEngineAccelerator, cell: [51, 29]}
+  westEmitter: {prototype: CrucibleGrandEngineEmitter, cell: [52, 31]}
+  eastEmitter: {prototype: CrucibleGrandEngineEmitter, cell: [56, 31]}
+  chamber: {prototype: CrucibleGrandEngineChamber, cell: [54, 31]}
+  leftCollector: {prototype: CrucibleGrandEngineCollector, cell: [54, 30]}
+  rightCollector: {prototype: CrucibleGrandEngineCollector, cell: [54, 33]}
+  fuelFeed: {prototype: CrucibleGrandEnginePlasmaFeed, cell: [53, 33]}
+  coolantFeed: {prototype: CrucibleGrandEngineCoolantFeed, cell: [55, 33]}
+  storage: {prototype: CrucibleGrandEngineSmes, cell: [54, 34]}
+  lamp: {prototype: CrucibleGrandEngineReserveLamp, cell: [56, 34]}
+  field: CrucibleGrandEngineField
+  pulse: CrucibleGrandEnginePulse
+  core: CrucibleGrandEngineCore
+  fuelGas: Plasma
+  coolantGas: Nitrogen
+
+- type: roleSlotSet
+  id: StationSignedGrandEngineCrew
+  observer: StationRoleObserver
+  limit: 2
+  slots:
+  - {role: Captain, capacity: 1}
+  - {role: StationEngineer, capacity: 2}
+  - {role: ChiefEngineer, capacity: 1}
+  - {role: MedicalDoctor, capacity: 1}
+  - {role: SecurityOfficer, capacity: 1}
+  - {role: HeadOfPersonnel, capacity: 1}
+  - {role: CargoTechnician, capacity: 1}
+  - {role: ChiefMedicalOfficer, capacity: 1}
+  - {role: MedicalIntern, capacity: 1}
+  - {role: Paramedic, capacity: 1}
+  - {role: Chemist, capacity: 1}
+  - {role: Chef, capacity: 1}
+  - {role: Bartender, capacity: 1}
+  - {role: Botanist, capacity: 1}
+  - role: Passenger
+
+# Original server-only equipment for a future authored solar installation.
+- type: slotCategory
+  id: CrucibleSmesCell
+- type: inventoryTemplate
+  id: CrucibleSmesSlots
+  slots:
+  - id: cell
+    category: CrucibleSmesCell
+- type: entity
+  id: CrucibleSmesEnergyCell
+  name: SMES energy cell
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [CrucibleSmesCell, Handheld]
+  - type: PowerEnergyCell
+    capacity: 100
+    stored: 0
+- type: entity
+  id: CrucibleSolarSmes
+  name: solar SMES
+  components:
+  - type: Transform
+  - type: Inventory
+    template: CrucibleSmesSlots
+  - type: PowerCellMount
+    inputLayer: hv
+    outputLayer: mv
+    chargeLimit: 4
+    dischargeLimit: 4
+    enabled: true
+  - type: PowerCellSlot
+    slot: cell
+    category: CrucibleSmesCell
+    initialCell: CrucibleSmesEnergyCell
+
+# Opt-in station gas data. The fictional solver parameters match the existing
+# author-owned Grand PlasmaLeak test fixture without changing any default root.
+- type: substance
+  id: Plasma
+- type: environmentSubstance
+  id: Plasma
+  substance: Plasma
+  heatCapacity: 24.0
+
+- type: damageType
+  id: Radiation
+
+- type: entity
+  id: CrucibleAmeCartridge
+  name: AME cartridge
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: CrucibleAmeCartridge
+    count: 1
+    capacity: 1
+  - type: ServerOnlyStack
+
+- type: entity
+  id: CrucibleAmeSource
+  name: AME control and source
+  components:
+  - type: Transform
+  - type: MeteredPowerSource
+    layer: hv
+    capacity: 12
+    reserve: 0
+    limitPerTick: 3
+    enabled: false
+    requiresSocket: true
+  - type: PacmanFuelPort
+    fuelKind: CrucibleAmeCartridge
+    creditsPerItem: 12
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandAmeShipment
+  parent: CrucibleGrandEngineeringShipment
+  name: sealed AME cartridge crate
+
+- type: entity
+  id: CrucibleAmeServiceSocket
+  name: AME service outlet
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: hv
+    directions: [east]
+
+- type: entity
+  id: CrucibleAmeServiceLampFeed
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: hv
+    directions: [west]
+
+- type: entity
+  id: CrucibleAmeServiceLamp
+  parent: Poweredlight
+  name: AME service lamp
+  components:
+  - type: Transform
+  - type: PowerLoad
+    layer: hv
+    requested: 1
+
+- type: meteredSourceSite
+  id: StationGrandAme
+  sourceCell: [17, 25]
+  loadCell: [18, 25]
+  source: {prototype: CrucibleAmeSource, chassis: SignalButton, label: AME control}
+  socket: {prototype: CrucibleAmeServiceSocket, label: AME service outlet}
+  load: {prototype: CrucibleAmeServiceLamp, chassis: Poweredlight, label: AME service lamp}
+  feed: {prototype: CrucibleAmeServiceLampFeed, label: AME service lamp feed}
+
+- type: supplyOrder
+  id: StationGrandAme
+  department: Engineering
+  requestRoles: [StationEngineer, ChiefEngineer]
+  approvalRole: Quartermaster
+  request:
+    prototype: CrucibleGrandDepartmentOrderConsole
+    cell: [15, 28]
+    appearance: {chassis: ComputerPowerMonitoring, label: engineering supply order console}
+  approval:
+    prototype: CrucibleGrandCargoApprovalConsole
+    cell: [15, 57]
+    appearance: {chassis: ComputerPowerMonitoring, label: cargo approval console}
+  load:
+    prototype: CrucibleGrandCargoTelepad
+    cell: [17, 58]
+    appearance: {label: cargo telepad}
+  receive:
+    prototype: CrucibleGrandCargoTelepad
+    cell: [18, 28]
+    appearance: {label: cargo telepad}
+  shipment: CrucibleGrandAmeShipment
+  item: CrucibleAmeCartridge
+  shipmentAppearance: {chassis: CrateGenericSteel, label: sealed AME cartridge crate}
+  itemAppearance: {chassis: PowerCellSmall, label: AME cartridge}
+  budget: 100
+  cost: 40
+  transitTicks: 90
+  retryTicks: 300
+  range: 1.75
+
+- type: roleSlotSet
+  id: StationSignedCargoCrew
+  observer: StationRoleObserver
+  limit: 3
+  slots:
+  - {role: Captain, capacity: 1}
+  - {role: StationEngineer, capacity: 1}
+  - {role: ChiefEngineer, capacity: 1}
+  - {role: MedicalDoctor, capacity: 1}
+  - {role: SecurityOfficer, capacity: 1}
+  - {role: HeadOfPersonnel, capacity: 1}
+  - {role: CargoTechnician, capacity: 1}
+  - {role: ChiefMedicalOfficer, capacity: 1}
+  - {role: MedicalIntern, capacity: 1}
+  - {role: Paramedic, capacity: 1}
+  - {role: Chemist, capacity: 1}
+  - {role: Chef, capacity: 1}
+  - {role: Bartender, capacity: 1}
+  - {role: Botanist, capacity: 1}
+  - role: Passenger
+  - {role: Quartermaster, capacity: 1}
+
+- type: role
+  id: Quartermaster
+  department: Cargo
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetAltCommand
+    id: QuartermasterIDCard
+  equipmentContents:
+    ears:
+      key_slots: EncryptionKeyCommon
+      department_key: EncryptionKeyCommand
+
+- type: entity
+  id: QuartermasterIDCard
+  parent: StationGrandCommandIDCard
+  name: quartermaster ID card
+  components:
+  - type: AccessCredential
+    tags: [Common, Cargo, Salvage, Quartermaster, Maintenance, External, Command, Brig, Cryogenics]
+  - type: RoleDocument
+    role: Quartermaster
+    department: Cargo
+    icon: JobIconQuarterMaster
+
+- type: accessTag
+  id: Quartermaster
+
+- type: accessTag
+  id: Salvage
+
+- type: entity
+  id: CrucibleGrandDepartmentOrderConsole
+  parent: BaseStructure
+  name: engineering supply order console
+  components:
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandCargoApprovalConsole
+  parent: BaseStructure
+  name: cargo approval console
+  components:
+  - type: CredentialReader
+    allowed: [[Quartermaster]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandCargoTelepad
+  name: cargo telepad
+  components:
+  - type: Transform
+    anchored: true
+
+- type: entity
+  id: CrucibleGrandEngineeringShipment
+  parent: BaseStructure
+  name: sealed engineering supply crate
+  components:
+  - type: Transform
+    anchored: false
+  - type: StorageContainer
+    width: 4
+    height: 3
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandPantryOrderConsole
+  parent: BaseStructure
+  name: pantry supply order console
+  components:
+  - type: CredentialReader
+    allowed: [[Kitchen]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleGrandPantryShipment
+  parent: BaseStructure
+  name: sealed pantry supply crate
+  components:
+  - type: Transform
+    anchored: false
+  - type: StorageContainer
+    width: 4
+    height: 3
+  - type: CredentialReader
+    allowed: [[Kitchen]]
+    slots: [id]
+
+- type: supplyOrder
+  id: StationGrandCargo
+  department: Engineering
+  requestRoles: [StationEngineer, ChiefEngineer]
+  approvalRole: Quartermaster
+  request: {prototype: CrucibleGrandDepartmentOrderConsole, cell: [15, 28]}
+  approval: {prototype: CrucibleGrandCargoApprovalConsole, cell: [15, 57]}
+  load: {prototype: CrucibleGrandCargoTelepad, cell: [17, 58]}
+  receive: {prototype: CrucibleGrandCargoTelepad, cell: [18, 28]}
+  shipment: CrucibleGrandEngineeringShipment
+  item: Wrench
+  budget: 100
+  cost: 40
+  transitTicks: 90
+  retryTicks: 300
+  range: 1.75
+
+- type: supplyOrder
+  id: StationGrand
+  department: Kitchen
+  requestRoles: [Chef]
+  approvalRole: Quartermaster
+  request: {prototype: CrucibleGrandPantryOrderConsole, cell: [68, 55]}
+  approval: {prototype: CrucibleGrandCargoApprovalConsole, cell: [15, 57]}
+  load: {prototype: CrucibleGrandCargoTelepad, cell: [17, 58]}
+  receive: {prototype: CrucibleGrandCargoTelepad, cell: [70, 55]}
+  shipment: CrucibleGrandPantryShipment
+  item: CrucibleCargoPantryPacket
+  budget: 100
+  cost: 40
+  transitTicks: 90
+  retryTicks: 300
+  range: 1.75
+
+- type: entity
+  id: CrucibleGrandSolarPanel
+  parent: CrucibleTrackedSolarPanel
+  components:
+  - type: SolarMount
+    facing: north
+
+- type: entity
+  id: CrucibleGrandSolarLamp
+  parent: Poweredlight
+  components:
+  - type: Transform
+  - type: PowerLoad
+    layer: mv
+    requested: 1
+    minimum: 1
+
+- type: entity
+  id: CrucibleGrandSolarHvStart
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: hv
+    directions: [east]
+
+- type: entity
+  id: CrucibleGrandSolarHvLine
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: hv
+    directions: [west, east]
+
+- type: entity
+  id: CrucibleGrandSolarHvEnd
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: hv
+    directions: [west]
+
+- type: entity
+  id: CrucibleGrandSolarMvStart
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: mv
+    directions: [east]
+
+- type: entity
+  id: CrucibleGrandSolarMvEnd
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: mv
+    directions: [west]
+
+- type: solarPowerSite
+  id: StationGrandSolar
+  floor: FloorSteel
+  sun: CrucibleSolarSun
+  equipment:
+  - {prototype: CrucibleGrandSolarPanel, cell: [64, 31]}
+  - {prototype: CrucibleGrandSolarPanel, cell: [65, 31]}
+  - {prototype: CrucibleSolarConsole, cell: [64, 27]}
+  - {prototype: CrucibleSolarTracker, cell: [67, 27]}
+  - {prototype: CrucibleSolarSmes, cell: [68, 31]}
+  - {prototype: CrucibleSolarOccluder, cell: [64, 33]}
+  - {prototype: CrucibleGrandSolarLamp, cell: [69, 31]}
+  - {prototype: CrucibleGrandSolarHvStart, cell: [64, 31]}
+  - {prototype: CrucibleGrandSolarHvLine, cell: [65, 31]}
+  - {prototype: CrucibleGrandSolarHvLine, cell: [66, 31]}
+  - {prototype: CrucibleGrandSolarHvLine, cell: [67, 31]}
+  - {prototype: CrucibleGrandSolarHvEnd, cell: [68, 31]}
+  - {prototype: CrucibleGrandSolarMvStart, cell: [68, 31]}
+  - {prototype: CrucibleGrandSolarMvEnd, cell: [69, 31]}
+
+# Original server environment primitives. No map receives these automatically.
+- type: entity
+  id: CrucibleSolarSun
+  name: abstract map sun
+  components:
+  - type: Transform
+  - type: SolarSun
+    periodTicks: 3600
+    phaseOffset: 0
+    intensity: 1000
+- type: entity
+  id: CrucibleSolarOccluder
+  name: abstract solar occluder
+  components:
+  - type: Transform
+  - type: SolarOccluder
+    radiusMilli: 500
+# Original server-only testable group; no stock-client presentation is assumed.
+- type: entity
+  id: CrucibleTrackedSolarPanel
+  parent: CrucibleSolarPanel
+  name: tracked solar panel
+  components:
+  - type: StationSolarPanelLink
+    group: solar-alpha
+- type: entity
+  id: CrucibleSolarTracker
+  name: solar tracker
+  components:
+  - type: Transform
+  - type: StationSolarTracker
+    group: solar-alpha
+- type: entity
+  id: CrucibleSolarConsole
+  name: solar control console
+  components:
+  - type: Transform
+  - type: StationSolarConsole
+    group: solar-alpha
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: CrucibleSolarPanel
+  name: experimental metered solar panel
+  components:
+  - type: Transform
+  - type: SolarPanel
+    layer: hv
+    creditsPerSecond: 120
+  - type: SolarMount
+    facing: east
+
+- type: entity
+  id: PacmanBranchAPC
+  name: engineering emergency branch APC
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: PowerRelay
+    step: mv-lv
+    capacity: 4
+  - type: StationGridServicePanel
+    toolQuality: Screwing
+    repairToolQuality: StationRelayTightening
+    panelTicks: 30
+    breakerTicks: 15
+    repairTicks: 90
+
+- type: entity
+  id: PacmanBranchLamp
+  parent: Poweredlight
+  name: engineering emergency branch lamp
+  components:
+  - type: Transform
+  - type: PowerLoad
+    layer: lv
+    requested: 2
+
+- type: entity
+  id: PacmanBranchBackupHVRelay
+  components:
+  - type: Transform
+  - type: PowerRelay
+    step: hv-mv
+    capacity: 4
+
+- type: entity
+  id: PacmanBranchBackupMVRelay
+  components:
+  - type: Transform
+  - type: PowerRelay
+    step: mv-lv
+    capacity: 4
+
+- type: entity
+  id: PacmanBranchDockMV
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: mv
+    directions: [north]
+
+- type: entity
+  id: PacmanBranchBackupMV
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: mv
+    directions: [south]
+
+- type: entity
+  id: PacmanBranchAPCLV
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: lv
+    directions: [south]
+
+- type: entity
+  id: PacmanBranchJunctionLV
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: lv
+    directions: [north, east]
+
+- type: entity
+  id: PacmanBranchLampLV
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: lv
+    directions: [west]
+
+- type: backupPowerSite
+  id: StationGrandPacman
+  incomingMediumCable: [17, 27]
+  equipment:
+  - {prototype: PacmanBranchAPC, cell: [17, 27]}
+  - {prototype: PacmanBranchLamp, cell: [18, 26]}
+  - {prototype: PacmanBranchBackupHVRelay, cell: [17, 25]}
+  - {prototype: PacmanBranchBackupMVRelay, cell: [17, 26]}
+  - {prototype: CruciblePacmanHvSocket, cell: [17, 25]}
+  - {prototype: PacmanBranchDockMV, cell: [17, 25]}
+  - {prototype: PacmanBranchBackupMV, cell: [17, 26]}
+  - {prototype: PacmanBranchAPCLV, cell: [17, 27]}
+  - {prototype: PacmanBranchJunctionLV, cell: [17, 26]}
+  - {prototype: PacmanBranchLampLV, cell: [18, 26]}
+  - {prototype: CruciblePortablePlasmaPacman, cell: [17, 25], loose: true}
+  - {prototype: Screwdriver, cell: [15, 28], loose: true}
+  - {prototype: Wrench, cell: [16, 25], loose: true}
+  - {prototype: CruciblePlasmaSheet, cell: [18, 25], loose: true}
+
+- type: entity
+  id: CruciblePlasmaSheet
+  name: solid plasma sheet
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: CrucibleSolidPlasma
+    count: 1
+    capacity: 30
+
+- type: entity
+  id: CruciblePlasmaPacman
+  name: plasma PACMAN
+  components:
+  - type: Transform
+  - type: MeteredPowerSource
+    layer: hv
+    capacity: 12
+    reserve: 0
+    limitPerTick: 4
+  - type: PacmanFuelPort
+    fuelKind: CrucibleSolidPlasma
+    creditsPerItem: 8
+
+# Opt-in Crucible uranium variant. These values are authored abstract credits,
+# not external balance, a client presentation, or a radiation simulation.
+
+- type: entity
+  id: CruciblePortablePlasmaPacman
+  parent: CruciblePlasmaPacman
+  name: portable plasma PACMAN
+  components:
+  - type: MeteredPowerSource
+    enabled: false
+    requiresSocket: true
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: CruciblePacmanHvSocket
+  name: PACMAN high-voltage outlet
+  components:
+  - type: Transform
+  - type: PowerCable
+    layer: hv
+    directions: [west, east]
+
+# Original server-only panel; credits are abstract per simulation second.
+# Incident light must be supplied explicitly by a future server environment.
+
+- type: entity
+  id: StationGrandBreakerFlipRule
+  components:
+  - type: RoundRule
+    event: station-grand-basic-breaker-flip
+    afterTicks: 1800
+    minParticipants: 15
+    chanceBasisPoints: 10000
+
+- type: roleSlotSet
+  id: StationSignedGrandExtendedCrew
+  observer: StationRoleObserver
+  limit: 30
+  slots:
+  - {role: Captain, capacity: 1}
+  - {role: StationEngineer, capacity: 1}
+  - {role: ChiefEngineer, capacity: 1}
+  - {role: MedicalDoctor, capacity: 1}
+  - {role: SecurityOfficer, capacity: 1}
+  - {role: HeadOfPersonnel, capacity: 1}
+  - {role: CargoTechnician, capacity: 1}
+  - {role: ChiefMedicalOfficer, capacity: 1}
+  - {role: MedicalIntern, capacity: 1}
+  - {role: Paramedic, capacity: 1}
+  - {role: Chemist, capacity: 1}
+  - {role: Chef, capacity: 1}
+  - {role: Bartender, capacity: 1}
+  - {role: Botanist, capacity: 1}
+  - role: Passenger
+
+- type: entity
+  id: GrandBreachRecoveryMeteor
+  components:
+  - type: RoundRule
+    event: station-grand-breach-recovery-meteor
+    minParticipants: 1
+    chanceBasisPoints: 10000
+
+- type: entity
+  id: GrandReturnVent
+  name: diagnostic return vent
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[ChiefEngineer]]
+    slots: [id]
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+    minimum: 2
+
+- type: entity
+  id: GrandCleanAirReservoir
+  name: diagnostic clean-air reservoir
+  components:
+  - type: Transform
+
+- type: entity
+  id: CrucibleMeteorTrialFragment
+  name: fictional meteor trial fragment
+  components:
+  - type: StationMeteorTrialFragment
+  - type: Physics
+    bodyType: Dynamic
+    sleepingAllowed: false
+  - type: Fixtures
+    fixtures:
+      trial:
+        shape: !type:PhysShapeCircle
+          radius: 0.10
+        density: 1
+        hard: true
+        layer: [1073741824]
+        mask: [1073741824]
+
+- type: pressureBreachSite
+  id: StationGrandBreachRecovery
+  roomCell: [15, 25]
+  buffer: [16, 25]
+  supply: [15, 24]
+  glass: [13, 25]
+  feeder: [14, 23]
+  feederTurns: [[15, 23], [15, 24], [15, 25]]
+  launch: [14, 25]
+
+- type: entity
+  id: StationGrandGasLeakRule
+  components:
+  - type: RoundRule
+    event: station-grand-gas-leak
+    afterTicks: 24
+    minParticipants: 2
+    chanceBasisPoints: 10000
+
+- type: entity
+  id: GrandScheduledLeakEmitter
+  name: diagnostic gas leak source
+  components:
+  - type: Transform
+  - type: DeviceWiringPorts
+    output: gas-alarm
+
+- type: entity
+  id: GrandGasLinkTool
+  abstract: true
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+
+- type: entity
+  id: GrandGasWireTool
+  parent: GrandGasLinkTool
+  name: diagnostic gas alarm linker
+  components:
+  - type: DeviceWiringTool
+
+- type: entity
+  id: GrandGasReceiver
+  name: diagnostic gas indicator
+  components:
+  - type: Transform
+  - type: BinaryReceiverDefinition
+    initial: false
+  - type: DeviceWiringPorts
+    input: set
+
+# Separate powered scrubber fixture opts into these placed devices.
+
+- type: entity
+  id: GrandGasScrubber
+  name: diagnostic selective scrubber
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+    minimum: 2
+
+- type: entity
+  id: GrandGasWaste
+  name: diagnostic waste receiver
+  components:
+  - type: Transform
+
+- type: entity
+  id: GrandGasScrubberFeed
+  name: isolated diagnostic scrubber feeder
+  components:
+  - type: Transform
+  - type: FixedPowerSource
+    layer: hv
+    available: 4
+
+# Opt-in portable canister and its powered fill pump.
+
+# Author-owned layout for the optional Grand plasma response incident.
+- type: plasmaResponseSite
+  id: StationGrandPlasmaLeak
+  room: [16, 29]
+  feed: [17, 29]
+  waste: [18, 29]
+  clean: [18, 28]
+  witness: [17, 28]
+  alarm: [16, 28]
+  tool: [15, 28]
+
+- type: substance
+  id: GrandFireAlpha
+
+- type: substance
+  id: GrandFireBeta
+
+- type: substance
+  id: GrandFireResidue
+
+- type: environmentSubstance
+  id: GrandFireAlpha
+  substance: GrandFireAlpha
+  heatCapacity: 1.0
+
+- type: environmentSubstance
+  id: GrandFireBeta
+  substance: GrandFireBeta
+  heatCapacity: 1.0
+
+- type: environmentSubstance
+  id: GrandFireResidue
+  substance: GrandFireResidue
+  heatCapacity: 1.0
+
+- type: environmentReaction
+  id: GrandFireFixtureCombustion
+  combustion: true
+  inputs: {GrandFireAlpha: 1, GrandFireBeta: 1}
+  products: {GrandFireResidue: 2}
+  minTemperature: 285
+  maxBatchesPerStep: 1
+  heatPerBatch: 120000
+
+- type: environmentProfile
+  id: GrandFireExposure
+  breathSubstance: Oxygen
+  minBreathFraction: 0.19
+  minBreathPressure: 14.0
+  minPressure: 50.0
+  maxTemperature: 325.0
+  effectInterval: 2
+  hotDamage: {Heat: 1.0}
+
+- type: entity
+  id: GrandFireFixtureDoor
+  parent: GrandWiringEvidenceDoor
+  name: engineering training firelock
+  components:
+  - type: StationAirlock
+    powered: true
+
+- type: entity
+  id: GrandFireFixtureExtinguisher
+  name: engineering training extinguisher
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: StationFireExtinguisher
+
+# Original engineering training layout for the ordinary Grand preset.
+- type: fireResponseSite
+  id: StationGrand
+  chamber: [16, 29]
+  openNeighbor: [16, 28]
+  sealedNeighbor: [17, 29]
+  linkedDoor: [17, 28]
+  witnessDoor: [18, 29]
+  tool: [15, 28]
+
+- type: substance
+  id: GrandLeakTracer
+
+- type: environmentSubstance
+  id: GrandLeakTracer
+  substance: GrandLeakTracer
+  heatCapacity: 20.0
+
+- type: entity
+  id: GrandCanisterFillPump
+  name: canister filling pump
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+    minimum: 2
+
+- type: entity
+  id: GrandPortableGasCanister
+  name: portable gas canister
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+
+# Opt-in return device and separate clean-gas reservoir.
+
+- type: entity
+  id: GrandFilterMixChamber
+  name: diagnostic filter-fed mixing chamber
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[Engineering]]
+    slots: [id]
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+    minimum: 2
+
+# Author-owned gas pipeline placement on Grand's engineering corridor.
+- type: gasPipelineSite
+  id: StationGrand
+  filter: [16, 29]
+  feeder: [17, 29]
+  receiver: [18, 29]
+  mixer: [16, 28]
+  socket: [15, 28]
+  canister: [14, 28]
+
+- type: entity
+  id: GrandPanicAlarm
+  name: diagnostic exhaust alarm
+  components:
+  - type: Transform
+  - type: CredentialReader
+    allowed: [[ChiefEngineer]]
+    slots: [id]
+
+# Author-owned exhaust branch on the original Grand engineering deck.
+- type: panicExhaustSite
+  id: StationGrand
+  room: [16, 29]
+  feed: [17, 29]
+  exhaust: [18, 29]
+  reservoir: [18, 28]
+  witness: [17, 28]
+
+- type: entity
+  id: GrandPanicExhaust
+  parent: GrandGasWaste
+  name: isolated emergency exhaust receiver
+  components:
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+    minimum: 2
+  - type: PowerCable
+    layer: hv
+    directions: [west]
+
+- type: entity
+  id: CrucibleMedicalAnalyzer
+  name: medical analyzer
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: StationMedicalAnalyzer
+
+- type: entity
+  id: CrucibleBurnDressing
+  name: burn dressing
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: CrucibleBurnDressing
+    count: 1
+    capacity: 1
+  - type: StationHealingDose
+    damageGroup: Burn
+    amount: 750
+    durationSeconds: 3
+
+- type: entity
+  id: CrucibleCrewMonitor
+  name: crew monitor
+  components:
+  - type: Transform
+  - type: PowerLoad
+    layer: lv
+    requested: 1
+
+- type: damageType
+  id: Caustic
+
+- type: damageGroup
+  id: Brute
+  types: [Blunt, Slash, Piercing]
+
+- type: damageGroup
+  id: Burn
+  types: [Heat, Shock, Cold, Caustic]
+
+# Gives the existing authored analyzer ordinary bound custody in this scenario.
+- type: entity
+  id: GrandMedicalEvidenceAnalyzer
+  parent: CrucibleMedicalAnalyzer
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+
+# Original opt-in lab items. The quantities refer only to the fictional
+# substance catalog in substances-fixture.yml.
+- type: entity
+  id: GrandMedicalBaseOutlet
+  name: medical base dispenser outlet
+  components:
+  - type: CredentialReader
+    allowed: [[Chemistry]]
+    slots: [id]
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+  - type: SubstanceSolution
+    capacity: 100
+    contents: {StationMedicalBase: 100}
+
+- type: entity
+  id: GrandMedicalReagentOutlet
+  name: medical reagent dispenser outlet
+  components:
+  - type: CredentialReader
+    allowed: [[Chemistry]]
+    slots: [id]
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+  - type: SubstanceSolution
+    capacity: 100
+    contents: {StationMedicalReagent: 100}
+
+- type: entity
+  id: GrandMedicinePacker
+  name: single-dose ChemMaster dock
+  components:
+  - type: CredentialReader
+    allowed: [[Chemistry]]
+    slots: [id]
+  - type: PowerLoad
+    layer: hv
+    requested: 2
+
+- type: entity
+  id: GrandChemistryVessel
+  name: mixing beaker
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: SubstanceSolution
+    capacity: 200
+
+- type: entity
+  id: GrandMeteredSyringe
+  name: metered medicinal syringe
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: CredentialReader
+    allowed: [[Medical]]
+    slots: [id]
+  - type: SubstanceSolution
+    capacity: 200
+
+- type: metabolismProfile
+  id: GrandMedicationMetabolism
+  capacity: 200
+  stages:
+  - id: digestion
+    intervalTicks: 4
+    portion: 200
+
+- type: role
+  id: Chemist
+  department: Medical
+  body: MobHuman
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetMedical
+    id: ChemistIDCard
+
+- type: entity
+  id: ChemistIDCard
+  name: chemist ID card
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/id_cards.rsi
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld, Wearable]
+  - type: AccessCredential
+    tags: [Common, Chemistry, Medical]
+  - type: RoleDocument
+    role: Chemist
+    department: Medical
+    icon: JobIconChemist
+
+- type: substance
+  id: StationMedicalBase
+
+- type: substance
+  id: StationMedicalReagent
+
+- type: substance
+  id: StationMedicalSolution
+
+- type: substanceReaction
+  id: StationMedicalSolution
+  inputs: {StationMedicalBase: 100, StationMedicalReagent: 100}
+  products: {StationMedicalSolution: 200}
+  priority: 0
+
+- type: entity
+  id: CrucibleEpinephrineDose
+  name: epinephrine dose
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: CrucibleEpinephrineDose
+    count: 1
+    capacity: 1
+  - type: ServerOnlyStack
+  - type: StationHealingDose
+    resuscitationEffect: epinephrine
+    durationSeconds: 2
+
+- type: entity
+  id: CrucibleFieldDefibrillator
+  name: field defibrillator
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: GroundPickup
+    requiresBoundInput: true
+  - type: Stack
+    kind: CrucibleDefibrillatorCharge
+    count: 1
+    capacity: 1
+  - type: ServerOnlyStack
+  - type: StationHealingDose
+    resuscitationEffect: defibrillation
+    durationSeconds: 3
+
+- type: roleObserver
+  id: StationRoleObserver
+  body: MobObserver
+  actions: [StationObserverToggleGhosts, StationObserverToggleLighting, StationObserverToggleFov]
+
+- type: entity
+  id: MobObserver
+  name: observer
+  components:
+  - type: Sprite
+    sprite: Mobs/Ghosts/ghost_human.rsi
+    layers:
+    - state: animated
+  - type: Physics
+    bodyType: KinematicController
+    fixedRotation: true
+  - type: InputMover
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.0
+    baseSprintSpeed: 4.0
+
+- type: entity
+  id: ActionToggleGhosts
+  name: Toggle Ghosts
+  components:
+  - type: Sprite
+    sprite: Mobs/Ghosts/ghost_human.rsi
+    layers:
+    - state: icon
+
+- type: entity
+  id: ActionToggleLighting
+  name: Toggle Lighting
+
+- type: entity
+  id: ActionToggleFov
+  name: Toggle FoV
+
+- type: actionDefinition
+  id: StationObserverToggleGhosts
+  entityPrototype: ActionToggleGhosts
+  target: instant
+  clientExclusive: true
+  checkConsciousness: false
+  checkCanInteract: false
+
+- type: actionDefinition
+  id: StationObserverToggleLighting
+  entityPrototype: ActionToggleLighting
+  clientExclusive: true
+  checkConsciousness: false
+
+- type: actionDefinition
+  id: StationObserverToggleFov
+  entityPrototype: ActionToggleFov
+  clientExclusive: true
+  checkConsciousness: false
+
+- type: entity
+  id: CrucibleMedicalGauze
+  name: medical gauze
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: Stack
+    kind: CrucibleMedicalGauze
+    count: 1
+    capacity: 1
+  - type: StationHealingDose
+    bloodEffect: stabilize
+    durationSeconds: 2
+
+- type: entity
+  id: CrucibleMedicalBloodBag
+  name: blood bag
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Handheld]
+  - type: Stack
+    kind: CrucibleMedicalBloodBag
+    count: 1
+    capacity: 1
+  - type: StationHealingDose
+    bloodEffect: replenish
+    bloodVolume: 25
+    durationSeconds: 2
+
+# Original Crucible supply; uses the authored Burn group. Opt-in placement only.
+
+- type: damageType
+  id: Bloodloss
+
+- type: damageGroup
+  id: Airloss
+  types: [Asphyxiation, Bloodloss]
+
+- type: damageModifierSet
+  id: StationBloodFixtureProtection
+  modifiers:
+  - type: Slash
+    coefficient: 0.5
+
+- type: entity
+  id: StationBloodFixtureBody
+  components:
+  - type: Damageable
+    modifierSet: StationBloodFixtureProtection
+  - type: Vitals
+    criticalAt: 5
+    deadAt: 20
+  - type: BloodReserve
+    capacity: 100
+    lowBelow: 70
+    stepTicks: 4
+    lossDamage: 0.5
+    bleedingTypes: [Slash, Piercing]
+    bleedPerDamageUnit: 1
+
+# The existing server test profile with a cadence appropriate for bedside care.
+# install_blood_profile itself takes only BloodReserve from this prototype.
+- type: entity
+  id: GrandBloodEvidenceProfile
+  parent: StationBloodFixtureBody
+  components:
+  - type: BloodReserve
+    lowBelow: 90
+    stepTicks: 30
+
+# Supply variants change only how the authored devices reach a player's hand.
+- type: entity
+  id: GrandBloodEvidenceAnalyzer
+  parent: CrucibleMedicalAnalyzer
+  components:
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: GrandBloodEvidenceGauze
+  parent: CrucibleMedicalGauze
+  components:
+  - type: Transform
+  - type: GroundPickup
+    requiresBoundInput: true
+
+- type: entity
+  id: GrandBloodEvidenceBag
+  parent: CrucibleMedicalBloodBag
+  components:
+  - type: Transform
+  - type: GroundPickup
+    requiresBoundInput: true

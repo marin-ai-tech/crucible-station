@@ -1,0 +1,2 @@
+# Optional grid.chunks 1.0, after the existing core components 10–12.
+component 13 grid.chunks.MapGrid

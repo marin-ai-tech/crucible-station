@@ -1,0 +1,111 @@
+- type: craftingMaterial
+  id: TestAlloy
+  stackKind: TestCraftBlank
+  unitsPerItem: 20
+- type: craftingMaterial
+  id: TestBinder
+  stackKind: TestCraftBinder
+  unitsPerItem: 10
+- type: toolQuality
+  id: TestClamp
+- type: constructionGraph
+  id: TestPanelStages
+  nodes:
+    loose: {}
+    secured: {entityPrototype: TestSecuredPanel}
+    tested: {}
+  transitions:
+    secure:
+      from: loose
+      to: secured
+      durationTicks: 3
+      range: 1.5
+      movementLimit: 0.3
+      materials: {TestAlloy: 2}
+      anchored: true
+    inspect:
+      from: secured
+      to: tested
+      durationTicks: 2
+      range: 1.5
+      movementLimit: 0.3
+      toolQuality: TestClamp
+      minTemperature: 290
+      maxTemperature: 310
+- type: craftingRecipe
+  id: TestPressedWidget
+  materials: {TestAlloy: 40, TestBinder: 5}
+  durationTicks: 3
+  output: TestCraftWidget
+- type: craftingRecipe
+  id: TestRestrictedWidget
+  materials: {TestAlloy: 40, TestBinder: 5}
+  durationTicks: 2
+  output: TestCraftWidget
+  unlockPolicy: test
+- type: entity
+  id: TestCraftBaseItem
+  abstract: true
+  components:
+  - type: Transform
+  - type: Item
+    width: 1
+    height: 1
+    categories: [TestCarrySlot]
+- type: entity
+  id: TestCraftBlank
+  parent: TestCraftBaseItem
+  components:
+  - type: Stack
+    kind: TestCraftBlank
+    count: 3
+    capacity: 10
+- type: entity
+  id: TestCraftBinder
+  parent: TestCraftBaseItem
+  components:
+  - type: Stack
+    kind: TestCraftBinder
+    count: 1
+    capacity: 10
+- type: entity
+  id: TestClampTool
+  parent: TestCraftBaseItem
+  components:
+  - type: ToolQualities
+    qualities: [TestClamp]
+- type: entity
+  id: TestLoosePanel
+  components:
+  - type: Transform
+  - type: ConstructionSite
+    graph: TestPanelStages
+    node: loose
+  - type: ConstructionActionMenu
+    transition: secure
+- type: entity
+  id: TestSecuredPanel
+  components:
+  - type: Transform
+  - type: TestCraftingOutput
+  - type: ConstructionSite
+    graph: TestPanelStages
+    node: secured
+  - type: ConstructionActionMenu
+    transition: inspect
+  - type: SubstanceSolution
+    temperature: 300
+    capacity: 100
+- type: entity
+  id: TestCraftPress
+  components:
+  - type: Transform
+  - type: CraftingMachine
+    recipes: [TestPressedWidget, TestRestrictedWidget]
+    queueCapacity: 2
+    maxQuantity: 2
+- type: entity
+  id: TestCraftWidget
+  parent: TestCraftBaseItem
+  components:
+  - type: TestCraftingOutput

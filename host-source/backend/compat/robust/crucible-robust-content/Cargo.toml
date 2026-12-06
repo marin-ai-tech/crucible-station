@@ -1,0 +1,23 @@
+[package]
+name = "crucible-robust-content"
+description = "SS14 client input and events: KeyFunctionId, MsgEntity, console commands"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crucible-combat.workspace = true
+crucible-ecs.workspace = true
+crucible-interaction.workspace = true
+crucible-items.workspace = true
+crucible-players.workspace = true
+crucible-replication.workspace = true
+crucible-robust-net.workspace = true
+crucible-schema.workspace = true
+crucible-status.workspace = true
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

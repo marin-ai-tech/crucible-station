@@ -1,0 +1,22 @@
+[package]
+name = "crucible-schema"
+description = "Robust schema: generated types and the NetSerializer codec per ENCODING.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+flate2 = "1"
+serde_json = "1"
+sha2 = "0.10"
+tracing = "0.1.44"
+
+[build-dependencies]
+flate2 = "1"
+serde_json = "1"
+sha2 = "0.10"
+
+[lints]
+workspace = true

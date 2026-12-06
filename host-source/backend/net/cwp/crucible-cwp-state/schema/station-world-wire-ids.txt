@@ -1,0 +1,4 @@
+# Optional station.world 1.0. Components 38–40 follow station.interact (36–37).
+component 38 station.world.Door
+component 39 station.world.Panel
+component 40 station.world.Credential

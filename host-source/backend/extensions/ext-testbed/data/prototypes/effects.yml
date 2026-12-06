@@ -1,0 +1,100 @@
+- type: testEffects
+  id: TestOrderedEffects
+  block:
+    conditions:
+      - !type:TestValueAtLeast
+        value: 3
+    effects:
+      - !type:TestAddValue
+        value: 2
+      - !type:TestMultiplyValue
+        value: 2
+
+- type: testEffects
+  id: TestFalseCondition
+  block:
+    conditions:
+      - !type:TestValueAtLeast
+        value: 5
+      - !type:TestUnexpectedCondition
+    effects:
+      - !type:TestAddValue
+        value: 2
+
+- type: testEffects
+  id: TestEmptyConditions
+  block:
+    conditions: []
+    effects:
+      - !type:TestAddValue
+        value: 2
+
+- type: testEffects
+  id: TestOmittedConditions
+  block:
+    effects:
+      - !type:TestAddValue
+        value: 2
+
+- type: testEffects
+  id: TestNullConditions
+  block:
+    conditions: null
+    effects:
+      - !type:TestAddValue
+        value: 2
+
+- type: testEffects
+  id: TestEmptyEffects
+  block:
+    conditions:
+      - !type:TestValueAtLeast
+        value: 3
+    effects: []
+
+- type: testEffects
+  id: TestOmittedEffects
+  block:
+    conditions:
+      - !type:TestValueAtLeast
+        value: 3
+
+- type: testEffects
+  id: TestNullEffects
+  block:
+    conditions:
+      - !type:TestValueAtLeast
+        value: 3
+    effects: null
+
+- type: testEffects
+  id: TestStaleTarget
+  block:
+    conditions:
+      - !type:TestUnexpectedCondition
+    effects:
+      - !type:TestAddValue
+        value: 2
+
+- type: testEffects
+  id: TestDeleteBeforeAdd
+  block:
+    effects:
+      - !type:TestDeleteTarget
+      - !type:TestAddValue
+        value: 2
+
+- type: testEffects
+  id: TestQueueDeleteBeforeAdd
+  block:
+    effects:
+      - !type:TestDeleteTarget
+        queued: true
+      - !type:TestAddValue
+        value: 2
+
+- type: testEffects
+  id: TestDeleteLast
+  block:
+    effects:
+      - !type:TestDeleteTarget

@@ -1,0 +1,8 @@
+# Optional station.hud 1.0. Components 32–35 and messages 40–42 leave room for core and grid growth.
+component 32 station.hud.Appearance
+component 33 station.hud.Body
+component 34 station.hud.Hands
+component 35 station.hud.Alerts
+message 40 station.hud.Briefing
+message 41 station.hud.ChatSend
+message 42 station.hud.ChatLine

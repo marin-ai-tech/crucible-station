@@ -1,0 +1,153 @@
+- type: roundPreset
+  id: StationGrandGreenshift
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGreenshiftCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrand
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandEvacuation
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationZombie
+  hub: station-roles
+  rules: [StationZombieModeRule]
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandZombieOutbreak
+  hub: station-roles
+  rules: [StationGrandZombieOutbreakRule]
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandRevolution
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandThief
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandChangeling
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandRevenant
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandWizard
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandDragon
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandSingularity
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandEngineCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandAme
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedCargoCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandCargo
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedCargoCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandSolar
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandPacman
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandExtended
+  hub: station-roles
+  rules: [StationGrandBreakerFlipRule]
+  evacuationTicks: 1800
+
+# An author-owned opt-in mode using the same Station map and role system.
+  mapRoles: {slotSet: StationSignedGrandExtendedCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandBreachRecovery
+  hub: station-roles
+  evacuationTicks: 1800
+  rules: [GrandBreachRecoveryMeteor]
+  ramping:
+    firstAfterTicks: 120
+    firstIntervalTicks: 600
+    intervalStepTicks: 1
+    minimumIntervalTicks: 600
+  mapRoles: {slotSet: StationSignedGrandCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandPlasmaLeak
+  hub: station-roles
+  rules: [StationGrandGasLeakRule]
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedGrandCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationGrandCargoFreight
+  hub: station-roles
+  rules: []
+  evacuationTicks: 1800
+  mapRoles: {slotSet: StationSignedCargoCrew, fallback: Passenger}
+
+- type: roundPreset
+  id: StationDynamic
+  hub: station-roles
+  rules: [StationClassicBreachRule, StationDynamicCovertRule]
+  evacuationTicks: 900
+  mapRoles: {slotSet: StationEvacuationRoles, fallback: Passenger}

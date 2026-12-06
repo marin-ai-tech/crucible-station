@@ -1,0 +1,135 @@
+# Original neutral data for checking the substances module.
+
+- type: substance
+  id: TestAlpha
+- type: substance
+  id: TestBeta
+- type: substance
+  id: TestGamma
+  metabolism:
+  - stage: breakdown
+    metabolites: {TestResidue: 5}
+  - stage: uptake
+    needs: {TestHydration: 2}
+- type: substance
+  id: TestResidue
+- type: substance
+  id: TestStable
+- type: substance
+  id: TestChainStart
+- type: substance
+  id: TestChainMiddle
+- type: substance
+  id: TestChainFinish
+- type: substance
+  id: TestLoopA
+- type: substance
+  id: TestLoopB
+
+- type: substanceReaction
+  id: TestTemperature
+  inputs: {TestAlpha: 100, TestBeta: 100}
+  products: {TestGamma: 200}
+  minTemperature: 350
+
+- type: substanceReaction
+  id: TestPreferred
+  priority: 10
+  inputs: {TestChainStart: 100}
+  products: {TestChainMiddle: 100}
+- type: substanceReaction
+  id: TestTieLater
+  priority: 10
+  inputs: {TestChainStart: 100}
+  products: {TestStable: 100}
+- type: substanceReaction
+  id: TestFirstByName
+  priority: 0
+  inputs: {TestChainStart: 100}
+  products: {TestStable: 100}
+- type: substanceReaction
+  id: TestFollowup
+  inputs: {TestChainMiddle: 100}
+  products: {TestChainFinish: 100}
+
+- type: substanceReaction
+  id: TestExpand
+  inputs: {TestGamma: 100}
+  products: {TestStable: 200}
+  minTemperature: 375
+- type: substanceReaction
+  id: TestCycleForward
+  inputs: {TestLoopA: 100}
+  products: {TestLoopB: 100}
+  minTemperature: 350
+- type: substanceReaction
+  id: TestCycleBack
+  inputs: {TestLoopB: 100}
+  products: {TestLoopA: 100}
+  minTemperature: 350
+
+- type: metabolismProfile
+  id: TestIntake
+  capacity: 600
+  stages:
+  - id: breakdown
+    intervalTicks: 2
+    portion: 100
+  - id: uptake
+    intervalTicks: 3
+    portion: 200
+  needs:
+    TestHydration:
+      initial: 9
+      maximum: 30
+      thresholds:
+      - minimum: 0
+        id: TestDry
+      - minimum: 10
+        id: TestSated
+
+- type: metabolismProfile
+  id: TestBackgroundIntake
+  stages:
+  - id: uptake
+    intervalTicks: 3
+    portion: 100
+  needs:
+    TestHydration:
+      initial: 10
+      maximum: 30
+      rate: -0.1
+      thresholds:
+      - minimum: 0
+        id: TestDry
+        rate: -0.03
+      - minimum: 10
+        id: TestSated
+
+- type: statusDefinition
+  id: TestRestrictIntake
+  durationTicks: 20
+  blockedActions: [consume]
+
+- type: entity
+  id: TestSubstanceVessel
+  components:
+  - type: TestSubstanceProbe
+  - type: SubstanceSolution
+    capacity: 3000
+    temperature: 293.15
+    contents: {TestGamma: 2000}
+
+- type: entity
+  id: TestIntakeActor
+  components:
+  - type: TestSubstanceProbe
+  - type: SubstanceMetabolism
+    profile: TestIntake
+
+- type: entity
+  id: TestBackgroundIntakeActor
+  components:
+  - type: TestSubstanceProbe
+  - type: SubstanceMetabolism
+    profile: TestBackgroundIntake

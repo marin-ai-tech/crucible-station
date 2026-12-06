@@ -1,0 +1,20 @@
+extension grid.chunks 1.0
+
+# The logical component contains a complete keyed grid state. The chunks field
+# always replaces the complete chunk set when used with core snapshot field deltas.
+component MapGrid {
+    chunk_size: uint(8)
+    tile_catalogue: bytes
+    chunks: bytes
+}
+
+# Both byte fields are limited to 16 KiB. Counts and name lengths use the CWP
+# canonical varuint. Numeric tile types occupy 32 bits and fit nonnegative i32.
+# The tile_catalogue field starts with count, then ascending entries (type:u32,
+# utf8_name:bytes).
+# Type 0 is void, with an optional named entry. Other types require an exact
+# name agreement with the receiver's catalogue. Names are unique and 1–255 bytes.
+# The chunks field starts with count, then ascending signed (x, y) keys and
+# exactly chunk_size² tiles per key. Coordinates use CWP sint(32). Each row-major tile is (type:u32,
+# flags:u8, variant:u8, rotation_mirroring:u8). The chunk side is 1–32.
+# Each chunk includes a nonvoid tile. An omitted chunk is absent in this full set.

@@ -1,0 +1,20 @@
+[package]
+name = "crucible-replication"
+description = "Server replication, visibility, state frames, and input buffering"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crucible-ecs = { workspace = true }
+crucible-map = { workspace = true }
+crucible-players = { workspace = true }
+crucible-ext = { workspace = true }
+crucible-loop = { workspace = true }
+serde = { version = "1.0.229", features = ["derive"] }
+tracing = "0.1.44"
+
+[lints]
+workspace = true

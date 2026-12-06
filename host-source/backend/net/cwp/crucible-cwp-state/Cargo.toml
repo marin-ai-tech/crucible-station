@@ -1,0 +1,18 @@
+[package]
+name = "crucible-cwp-state"
+description = "Adapter from neutral replication frames to CWP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crucible-cwp = { workspace = true }
+crucible-ecs = { workspace = true }
+crucible-players = { workspace = true }
+crucible-replication = { workspace = true }
+sha2 = "0.10"
+
+[lints]
+workspace = true

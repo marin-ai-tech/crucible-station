@@ -1,0 +1,18 @@
+# Optional station.interact 1.0. Components 36–37 follow station.hud (32–35); messages 47–60 follow
+# station.lobby (44–46).
+component 36 station.interact.Progress
+component 37 station.interact.Pack
+message 47 station.interact.Use
+message 48 station.interact.UseHeld
+message 49 station.interact.Drop
+message 50 station.interact.SelectHand
+message 51 station.interact.Pull
+message 52 station.interact.OpenStorage
+message 53 station.interact.TakeStored
+message 54 station.interact.StoreHeld
+message 55 station.interact.ActionSelect
+message 56 station.interact.ActionsRequest
+message 57 station.interact.Examine
+message 58 station.interact.Actions
+message 59 station.interact.ExamineLines
+message 60 station.interact.Feedback

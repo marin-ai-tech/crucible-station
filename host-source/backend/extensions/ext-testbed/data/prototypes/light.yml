@@ -1,0 +1,11 @@
+- type: entity
+  id: TestPoweredEmitter
+  components:
+    - type: Transform
+    - type: LightEmitter
+      radius: 4
+      intensity: 100
+      enabled: true
+    - type: LightPower
+      capacity: 5
+      costPerTick: 2

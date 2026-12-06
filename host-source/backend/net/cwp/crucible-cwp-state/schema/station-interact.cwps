@@ -1,0 +1,143 @@
+extension station.interact 1.0
+
+# Hands and interaction of the own Station client (add-station-hands-and-doors).
+# A separate optional extension next to station.hud, station.crew and station.lobby 1.0: optional
+# extensions are accepted only with the exact major, minor and fingerprint, so a station.hud 1.1
+# would cut every 1.0 client off the whole HUD. Entity references are core varuint entity IDs;
+# 0 means none. Text on the wire is IDs, reason keys and the server's English text; the client
+# localizes the keys.
+#
+# Client intents (Use .. ActionSelect) become ordinary player input of the controlled entity. tick
+# and sequence are those of core.Command: one counter for movement and intents, increasing by one
+# per sent command or intent; a repeated or older sequence is ignored. The server checks control,
+# the visibility of every referenced entity, a 2 tile reach and the shared input rate before it
+# queues an intent; a refused intent is answered with Feedback.
+
+# Owner only, on the controlled entity: its current or last finished long action (do-after).
+# started, deadline, finished: server ticks; finished is 0 while the action runs.
+# outcome: 0 running, 1 completed, 2 cancelled, 3 interrupted by movement, 4 refused at the finish.
+component Progress {
+    target: varuint
+    started: varuint
+    deadline: varuint
+    finished: varuint
+    outcome: uint(3)
+}
+
+# Owner only, on the controlled entity: the storage worn in the back slot (or the first worn
+# storage), 0 when none. items lists the contents only while the owner has it open: one line per
+# item, "<entity> <name>", at most 32 lines.
+component Pack {
+    storage: varuint
+    slot: string
+    open: bool
+    items: string
+}
+
+# Use the target (pick up, open, apply the held item) or, with target 0, the point x, y in the
+# frame of the parent entity.
+message Use reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+    parent: varuint
+    x: fixed(24,64)
+    y: fixed(24,64)
+}
+
+# Activate the item in the active hand.
+message UseHeld reliable {
+    tick: uint(32)
+    sequence: varuint
+}
+
+# Drop the item in the active hand at the feet.
+message Drop reliable {
+    tick: uint(32)
+    sequence: varuint
+}
+
+# Make a hand active. hand: 0 left, 1 right.
+message SelectHand reliable {
+    tick: uint(32)
+    sequence: varuint
+    hand: uint(1)
+}
+
+# Start or stop pulling the target.
+message Pull reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+}
+
+# Open or close the storage worn in slot, for example "back".
+message OpenStorage reliable {
+    tick: uint(32)
+    sequence: varuint
+    slot: string
+}
+
+# Take item out of the open storage into the active hand.
+message TakeStored reliable {
+    tick: uint(32)
+    sequence: varuint
+    storage: varuint
+    item: varuint
+}
+
+# Put the item in the active hand into the storage worn in slot.
+message StoreHeld reliable {
+    tick: uint(32)
+    sequence: varuint
+    slot: string
+}
+
+# Perform a context action of the target: action is an ID from the latest Actions of that target.
+message ActionSelect reliable {
+    tick: uint(32)
+    sequence: varuint
+    target: varuint
+    action: string
+}
+
+# Ask for the context actions of the target; answered with Actions.
+message ActionsRequest reliable {
+    target: varuint
+}
+
+# Ask for the examine text of the target; answered with ExamineLines.
+message Examine reliable {
+    target: varuint
+}
+
+# Owner only. The context actions available to the controlled entity at the target now.
+# reason: empty when listed, otherwise a reason key: no-character, not-visible, too-far,
+# unreachable, too-fast.
+# actions: one line per action, "<id>\t<key>\t<args>\t<text>", at most 16 lines; args are
+# name=value pairs separated by ';'; text is the server's English label with the args filled in.
+message Actions reliable {
+    target: varuint
+    reason: string
+    actions: string
+}
+
+# Owner only. The examine text of the target: the description first, then one line per detail.
+# reason as in Actions; lines are empty when refused.
+message ExamineLines reliable {
+    target: varuint
+    reason: string
+    lines: string
+}
+
+# Owner only. A result of an action for the player.
+# key: a localization key ("feedback-<id>" for known server lines, "interact-<reason>" for a
+# refused intent) or empty when the client has only the server's English text.
+# args: newline-separated name=value lines for the placeholders of the key.
+# text: the server's English text.
+message Feedback reliable {
+    target: varuint
+    key: string
+    args: string
+    text: string
+}
