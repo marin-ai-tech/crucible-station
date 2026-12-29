@@ -266,7 +266,7 @@ fn current(world: &World) -> Option<Shuttle> {
     let phase = world.resource::<CurrentRoundPhase>()?;
     (phase.phase == RoundPhase::InRound
         && phase.round == shuttle.transport.round()
-        && crucible_rounds::active_preset(world).is_some_and(supports_preset)
+        && serves_round(world)
         && !world.terminating_or_deleted(shuttle.hub))
     .then_some(shuttle)
 }

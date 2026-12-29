@@ -22,9 +22,7 @@ use crucible_roles::{
     AdmissionContext, Mind, ObserverActions, PrivateRole, claim_observer_guest_body,
     is_authoritative,
 };
-use crucible_rounds::{
-    RoundObjectiveProvider, active_preset, register_completion, register_objective_provider,
-};
+use crucible_rounds::{RoundObjectiveProvider, register_objective_provider};
 use crucible_vitals::{VitalState, Vitals};
 
 pub(crate) const PRESET: &str = "StationGrandRevenant";
@@ -159,7 +157,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<
             .map(|site| (rite, site))
         };
         let shop = [mount_rite(wound)?, mount_rite(chill)?];
-        register_completion(world, round, crew_victory)?;
+        end_round_by(world, round, crew_victory)?;
         register_objective_provider(world, round, OBJECTIVE, Results)?;
         Ok((body, offer, shop))
     })();
@@ -194,7 +192,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<
 fn current(world: &World, phase: RoundPhase) -> Option<&Encounter> {
     let run = world.resource::<Encounter>()?;
     let active = world.resource::<CurrentRoundPhase>()?;
-    (active_preset(world) == Some(PRESET) && active.round == run.round && active.phase == phase)
+    (active_mode(world) == Some(PRESET) && active.round == run.round && active.phase == phase)
         .then_some(run)
 }
 
@@ -459,17 +457,21 @@ fn crew_victory(world: &World) -> Option<&'static str> {
 struct Results;
 impl RoundObjectiveProvider for Results {
     fn objectives(&self, world: &World) -> Vec<ObjectiveOutcome> {
-        let Some(run) = current(world, RoundPhase::PostRound) else {
-            return Vec::new();
-        };
-        vec![ObjectiveOutcome {
+        current(world, RoundPhase::PostRound)
+            .map(|run| outcome(world, run))
+            .into_iter()
+            .collect()
+    }
+}
+
+fn outcome(world: &World, run: &Encounter) -> ObjectiveOutcome {
+        ObjectiveOutcome {
             player: None,
             objective: OBJECTIVE.into(),
             completed: destroyed(world, run),
             private_role_name: None,
             description: Some("Destroy the revenant using Holy damage.".into()),
-        }]
-    }
+        }
 }
 
 struct GrandRevenant;

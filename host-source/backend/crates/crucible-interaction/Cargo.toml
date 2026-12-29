@@ -13,7 +13,9 @@ crucible-ext.workspace = true
 crucible-items.workspace = true
 crucible-loop.workspace = true
 crucible-map.workspace = true
+crucible-physics.workspace = true
 crucible-proto.workspace = true
+crucible-replication.workspace = true
 
 [lints]
 workspace = true

@@ -339,9 +339,11 @@ fn simulate_dispatch<'a>(
     shift.walk(TECH, false, 59.5);
     shift.press(TECH, wrench);
     assert_eq!(shift.hand(TECH), Some(wrench));
+    // The approval console of the ordinary shift stands in the lower row.
     shift.walk(TECH, false, 57.5);
-    shift.walk(TECH, true, 14.5);
+    shift.walk(TECH, true, 16.5);
     shift.walk(TECH, false, 58.5);
+    shift.walk(TECH, true, 14.5);
     shift.press(TECH, site.packing_crate);
     assert_eq!(shift.hand(TECH), None);
 

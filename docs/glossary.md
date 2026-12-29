@@ -1,8 +1,8 @@
 # Glossary
 
 Use this alphabetical list when a Station term is unfamiliar. Each entry gives a short meaning and a page where you can
-read more. Two pairs are easy to mix up: a **profile** is the name you give the runner, and a **preset** is the round
-definition it selects. A **scenario** is an acceptance check, and a **case ID** such as `B-07` names one scenario.
+read more. Two pairs are easy to mix up: a **profile** is the mode name you give the server, and a **preset** is the
+round definition it selects. A **scenario** is an acceptance check, and a **case ID** such as `B-07` names one scenario.
 
 ## On this page
 
@@ -22,7 +22,7 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
 
 <a id="acceptance-scenario"></a>
 - **Acceptance scenario:** A server regression check that runs one authored situation and checks its outcomes. 74
-  scenarios with 599 checked outcomes passed on the signed 0.87.0 bytes.
+  scenarios with 599 checked outcomes passed on the 0.88.0 build.
   See [scenarios](reference/scenarios.md).
 
 <a id="admin-panel"></a>
@@ -31,9 +31,14 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   See [admin panel](extending/admin-panel.md).
 
 <a id="administrator-console"></a>
-- **Administrator console:** The Crucible administrator (`crucible-admin`) from a Crucible Core 0.2.x release. It
-  starts the signed runner, manages the package store and shows the Station panel.
+- **Administrator console:** The Crucible administrator (`crucible-admin`) from a Crucible Core 0.3.x release. It
+  starts the test bench, manages the package store and shows the Station panel.
   See [the operator](handbook/01-operator.md#s1-7).
+
+<a id="antagonist-mode"></a>
+- **Antagonist mode:** The threat of one shift, such as `thief` or `revolution`. The server picks it when the round is
+  prepared; the setting `game.antagonists` limits the choice. A calm shift has none.
+  See [profiles and presets](reference/profiles-and-presets.md#antagonist-modes-in-the-shift).
 
 <a id="approval-record"></a>
 - **Approval record:** The JSON rights approval that a release build of the package needs. It names every input with
@@ -68,6 +73,11 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
 - **Classic:** The compact Station map, one 16×16 grid with 118 entities. Only the `dynamic` profile uses it.
   See [maps](extending/maps.md).
 
+<a id="client-archive"></a>
+- **Client archive:** The file `client.zip` that the SS14 launcher needs to join. The release does not contain it;
+  `build-client-zip` in a host distribution makes it from the official client source.
+  See [host a server](host-a-server.md).
+
 <a id="client-schema-fingerprint"></a>
 - **Client schema fingerprint:** The SHA-256 of the pinned client schema that host and package must agree on, printed
   by `crucible-server --signed-station-compatibility`.
@@ -79,8 +89,8 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   See [data and prototypes](extending/data-and-prototypes.md).
 
 <a id="core-range"></a>
-- **Core range:** The Crucible Core versions a package declares it works with. For 0.87.0 it is 0.2.0 up to, but not
-  including, 0.3.0.
+- **Core range:** The Crucible Core versions a package declares it works with. For 0.88.0 it is 0.3.0 up to, but not
+  including, 0.4.0.
   See [package reference](reference/package.md).
 
 <a id="crucible-core"></a>
@@ -105,17 +115,17 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   See [scenarios](extending/scenarios.md).
 
 <a id="field-prerelease"></a>
-- **Field prerelease:** The release status of Station 0.87.0: published for field use, with the native ABI still under
+- **Field prerelease:** The release status of Station 0.88.0: published for field use, with the native ABI still under
   review.
   See [the release maintainer](handbook/04-release-maintainer.md).
 
 <a id="grand"></a>
-- **Grand:** The main Station map: 3,459 entities in nine sectors. Fifteen of the 17 profiles use it.
+- **Grand:** The main Station map: 3,459 entities in nine sectors. Sixteen of the 18 profiles use it.
   See [maps](extending/maps.md).
 
 <a id="greenshift"></a>
-- **Greenshift:** The default profile. It runs the `StationGrandGreenshift` preset on Grand with at most three crew
-  slots occupied at a time.
+- **Greenshift:** A small calm profile and the default of the test bench. It runs the `StationGrandGreenshift` preset
+  on Grand with at most three crew slots occupied at a time.
   See [rounds and profiles](mechanics/rounds-and-profiles.md).
 
 <a id="host"></a>
@@ -123,8 +133,8 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   See [architecture](03-architecture.md).
 
 <a id="host-distribution"></a>
-- **Host distribution:** A prebuilt host directory with `crucible-server`, helper scripts, trust anchors, a signed host
-  policy, `host-build.json` and its own `SHA256SUMS`.
+- **Host distribution:** A prebuilt host directory with `station-server`, `crucible-server`, helper scripts, trust
+  anchors, a signed host policy, `host-build.json` and its own `SHA256SUMS`.
   See [quickstart](02-quickstart.md).
 
 <a id="host-policy"></a>
@@ -136,13 +146,13 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
 
 <a id="installer"></a>
 - **Installer:** `tools/plugin-preflight/install_package.py` in a host distribution. Its `stage`, `install` and
-  `rollback` commands check packages and change the store.
-  See [the operator](handbook/01-operator.md#s1-6).
+  `rollback` commands check packages and change the store. `station-server install` calls it with the right values.
+  See [install the package](cookbook/install-the-package.md#the-installer-script).
 
 <a id="key-fingerprint"></a>
 - **Key fingerprint:** The first 16 hexadecimal characters of the SHA-256 of a DER public key. The package key is
   `e2ed517e4dbe8b35` and the host policy key is `ef25e973af010ff4`.
-  See [quickstart](02-quickstart.md#1-download-and-verify).
+  See [verify a release download](cookbook/verify-a-release.md).
 
 <a id="manifest"></a>
 - **Manifest:** `manifest.json` in the package. It records the ID, version, compatibility, modules and the size and
@@ -155,7 +165,7 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   See [modules](reference/modules.md).
 
 <a id="package"></a>
-- **Package:** The signed archive `station-0.87.0.tar`: manifest, signature and 12 payload files.
+- **Package:** The signed archive `station-0.88.0.tar`: manifest, signature and 12 payload files.
   See [package reference](reference/package.md).
 
 <a id="payload"></a>
@@ -164,8 +174,8 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   See [package reference](reference/package.md).
 
 <a id="player-profile-database"></a>
-- **Player profile database:** The SQLite file named by `--profiles` that keeps player profiles between sessions. It is
-  not related to runner profiles.
+- **Player profile database:** The SQLite file `profiles.sqlite` in the data directory of the server. It keeps player
+  profiles between sessions and is not related to profiles such as `greenshift`.
   See [the operator](handbook/01-operator.md#s1-4).
 
 <a id="preset"></a>
@@ -174,8 +184,8 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   See [profiles and presets](reference/profiles-and-presets.md).
 
 <a id="profile"></a>
-- **Profile:** One of the 17 names the runner accepts in `--station-profile`. A profile selects a preset, a map and a
-  slot set.
+- **Profile:** One of the 18 mode names that the setting `game.mode` and the runner option `--station-profile` accept.
+  A profile selects a preset, a map and a slot set.
   See [rounds and profiles](mechanics/rounds-and-profiles.md).
 
 <a id="prototype"></a>
@@ -195,8 +205,8 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   See [crew and access](mechanics/crew-and-access.md).
 
 <a id="rollback-witness"></a>
-- **Rollback witness:** A file named by `--rollback-witness` where the runner records the state of an active round when
-  it stops, so the round can be restored.
+- **Rollback witness:** A file named by the runner option `--rollback-witness`. The host records the state of an active
+  round there when it stops, so the round can be restored. Only the test bench has this option.
   See [the operator](handbook/01-operator.md#s1-5).
 
 <a id="round"></a>
@@ -205,13 +215,23 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
 
 <a id="runner"></a>
 - **Runner:** `tools/plugin-signed-callback-lab/runner.py` in a host distribution. It checks the host policy and starts
-  the host with the installed package, either as a listener for players or for one scenario.
+  the host with the installed package. `station-server` uses it; started directly, it is the test bench.
   See [runner and installer options](reference/runner-cli.md).
 
 <a id="scenario-harness"></a>
 - **Scenario harness:** The host code that runs one acceptance scenario and writes evidence. The runner reaches it with
   `--station-case`.
   See [scenarios](extending/scenarios.md).
+
+<a id="server-settings"></a>
+- **Server settings:** The file `server.toml` next to `station-server`: the name, the address, the mode, the round
+  length and the directories. `server.example.toml` is the template.
+  See [host a server](host-a-server.md).
+
+<a id="shift"></a>
+- **Shift:** The default profile of `station-server`, named `shift`. One round has the sites of all departments, up to
+  30 crew slots, the evacuation shuttle and, in some rounds, an antagonist mode.
+  See [rounds and profiles](mechanics/rounds-and-profiles.md).
 
 <a id="slot-set"></a>
 - **Slot set:** A `roleSlotSet` prototype that lists the roles a round offers, with a capacity each and a `limit` on
@@ -222,6 +242,11 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
 - **Standard variant:** The host built with the `plugin-tick-lab` feature. It is the usual host for Station rounds.
   See [architecture](03-architecture.md#host-variants).
 
+<a id="station-server"></a>
+- **Station server command:** The program `station-server` in a host distribution. Its commands `install`, `check`,
+  `run` and `stop` are the everyday way to run a server.
+  See [host a server](host-a-server.md).
+
 <a id="store"></a>
 - **Store:** The private directory where the installer keeps verified packages and the current selection.
   See [the operator](handbook/01-operator.md#s1-2).
@@ -231,18 +256,24 @@ definition it selects. A **scenario** is an acceptance check, and a **case ID** 
   salvage derelict and xenoborg mothership. Each is limited to 64 KiB.
   See [maps](extending/maps.md).
 
+<a id="test-bench"></a>
+- **Test bench:** The runner started directly, with `--serve-grand` for a listener that stops after 300 seconds or with
+  `--station-case` for one scenario. It is for checks, not for players.
+  See [run a session](cookbook/run-a-session.md#the-test-bench).
+
 <a id="tick"></a>
 - **Tick:** One step of the host simulation. The native library provides a tick callback through the ABI.
   See [architecture](03-architecture.md#where-the-game-rules-run).
 
 <a id="tick-history"></a>
-- **Tick history:** The SQLite file named by `--metrics-db` that records the host's tick history for status and review.
+- **Tick history:** The SQLite file `ticks.sqlite` with the tick timings of the host, for status and review. It is off
+  by default; the setting `log.tick_history` or the runner option `--metrics-db` turns it on.
   See [the operator](handbook/01-operator.md#s1-4).
 
 <a id="trust-anchor"></a>
 - **Trust anchor:** A public key and pin file inside a host distribution. `trusted_test_public.pem` is the host policy
   key and `trusted_fixture_public.pem` the package key, despite their names.
-  See [quickstart](02-quickstart.md#2-check-the-trust-anchors).
+  See [verify a release download](cookbook/verify-a-release.md).
 
 ## Terms
 

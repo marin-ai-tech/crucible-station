@@ -1,20 +1,31 @@
 # Image credits
 
-The documentation uses three screenshots from early Crucible Station playtests. They show the Space Station 14 client
-connected to a Crucible Station server, so they contain game art and interface art from Space Station 14 and the
-projects it builds on. That art is licensed under CC BY-SA 3.0, and so are the screenshots. They are not covered by the
-`MIT OR Apache-2.0` license of this repository. This page lists the files and gives the full notice.
+The documentation uses screenshots of Crucible Station. They show the Space Station 14 client connected to a Crucible
+Station server, so they contain game art and interface art from Space Station 14 and the projects it builds on. That
+art is licensed under CC BY-SA 3.0, and so are the screenshots. They are not covered by the `MIT OR Apache-2.0` license
+of this repository. This page lists the files and gives the full notice.
 
 ## On this page
 
-- [Files](#files) — the three screenshots and where they appear.
+- [Files](#files) — the screenshots and where they appear.
 - [Image credits](#image-credits-1) — the license notice.
 - [Terms](#terms)
 - [See also](#see-also)
 
 ## Files
 
-All three were captured in November 2026 on small test maps. They do not show the Grand map or the 0.87.0 package.
+These were captured in December 2026 with development builds of 0.88.0 on the Grand map. The other players in them
+are automated test players. The pictures come from a software renderer that stores colours without gamma, so
+their brightness was converted to what a normal screen shows. Nothing else was changed.
+
+| File | Shows | Used in |
+| --- | --- | --- |
+| `assets/station-job-list.png` | The list of free jobs when joining a running shift | [How to play](game/how-to-play.md#in-the-lobby) |
+| `assets/station-grand-medical.png` | The Chief Medical Officer in the medical room | [The game](game/README.md#the-station) |
+| `assets/station-grand-workshop.png` | Materials and tools for building | [The game](game/README.md#what-makes-a-shift-interesting) |
+| `assets/station-grand-evacuation.png` | The evacuation dock with the gangway button | [How to play](game/how-to-play.md#leave-with-the-shuttle) |
+
+These were captured in November 2026 on small test maps. They do not show the Grand map or the 0.88.0 package.
 
 | File | Shows | Used in |
 | --- | --- | --- |
@@ -22,9 +33,8 @@ All three were captured in November 2026 on small test maps. They do not show th
 | `assets/station-rounds-playtest.png` | The Round End Summary of an evacuation round | [The operator](handbook/01-operator.md#s1-3) |
 | `assets/station-crafting-playtest.png` | The autolathe window with a screwdriver recipe | [The content designer](handbook/02-content-designer.md#s2-2) |
 
-Each image carries this caption where it appears:
+Each image carries this notice where it appears, after a line that says what it shows:
 
-> Early Crucible Station playtest on a small test map, shown in the Space Station 14 client.
 > Game art and interface © Space Station 14 contributors and the original authors listed in the
 > client's resource metadata (including tgstation, vgstation13 and CEV-Eris contributors), licensed
 > CC BY-SA 3.0. This screenshot is licensed CC BY-SA 3.0.

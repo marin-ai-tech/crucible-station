@@ -142,6 +142,28 @@ impl GridRadio {
     }
 }
 
+/// What a reader (a client adapter) may know of the active department radio route: the round, the
+/// station grid, the headset slot and the channel that needs a powered relay. Rules stay with
+/// [`GridRadio`]; this view only reports them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RadioRouteView {
+    pub round: u32,
+    pub grid: EntityUid,
+    pub headset_slot: &'static str,
+    pub relay: Option<RelayView>,
+}
+
+/// The relay requirement of one channel on the route's grid.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RelayView {
+    pub channel: String,
+    /// An anchored relay of the channel on the grid is powered: the channel has a link.
+    pub powered: bool,
+    /// The first relay of the channel on the grid by entity, powered or not; `None` when the grid
+    /// has no relay of the channel.
+    pub relay: Option<EntityUid>,
+}
+
 impl ChannelProvider for GridRadio {
     fn can_transmit(&self, world: &World, channel: &ChannelDefinition, sender: EntityUid) -> bool {
         self.transmit_policies.contains(&channel.transmit_policy())
@@ -176,9 +198,46 @@ impl ChannelProvider for GridRadio {
                 relay.channel != channel.id() || relay.available(world, self.grid)
             })
     }
+
+    fn radio_route(&self, world: &World) -> Option<RadioRouteView> {
+        Some(RadioRouteView {
+            round: self.round,
+            grid: self.grid,
+            headset_slot: self.headset_slot,
+            relay: self.relay.as_ref().map(|relay| RelayView {
+                channel: relay.channel.to_owned(),
+                powered: relay.available(world, self.grid),
+                relay: relay.first(world, self.grid),
+            }),
+        })
+    }
 }
 
 impl PoweredRadioRelay {
+    /// The first anchored relay of the channel on `grid` by entity, powered or not.
+    fn first(&self, world: &World, grid: EntityUid) -> Option<EntityUid> {
+        let mut relays = world.query::<(RadioRelay, Transform)>();
+        let mut first: Option<EntityUid> = None;
+        while let Some(entity) = relays.next(world) {
+            let relay = world
+                .get::<RadioRelay>(entity)
+                .expect("query matched relay");
+            let transform = world
+                .get::<Transform>(entity)
+                .expect("query matched transform");
+            if relay.channel == self.channel
+                && transform.anchored()
+                && transform.parent() == Some(grid)
+                && transform.grid_uid() == Some(grid)
+                && !world.terminating_or_deleted(entity)
+                && first.is_none_or(|first| entity < first)
+            {
+                first = Some(entity);
+            }
+        }
+        first
+    }
+
     fn available(&self, world: &World, grid: EntityUid) -> bool {
         let mut relays = world.query::<(RadioRelay, Transform)>();
         while let Some(entity) = relays.next(world) {

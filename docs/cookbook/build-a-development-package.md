@@ -31,7 +31,10 @@ A signed `station-<version>.tar` with a receipt in `dev` mode that your own key 
    mkdir -m 0700 "$HOME/station-keys"
    openssl genpkey -algorithm ed25519 -out "$HOME/station-keys/station-dev.pem"
    openssl pkey -in "$HOME/station-keys/station-dev.pem" -pubout -out "$HOME/station-keys/station-dev.pub.pem"
+   chmod 0644 "$HOME/station-keys/station-dev.pub.pem"
    ```
+
+   The inspector and the installer refuse a public key that group or others can write.
 
 2. Make your change in `plugin-source/`. Keep English text only.
 
@@ -43,8 +46,8 @@ A signed `station-<version>.tar` with a receipt in `dev` mode that your own key 
      --source-commit 0000000000000000000000000000000000000000 \
      --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
      --signing-key "$HOME/station-keys/station-dev.pem" \
-     --version 0.87.1 \
-     --output "$HOME/station-build/dev-0.87.1"
+     --version 0.88.1 \
+     --output "$HOME/station-build/dev-0.88.1"
    ```
 
    Use your own revision for `--source-commit` if you track the tree in Git. In development mode it is recorded,
@@ -52,8 +55,8 @@ A signed `station-<version>.tar` with a receipt in `dev` mode that your own key 
 
 ## Check the result
 
-- `$HOME/station-build/dev-0.87.1/` holds `station-0.87.1.tar`, `SHA256SUMS` and `build-receipt.json`.
-- `(cd "$HOME/station-build/dev-0.87.1" && sha256sum -c SHA256SUMS)` prints `OK`.
+- `$HOME/station-build/dev-0.88.1/` holds `station-0.88.1.tar`, `SHA256SUMS` and `build-receipt.json`.
+- `(cd "$HOME/station-build/dev-0.88.1" && sha256sum -c SHA256SUMS)` prints `OK`.
 - `build-receipt.json` has `"mode":"dev"` and `"source_basis":"dev-input-snapshot"`.
 - The inspector passes with your public key ([Inspect a package](inspect-a-package.md)).
 

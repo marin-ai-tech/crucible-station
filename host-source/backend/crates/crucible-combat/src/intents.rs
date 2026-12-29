@@ -316,6 +316,7 @@ fn resolve_strike(
         .map(|(id, p)| {
             apply_hit(
                 world,
+                req.actor,
                 id,
                 kind,
                 origin.point - p.point,

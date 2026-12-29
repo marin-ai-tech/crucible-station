@@ -101,14 +101,18 @@ mod e29;
 mod e30;
 #[path = "../../../tests/station_cases/grand_medbay.rs"]
 mod grand_medbay;
+#[path = "../../../tests/station_cases/shift_modes.rs"]
+mod shift_modes;
+#[path = "../../../tests/station_cases/shift_round.rs"]
+mod shift_round;
 use crate::station_package_runtime::station_cryogenics::{
     freezer as cryo_freezer, treatment as cryo_treatment,
 };
 use crate::station_package_runtime::{
-    station_grand_armory, station_grand_bounty, station_grand_brig,
+    station_grand_antagonists, station_grand_armory, station_grand_bounty, station_grand_brig,
     station_grand_construction_yard, station_grand_disposal, station_grand_forensics,
     station_grand_freight, station_grand_guest_role, station_grand_mindshield,
-    station_grand_salvage, station_grand_security_records,
+    station_grand_salvage, station_grand_security_records, station_grand_shift,
 };
 #[path = "../../../tests/station_cases/e31.rs"]
 mod e31;
@@ -145,7 +149,8 @@ mod l68;
 use crate::station_package_runtime::{
     station_arena_deathmatch, station_classic_dynamic, station_grand_changeling,
     station_grand_dragon, station_grand_revenant, station_grand_revolution, station_grand_thief,
-    station_grand_wizard, station_grand_xenoborgs, station_grand_zombie as zombie,
+    station_grand_wizard, station_grand_xenoborgs, station_grand_zombie,
+    station_grand_zombie as zombie,
 };
 #[path = "../../../tests/station_cases/l69.rs"]
 mod l69;
@@ -171,7 +176,7 @@ use map_witness::MapWitness;
 use crate::station_package_runtime::{
     GRAND_GREENSHIFT, MapAdmission, SignedRoundMap, SignedStationProfile, apc, command_console,
     door, grand_handling_fixture, grand_kitchen_fixture, id_console, launch_station, machine,
-    medical, security,
+    medical, security, station_grand_antagonists::Antagonists,
 };
 
 type TickCallback = unsafe extern "C" fn(u64, *mut u64) -> i32;
@@ -192,6 +197,7 @@ type Serve = dyn Fn(&mut ServerRuntime) -> Result<(), String> + Send + Sync;
 struct LiveServer {
     config: LaunchConfig,
     profile: SignedStationProfile,
+    antagonists: Antagonists,
     serve: Box<Serve>,
 }
 
@@ -201,6 +207,8 @@ static STATION_CASE: OnceLock<StationCaseRun> = OnceLock::new();
 struct StationCaseRun {
     case: StationCase,
     evidence: PathBuf,
+    /// Run an ordinary Grand scenario among all sites of the shift profile.
+    shift_sites: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -281,6 +289,10 @@ pub(crate) enum StationCase {
     M78,
     M84,
     M85,
+    /// Seven departments, the automatic shuttle and the next round in one ordinary shift.
+    Shift,
+    /// The start and the results of every antagonist mode of the ordinary shift.
+    ShiftModes,
 }
 
 impl StationCase {
@@ -367,6 +379,8 @@ impl StationCase {
             Self::M78 => station_grand_revenant::SEED,
             Self::M84 => m84::SEED,
             Self::M85 => station_arena_deathmatch::SEED,
+            Self::Shift => shift_round::SEED,
+            Self::ShiftModes => shift_modes::SEED,
         }
     }
 }
@@ -387,11 +401,13 @@ pub fn run() -> ExitCode {
 pub(crate) fn run_server(
     config: LaunchConfig,
     profile: SignedStationProfile,
+    antagonists: Antagonists,
     serve: impl Fn(&mut ServerRuntime) -> Result<(), String> + Send + Sync + 'static,
 ) -> ExitCode {
     let server = LiveServer {
         config,
         profile,
+        antagonists,
         serve: Box::new(serve),
     };
     if SERVER.set(server).is_err() {
@@ -401,8 +417,13 @@ pub(crate) fn run_server(
 }
 
 #[allow(dead_code)]
-pub(crate) fn run_case(case: StationCase, evidence: PathBuf) -> ExitCode {
-    if STATION_CASE.set(StationCaseRun { case, evidence }).is_err() {
+pub(crate) fn run_case(case: StationCase, evidence: PathBuf, shift_sites: bool) -> ExitCode {
+    let selected = StationCaseRun {
+        case,
+        evidence,
+        shift_sites,
+    };
+    if STATION_CASE.set(selected).is_err() {
         return ExitCode::FAILURE;
     }
     run()
@@ -481,6 +502,8 @@ extern "C" fn crucible_lab_run_ticks(
             StationCase::M76 => 120,
             StationCase::M77 | StationCase::M78 => 90,
             StationCase::M84 => 135,
+            StationCase::Shift => shift_round::ROUND_SECONDS,
+            StationCase::ShiftModes => shift_modes::ROUND_SECONDS,
             _ => 30 * 60,
         }));
         if matches!(
@@ -510,6 +533,7 @@ extern "C" fn crucible_lab_run_ticks(
                 | StationCase::M78
                 | StationCase::M84
                 | StationCase::M85
+                | StationCase::ShiftModes
         ) {
             config.rounds.post_round_duration = Duration::from_secs(1);
         }
@@ -589,10 +613,38 @@ extern "C" fn crucible_lab_run_ticks(
         StationCase::M78 => station_grand_revenant::PRESET,
         StationCase::M84 => m84::PRESET,
         StationCase::M85 => station_arena_deathmatch::PRESET,
+        StationCase::Shift => shift_round::PRESET,
+        StationCase::ShiftModes => shift_modes::PRESET,
     });
     let config = server.map(|server| &server.config).or(case_config.as_ref());
+    if station_case.is_some_and(|run| run.shift_sites) && preset_id != station_grand_shift::PRESET {
+        eprintln!("{preset_id} scenarios have no shift sites");
+        return results;
+    }
     let observer = station_case
         .and_then(|run| match run.case {
+            StationCase::D23 if run.shift_sites => Some(
+                (|ctx| {
+                    station_grand_shift::select(ctx);
+                    d23::register(ctx);
+                }) as CaseObserver,
+            ),
+            StationCase::E28 if run.shift_sites => Some(
+                (|ctx| {
+                    station_grand_shift::select(ctx);
+                    e28::register(ctx);
+                }) as CaseObserver,
+            ),
+            StationCase::I58 if run.shift_sites => Some(
+                (|ctx| {
+                    station_grand_shift::select(ctx);
+                    i58::register(ctx);
+                }) as CaseObserver,
+            ),
+            StationCase::Shift | StationCase::ShiftModes => {
+                Some(station_grand_shift::select as CaseObserver)
+            }
+            _ if run.shift_sites => Some(station_grand_shift::select as CaseObserver),
             StationCase::D22 => Some(d22::register as CaseObserver),
             StationCase::D23 => Some(d23::register as CaseObserver),
             StationCase::E28 => Some(e28::register as CaseObserver),
@@ -636,6 +688,7 @@ extern "C" fn crucible_lab_run_ticks(
             runtime.shutdown();
             return results;
         }
+        runtime.world_mut().insert_resource(server.antagonists);
         serve_installed_round(
             &mut runtime,
             server.serve.as_ref(),
@@ -808,6 +861,14 @@ fn run_installed_case(
         }))
         .is_ok();
         return finish_installed_case(stand.runtime, observed, passed, digest, results);
+    }
+    if matches!(run.case, StationCase::Shift | StationCase::ShiftModes)
+        && let Some(duration) = config.rounds.round_duration
+        && let Err(error) = station_grand_shift::plan_shuttle(runtime.world_mut(), duration)
+    {
+        eprintln!("cannot plan the shift: {error}");
+        runtime.shutdown();
+        return results;
     }
     let mut server = TestServer::from_runtime(runtime);
     let round_duration = config
@@ -1027,6 +1088,8 @@ fn run_installed_case(
             let map = witness(world);
             (map.sha256, map.version, map.entities)
         }),
+        StationCase::Shift => shift_round::run(&mut server, &run.evidence, witness),
+        StationCase::ShiftModes => shift_modes::run(&mut server, &run.evidence, witness),
         StationCase::I57 => {
             station_grand_construction_yard::run(&mut server, &run.evidence, |world| {
                 witness(world).sha256

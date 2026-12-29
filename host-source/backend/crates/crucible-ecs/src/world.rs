@@ -624,6 +624,14 @@ impl World {
         self.typed::<C>(index).get(uid)
     }
 
+    /// Resolve a component column once for a batch of read-only lookups.
+    /// The borrow prevents structural changes and SparseSet still checks
+    /// the complete entity generation for every lookup.
+    pub fn reader<'w, C: Component>(&'w self) -> impl Fn(EntityUid) -> Option<&'w C> + 'w {
+        let storage = self.existing_storage::<C>().map(|i| self.typed::<C>(i));
+        move |uid| storage?.get(uid)
+    }
+
     /// Mutably borrows the entity's component `C`. To track the change, call
     /// [`dirty`](World::dirty) or use a [`networked`](crate::networked) component setter.
     pub fn get_mut<C: Component>(&mut self, uid: EntityUid) -> Option<&mut C> {
@@ -642,8 +650,9 @@ impl World {
 
     /// Iterates entities with the component set `Q`. See [`Query`].
     pub fn query<Q: ComponentSet>(&self) -> Query<Q> {
-        let mut storages = Vec::new();
-        for type_id in Q::type_ids() {
+        let types = Q::type_ids();
+        let mut storages = Vec::with_capacity(types.len());
+        for type_id in types {
             match self.storage_by_type.get(&type_id) {
                 Some(&i) => storages.push(i),
                 None => return Query::new(Vec::new(), Vec::new()),
@@ -652,12 +661,16 @@ impl World {
         let Some(&smallest) = storages.iter().min_by_key(|&&i| self.storages[i].len()) else {
             return Query::new(Vec::new(), Vec::new());
         };
-        let snapshot = self.storages[smallest]
-            .entities()
-            .iter()
-            .copied()
-            .filter(|&uid| storages.iter().all(|&s| self.storages[s].contains(uid)))
-            .collect();
+        // The dense list already proves membership in the smallest storage.
+        // Preserve its order and keep every storage for Query::next to recheck
+        // after structural changes. Single-component snapshots are one copy.
+        let mut snapshot = self.storages[smallest].entities().to_vec();
+        for &index in &storages {
+            if index != smallest {
+                let other = &self.storages[index];
+                snapshot.retain(|&uid| other.contains(uid));
+            }
+        }
         Query::new(snapshot, storages)
     }
 

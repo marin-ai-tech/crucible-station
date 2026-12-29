@@ -18,9 +18,7 @@ use crucible_roles::{
     AdmissionContext, Mind, ObserverActions, ParticipantAdmitted, PrivateRole,
     claim_observer_guest_body,
 };
-use crucible_rounds::{
-    RoundObjectiveProvider, active_preset, register_completion, register_objective_provider,
-};
+use crucible_rounds::{RoundObjectiveProvider, register_objective_provider};
 use crucible_vitals::{VitalState, Vitals};
 
 pub(crate) const PRESET: &str = "StationGrandDragon";
@@ -145,7 +143,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<
         let rifts = rifts
             .try_into()
             .map_err(|_| "Grand Dragon requires exactly two rifts")?;
-        register_completion(world, round, crew_victory)?;
+        end_round_by(world, round, crew_victory)?;
         register_objective_provider(world, round, CREW, Results)?;
         Ok((dragon, pike, offer, rifts))
     })();
@@ -176,7 +174,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<
 fn current(world: &World, phase: RoundPhase) -> Option<&Encounter> {
     let encounter = world.resource::<Encounter>()?;
     let active = world.resource::<CurrentRoundPhase>()?;
-    (active_preset(world) == Some(PRESET)
+    (active_mode(world) == Some(PRESET)
         && active.phase == phase
         && active.round == encounter.round)
         .then_some(encounter)
@@ -400,17 +398,21 @@ fn crew_victory(world: &World) -> Option<&'static str> {
 struct Results;
 impl RoundObjectiveProvider for Results {
     fn objectives(&self, world: &World) -> Vec<ObjectiveOutcome> {
-        let Some(run) = current(world, RoundPhase::PostRound) else {
-            return Vec::new();
-        };
-        vec![ObjectiveOutcome {
+        current(world, RoundPhase::PostRound)
+            .map(|run| outcome(world, run))
+            .into_iter()
+            .collect()
+    }
+}
+
+fn outcome(world: &World, run: &Encounter) -> ObjectiveOutcome {
+        ObjectiveOutcome {
             player: None,
             objective: CREW.into(),
             completed: crew_won(world, run),
             private_role_name: None,
             description: Some("Defeat the dragon and seal any rift it opens.".into()),
-        }]
-    }
+        }
 }
 
 struct GrandDragon;
@@ -427,7 +429,7 @@ impl System for GrandDragon {
         });
         init.subscribe_broadcast::<ParticipantAdmitted, _>(|world, event| {
             let crew = event.admission.body;
-            if active_preset(world) == Some(PRESET)
+            if active_mode(world) == Some(PRESET)
                 && event.admission.public_role.is_some()
                 && !world.has::<AiFactions>(crew)
                 && let Ok(faction) =

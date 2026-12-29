@@ -9,6 +9,7 @@ use crate::{
 /// Server-side supply of authored game suppressant. One use withdraws bounded heat.
 pub struct FireSuppressant {
     remaining: u32,
+    capacity: u32,
     heat_limit: u64,
     minimum_temperature: f64,
 }
@@ -20,6 +21,7 @@ impl FireSuppressant {
         (uses > 0 && heat_limit > 0 && minimum_temperature.is_finite() && minimum_temperature > 0.)
             .then_some(Self {
                 remaining: uses,
+                capacity: uses,
                 heat_limit,
                 minimum_temperature,
             })
@@ -27,6 +29,11 @@ impl FireSuppressant {
 
     pub fn remaining_uses(&self) -> u32 {
         self.remaining
+    }
+
+    /// The uses it was authored with.
+    pub fn capacity(&self) -> u32 {
+        self.capacity
     }
 }
 

@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use crucible_ecs::{NetEntity, Tick};
 use crucible_interaction::SELECT_ACTIVE_HAND_EVENT;
 use crucible_loop::RoundPhase;
+use crucible_physics::ecs::{MOVE_DOWN, MOVE_LEFT, MOVE_RIGHT, MOVE_UP};
 use crucible_players::RolePriority;
 use crucible_replication::{ClientEvent, InputCommand, InputPayload, InputReceipt, PlayerInput};
 use crucible_roles::set_preferences;
@@ -114,11 +115,21 @@ impl<'a> Shift<'a> {
     }
 
     fn button(&mut self, index: usize, function: &str, target: Option<EntityUid>) {
+        self.command(index, function, ButtonState::Down, target);
+    }
+
+    fn command(
+        &mut self,
+        index: usize,
+        function: &str,
+        state: ButtonState,
+        target: Option<EntityUid>,
+    ) {
         self.input(
             index,
             InputPayload::Command(InputCommand {
                 function: function.into(),
-                state: ButtonState::Down,
+                state,
                 coordinates: None,
                 target: target.map(|item| self.net(item)),
             }),
@@ -147,9 +158,50 @@ impl<'a> Shift<'a> {
         );
     }
 
-    fn acquire_device(&mut self, index: usize, kit: Kit) {
+    /// The ordinary shift keeps the devices farther from the spawn point than the lone site.
+    fn approach(&mut self, index: usize, item: EntityUid) {
+        let at = |shift: &Self, entity| {
+            shift
+                .world()
+                .get::<Transform>(entity)
+                .unwrap()
+                .local_position()
+        };
         let actor = self.body(index);
-        self.button(index, "Use", Some(kit.pda));
+        let goal = at(self, item);
+        if (at(self, actor) - goal).length() <= 1.4 {
+            return;
+        }
+        for (along_x, goal) in [(true, goal.x + 1.0), (false, goal.y)] {
+            let left = |shift: &Self| {
+                let point = at(shift, actor);
+                goal - if along_x { point.x } else { point.y }
+            };
+            let delta = left(self);
+            if delta.abs() < 0.2 {
+                continue;
+            }
+            let function = match (along_x, delta > 0.0) {
+                (true, true) => MOVE_RIGHT,
+                (true, false) => MOVE_LEFT,
+                (false, true) => MOVE_UP,
+                (false, false) => MOVE_DOWN,
+            };
+            self.command(index, function, ButtonState::Down, None);
+            for _ in 0..300 {
+                if left(self) * delta.signum() <= 0.1 {
+                    break;
+                }
+                self.server.step(1);
+            }
+            self.command(index, function, ButtonState::Up, None);
+            assert!(left(self).abs() < 0.4, "the way to the device is blocked");
+        }
+    }
+
+    fn acquire_device(&mut self, index: usize, kit: Kit) {
+        self.approach(index, kit.pda);
+        let actor = self.body(index);        self.button(index, "Use", Some(kit.pda));
         assert_eq!(active_hand_item(self.world(), actor), Ok(Some(kit.pda)));
         self.button(index, "Use", Some(kit.pda));
         let panel = self.events(index, PANEL).last().copied().unwrap();

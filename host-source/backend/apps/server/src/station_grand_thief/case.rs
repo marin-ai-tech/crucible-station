@@ -237,7 +237,7 @@ pub(crate) fn run(
                 .events
                 .iter()
                 .filter(|event| event.event.name.as_ref() == INTERACTION_FEEDBACK
-                    && event.event.value == NeutralValue::str(BRIEFING))
+                    && event.event.value == NeutralValue::str(briefing([EXHIBIT, EXTRACT])))
                 .count(),
             usize::from(seat == THIEF)
         );

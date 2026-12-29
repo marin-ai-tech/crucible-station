@@ -3,8 +3,8 @@
 This page covers breathing, pressure, breaches, fire and gas handling. The `environment` module simulates gases,
 pressure and temperature on the map grid in every round, so a body can suffocate, freeze or burn anywhere. The
 authored hazard sites are different. Each one is a small, fixed set of cells on the Grand engineering deck, and
-only the acceptance scenario harness installs it. No playable profile turns on a breach, a plasma leak or a fire
-site in 0.87.0.
+only the panic exhaust is part of the ordinary shift. The other sites are installed by the acceptance scenario
+harness: no playable profile turns on a breach, a plasma leak or a fire in 0.88.0.
 
 ## On this page
 
@@ -128,7 +128,7 @@ pressure cap of 101.3 kPa (`CAP_MILLI_KPA` in `station_exhaust.rs`).
 
 **Configuration.** `panicExhaustSite`.
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`.
 
 **Tested by.** D-25.
 

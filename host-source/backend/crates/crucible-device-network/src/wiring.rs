@@ -271,3 +271,63 @@ fn wire(
     });
     "device-wiring-source-selected"
 }
+
+/// The output and input port a wiring tool joins on `uid`, when it carries wiring ports.
+pub fn wiring_ports(world: &World, uid: EntityUid) -> Option<(Option<&str>, Option<&str>)> {
+    world
+        .get::<WiringPorts>(uid)
+        .map(|ports| (ports.output.as_deref(), ports.input.as_deref()))
+}
+
+/// Whether `uid` is a wiring tool.
+pub fn is_wiring_tool(world: &World, uid: EntityUid) -> bool {
+    world.has::<WiringTool>(uid)
+}
+
+/// Joins `source`'s wiring output to `target`'s wiring input, or parts them with `remove`, for an
+/// actor holding a wiring tool in the active hand. A window names both ends, so there is no
+/// selection step; the tool's credential and the reach to both ends are checked as on the handheld
+/// path. The caller vouches that `actor` is controlled in the running round. True when the
+/// topology changed; the error is a short code: tool, access, too-far, ports or rejected.
+pub fn wire_from_window(
+    world: &mut World,
+    actor: EntityUid,
+    source: EntityUid,
+    target: EntityUid,
+    remove: bool,
+) -> Result<bool, &'static str> {
+    let tool = match active_hand_item(world, actor) {
+        Ok(Some(tool)) if world.has::<WiringTool>(tool) => tool,
+        _ => return Err("tool"),
+    };
+    if !check_access(world, actor, tool) {
+        return Err("access");
+    }
+    if source == target {
+        return Err("ports");
+    }
+    for end in [source, target] {
+        if check_reach(world, wiring_request(actor, tool, end)).is_err() {
+            return Err("too-far");
+        }
+    }
+    let output = world
+        .get::<WiringPorts>(source)
+        .and_then(|ports| ports.output.clone())
+        .ok_or("ports")?;
+    let input = world
+        .get::<WiringPorts>(target)
+        .and_then(|ports| ports.input.clone())
+        .ok_or("ports")?;
+    if port_direction(world, source, &output) != Some(Direction::Output)
+        || port_direction(world, target, &input) != Some(Direction::Input)
+    {
+        return Err("ports");
+    }
+    let edit = if remove {
+        disconnect_ports
+    } else {
+        connect_ports
+    };
+    edit(world, source, &output, target, &input).map_err(|_| "rejected")
+}

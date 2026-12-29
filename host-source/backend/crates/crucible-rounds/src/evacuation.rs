@@ -110,6 +110,11 @@ pub fn bind_hub(
     bind_hub_inner(world, role_hub, zones, None, None, None)
 }
 
+/// Map-owned evacuation areas bound to the current round's role hub.
+pub fn bound_evacuation_zones(world: &World) -> Option<&[EvacuationZone]> {
+    Some(&active(world)?.hub.as_ref()?.zones)
+}
+
 /// Binds evacuation zones whose clearance must be confirmed by the owning extension.
 pub fn bind_hub_with_zone_gate(
     world: &mut World,

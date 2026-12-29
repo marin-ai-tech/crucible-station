@@ -30,13 +30,23 @@ pub(crate) const SUBJECT: &str = "CrucibleLumenGrazerCarcass";
 pub(crate) const STACK_KIND: &str = "GrandLumenGrazerCarcass";
 pub(crate) const OUTPUT: &str = "CrucibleLumenGrazerPortion";
 pub(crate) const SLOT: &str = "socket";
-const HOOK_CELL: Vector2i = Vector2i::new(68, 55);
-const INPUT_CELL: Vector2i = Vector2i::new(67, 55);
-pub(crate) const OUTPUT_CELL: Vector2i = Vector2i::new(68, 56);
+const CELLS: Cells = Cells {
+    hook: Vector2i::new(68, 55),
+    input: Vector2i::new(67, 55),
+    output: Vector2i::new(68, 56),
+};
 const MOUNT: Vec2 = Vec2::new(0.25, 0.0);
 const RANGE: f32 = 1.5;
 pub(crate) const DURATION: NonZeroU32 = NonZeroU32::new(24).unwrap();
 const MOVEMENT_LIMIT: f32 = 0.2;
+
+/// Kitchen floor cells of one hook.
+#[derive(Clone, Copy)]
+pub(crate) struct Cells {
+    pub(crate) hook: Vector2i,
+    pub(crate) input: Vector2i,
+    pub(crate) output: Vector2i,
+}
 
 #[derive(Default)]
 pub(crate) struct Butcherable;
@@ -76,6 +86,7 @@ pub(crate) struct Work {
 
 pub(crate) struct Hook {
     pub(crate) grid: EntityUid,
+    pub(crate) cells: Cells,
     round: u32,
     teleport_count: u32,
     prototype_revision: u32,
@@ -93,11 +104,20 @@ pub(crate) fn center(cell: Vector2i) -> Vec2 {
 }
 
 pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<(), String> {
+    install_at(world, grid, round, CELLS)
+}
+
+pub(crate) fn install_at(
+    world: &mut World,
+    grid: EntityUid,
+    round: u32,
+    cells: Cells,
+) -> Result<(), String> {
     let steel = world
         .resource::<TileDefinitions>()
         .and_then(|tiles| tiles.id("FloorSteel"))
         .ok_or("Grand hook needs FloorSteel")?;
-    for cell in [HOOK_CELL, INPUT_CELL, OUTPUT_CELL] {
+    for cell in [cells.hook, cells.input, cells.output] {
         if get_tile(world, grid, cell).is_none_or(|tile| tile.type_id != steel)
             || !entities_on_tile(world, grid, cell).is_empty()
         {
@@ -108,7 +128,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<
     }
     let mut placed = Vec::with_capacity(2);
     let result = (|| {
-        for (prototype, cell) in [(HOOK, HOOK_CELL), (SUBJECT, INPUT_CELL)] {
+        for (prototype, cell) in [(HOOK, cells.hook), (SUBJECT, cells.input)] {
             let entity = world
                 .spawn_prototype(prototype)
                 .map_err(|error| error.to_string())?;
@@ -126,6 +146,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<
             .ok_or("Grand hook has no identity")?;
         let hook_data = Hook {
             grid,
+            cells,
             round,
             teleport_count: pose.teleport_count(),
             prototype_revision: meta.prototype_revision(),
@@ -157,7 +178,7 @@ pub(crate) fn live_hook(world: &World, entity: EntityUid) -> Option<&Hook> {
         && meta.prototype_revision() == hook.prototype_revision
         && pose.anchored()
         && pose.parent() == Some(hook.grid)
-        && pose.local_position() == center(HOOK_CELL)
+        && pose.local_position() == center(hook.cells.hook)
         && pose.teleport_count() == hook.teleport_count)
         .then_some(hook)
 }
@@ -310,9 +331,10 @@ fn clear_work(world: &mut World, entity: EntityUid) {
     }
 }
 
-fn output_available(world: &World, grid: EntityUid, prepared: Option<EntityUid>) -> bool {
-    get_tile(world, grid, OUTPUT_CELL).is_some_and(|tile| !tile.is_empty())
-        && !entities_on_tile(world, grid, OUTPUT_CELL)
+fn output_available(world: &World, hook: &Hook, prepared: Option<EntityUid>) -> bool {
+    let (grid, cell) = (hook.grid, hook.cells.output);
+    get_tile(world, grid, cell).is_some_and(|tile| !tile.is_empty())
+        && !entities_on_tile(world, grid, cell)
             .into_iter()
             .any(|entity| Some(entity) != prepared && world.has::<Item>(entity))
 }
@@ -331,8 +353,7 @@ impl Work {
             && active_hand_item(world, actor) == Ok(None)
             && check_reach(world, self.request).is_ok()
             && mounted(world, target).as_ref() == Some(&self.subject)
-            && live_hook(world, target)
-                .is_some_and(|hook| output_available(world, hook.grid, prepared))
+            && live_hook(world, target).is_some_and(|hook| output_available(world, hook, prepared))
     }
 
     fn commit(&self, world: &mut World) -> Option<()> {
@@ -342,16 +363,16 @@ impl Work {
             return None;
         }
         let hook = live_hook(world, target)?;
-        let (grid, round) = (hook.grid, hook.round);
+        let (grid, round, output) = (hook.grid, hook.round, center(hook.cells.output));
         let portion = world.spawn_prototype(OUTPUT).ok()?;
         let result = (|| {
-            set_parent_with(world, portion, grid, center(OUTPUT_CELL), 0.0).ok()?;
+            set_parent_with(world, portion, grid, output, 0.0).ok()?;
             if !self.ready(world, Some(portion))
                 || !self.reserved(world)
                 || world.terminating_or_deleted(portion)
                 || item_location(world, portion).is_some()
                 || !world.get::<Transform>(portion).is_some_and(|pose| {
-                    pose.parent() == Some(grid) && pose.local_position() == center(OUTPUT_CELL)
+                    pose.parent() == Some(grid) && pose.local_position() == output
                 })
                 || world
                     .get::<Portion>(portion)

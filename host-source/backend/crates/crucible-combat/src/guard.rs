@@ -131,6 +131,7 @@ fn eligible(world: &mut World, actor: EntityUid, stage: ActionStage) -> Result<(
 pub(crate) struct GuardPending(BTreeMap<EntityUid, GuardContext>);
 
 struct GuardContext {
+    actor: EntityUid,
     kind: AttackKind,
     offset: Vec2,
     handled: bool,
@@ -139,6 +140,7 @@ struct GuardContext {
 
 pub(crate) fn apply_hit(
     world: &mut World,
+    actor: EntityUid,
     target: EntityUid,
     kind: AttackKind,
     offset: Vec2,
@@ -158,6 +160,7 @@ pub(crate) fn apply_hit(
     entries.insert(
         target,
         GuardContext {
+            actor,
             kind,
             offset,
             handled: false,
@@ -192,6 +195,16 @@ pub(crate) fn apply_hit(
         damage: applied,
         block,
     }
+}
+
+/// The attacker of the damage operation currently being applied to `target`.
+/// This is available to the synchronous vital transition caused by that operation.
+pub(crate) fn applying_hit_actor(world: &World, target: EntityUid) -> Option<EntityUid> {
+    world
+        .resource::<GuardPending>()?
+        .0
+        .get(&target)
+        .map(|hit| hit.actor)
 }
 
 pub(crate) fn modify(world: &mut World, target: EntityUid, event: &mut DamageModify) {

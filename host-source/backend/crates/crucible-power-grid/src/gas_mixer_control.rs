@@ -29,7 +29,17 @@ impl GasMixer {
     pub fn enabled(&self) -> bool {
         self.enabled
     }
+
+    /// The feeds, the mixing chamber and its outlet limit.
+    pub fn transfer(&self) -> GasMixerTransfer {
+        self.transfer
+    }
 }
+
+/// The lowest share, in percent, either feed of a tuned mixer keeps.
+pub const MIXER_MIN_SHARE: u32 = 1;
+/// The highest outlet limit a mixer may be tuned to, in kPa.
+pub const MIXER_MAX_OUTLET_KPA: u32 = 4500;
 
 fn current_round(world: &World) -> Option<u32> {
     world
@@ -86,6 +96,72 @@ fn allowed(world: &World, transfer: &GasMixerTransfer) -> bool {
             && has_feeder(world, *transfer, mixer.feeder)
             && is_load_powered_with_fixed_feeder(world, transfer.mixer, mixer.feeder)
     })
+}
+
+/// Whether a mixer of this round has the power it needs from its own feeder, enabled or not.
+pub fn gas_mixer_powered(world: &World, mixer: EntityUid) -> bool {
+    world.get::<GasMixer>(mixer).is_some_and(|control| {
+        current_round(world) == Some(control.round)
+            && has_feeder(world, control.transfer, control.feeder)
+            && is_load_powered_with_fixed_feeder(world, mixer, control.feeder)
+    })
+}
+
+/// Turns a mixer of this round on or off for a controller that already checked the user, such
+/// as the gas line window. False when the mixer is not of this round.
+pub fn set_gas_mixer(world: &mut World, mixer: EntityUid, enabled: bool) -> bool {
+    let round = current_round(world);
+    match world.get_mut::<GasMixer>(mixer) {
+        Some(control) if round == Some(control.round) => {
+            control.enabled = enabled;
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Splits the mixer's batch between its two feeds (`first_percent` of it from the first feed,
+/// the rest from the second) and sets the outlet pressure it stops at. The batch size stays the
+/// same. False when the mixer is not of this round or a value is out of range
+/// ([`MIXER_MIN_SHARE`]..=100 - [`MIXER_MIN_SHARE`] percent, 1..=[`MIXER_MAX_OUTLET_KPA`] kPa).
+pub fn tune_gas_mixer(
+    world: &mut World,
+    mixer: EntityUid,
+    first_percent: u32,
+    outlet_kpa: u32,
+) -> bool {
+    if !(MIXER_MIN_SHARE..=100 - MIXER_MIN_SHARE).contains(&first_percent)
+        || !(1..=MIXER_MAX_OUTLET_KPA).contains(&outlet_kpa)
+    {
+        return false;
+    }
+    let round = current_round(world);
+    let Some(control) = world
+        .get_mut::<GasMixer>(mixer)
+        .filter(|control| round == Some(control.round))
+    else {
+        return false;
+    };
+    let [first, second] = control.transfer.feeds;
+    let total = u128::from(first.take_quanta) + u128::from(second.take_quanta);
+    let take = (total * u128::from(first_percent) / 100).clamp(1, total - 1);
+    let (Ok(left), Ok(right)) = (u64::try_from(take), u64::try_from(total - take)) else {
+        return false;
+    };
+    control.transfer.feeds[0].take_quanta = left;
+    control.transfer.feeds[1].take_quanta = right;
+    control.transfer.outlet_limit_milli_kpa = outlet_kpa * 1000;
+    true
+}
+
+/// The share of the batch the first feed gives, in whole percent.
+pub fn first_feed_percent(transfer: &GasMixerTransfer) -> u32 {
+    let [first, second] = transfer.feeds;
+    let total = u128::from(first.take_quanta) + u128::from(second.take_quanta);
+    if total == 0 {
+        return 0;
+    }
+    ((u128::from(first.take_quanta) * 100 + total / 2) / total) as u32
 }
 
 fn control(world: &World, actor: EntityUid, device: EntityUid) -> Option<GasMixer> {

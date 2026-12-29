@@ -74,9 +74,98 @@ pub struct AccessAuditEntry {
     pub card: EntityUid,
     pub added: BTreeSet<String>,
     pub removed: BTreeSet<String>,
+    pub identity: Option<AccessIdentityChange>,
+}
+/// Identity values recorded with an accepted card write.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AccessIdentityChange {
+    pub holder_before: Option<String>,
+    pub holder_after: Option<String>,
+    pub title_before: Option<String>,
+    pub title_after: Option<String>,
+}
+
+/// Role module bridge; the access module cannot depend on roles.
+pub struct AccessIdentityProvider {
+    pub read: fn(&World, EntityUid) -> Option<CardIdentity>,
+    pub write: fn(&mut World, EntityUid, CardIdentity),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CardIdentity {
+    pub holder: Option<String>,
+    pub title: Option<String>,
+    pub role: String,
+}
+
+/// Normalize the editable text before comparing or storing it.
+pub fn normalize_card_text(value: &str, required: bool) -> Option<String> {
+    if !value
+        .chars()
+        .all(|ch| ch.is_alphanumeric() || matches!(ch, ' ' | '.' | '-' | '\'' | '_'))
+    {
+        return None;
+    }
+    let normalized = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    if (required && normalized.is_empty()) || normalized.chars().count() > 32 {
+        return None;
+    }
+    Some(normalized)
 }
 #[derive(Default)]
 pub struct AccessAudit(pub Vec<AccessAuditEntry>);
+
+/// Slot and authorization as seen by the single-slot console's form path.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct AccessConsoleRead {
+    pub card: Option<EntityUid>,
+    pub authorized: bool,
+}
+
+/// Read a single-slot console without changing its card, forms, or audit.
+pub fn read_access_console(
+    world: &mut World,
+    actor: EntityUid,
+    console: EntityUid,
+) -> Option<AccessConsoleRead> {
+    world.has::<AccessConsole>(console).then_some(())?;
+    let card = equipped_item(world, console, SLOT);
+    let authorized =
+        control(world, actor).is_some_and(|expected| authorized(world, actor, console, &expected));
+    Some(AccessConsoleRead { card, authorized })
+}
+
+/// Audit entries for this console and round, newest first.
+pub fn read_access_console_audit(
+    world: &World,
+    console: EntityUid,
+    round: u32,
+) -> Vec<AccessAuditEntry> {
+    world
+        .resource::<AccessAudit>()
+        .map(|audit| {
+            audit
+                .0
+                .iter()
+                .rev()
+                .filter(|entry| entry.console == console && entry.round == round)
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The console's allowed tag order, shared by its form and role templates.
+pub fn read_access_console_delegable(world: &World, console: EntityUid) -> Option<Vec<String>> {
+    Some(
+        world
+            .get::<AccessConsole>(console)?
+            .delegable
+            .iter()
+            .cloned()
+            .collect(),
+    )
+}
 
 fn control(world: &World, actor: EntityUid) -> Option<Control> {
     if world.terminating_or_deleted(actor) {
@@ -266,18 +355,19 @@ fn open(world: &mut World, actor: EntityUid, console: EntityUid, expected: &Cont
 }
 
 fn commit(world: &mut World, actor: EntityUid, value: &N) {
-    if !try_commit(world, actor, value)
+    let mut reason = "Access change rejected";
+    if !try_commit(world, actor, value, &mut reason)
         && let Some(current) = control(world, actor)
     {
         send_network_event(
             world,
             EventTarget::Player(current.user),
             "station-access-admin-rejected",
-            N::str("Access change rejected"),
+            N::str(reason),
         );
     }
 }
-fn try_commit(world: &mut World, actor: EntityUid, value: &N) -> bool {
+fn try_commit(world: &mut World, actor: EntityUid, value: &N, reason: &mut &'static str) -> bool {
     let (
         Some(N::Entity(console_net)),
         Some(N::UInt(token)),
@@ -340,10 +430,72 @@ fn try_commit(world: &mut World, actor: EntityUid, value: &N) -> bool {
     }
     let added: BTreeSet<_> = tags.difference(credential.tags()).cloned().collect();
     let removed: BTreeSet<_> = credential.tags().difference(&tags).cloned().collect();
-    if added.is_empty() && removed.is_empty()
-        || !added
-            .union(&removed)
-            .all(|tag| state.delegable.contains(tag))
+    let read_identity = world
+        .resource::<AccessIdentityProvider>()
+        .map(|provider| provider.read);
+    let write_identity = world
+        .resource::<AccessIdentityProvider>()
+        .map(|provider| provider.write);
+    let current_identity = read_identity.and_then(|read| read(world, form.card));
+    let holder = match value.field("holder") {
+        None => None,
+        Some(N::Str(text)) => Some(match normalize_card_text(text, true) {
+            Some(text) => text,
+            None => {
+                *reason = "invalid";
+                return false;
+            }
+        }),
+        Some(_) => {
+            *reason = "invalid";
+            return false;
+        }
+    };
+    let title = match value.field("title") {
+        None => None,
+        Some(N::Str(text)) => Some(match normalize_card_text(text, false) {
+            Some(text) => text,
+            None => {
+                *reason = "invalid";
+                return false;
+            }
+        }),
+        Some(_) => {
+            *reason = "invalid";
+            return false;
+        }
+    };
+    if (holder.is_some() || title.is_some()) && current_identity.is_none() {
+        *reason = "invalid";
+        return false;
+    }
+    let next_identity = current_identity.as_ref().map(|current| CardIdentity {
+        holder: holder.map(Some).unwrap_or_else(|| current.holder.clone()),
+        title: title
+            .map(|text| (!text.is_empty()).then_some(text))
+            .unwrap_or_else(|| current.title.clone()),
+        role: current.role.clone(),
+    });
+    let identity_change = current_identity
+        .as_ref()
+        .zip(next_identity.as_ref())
+        .and_then(|(before, after)| {
+            (before != after).then_some(AccessIdentityChange {
+                holder_before: before.holder.clone(),
+                holder_after: after.holder.clone(),
+                title_before: before.title.clone(),
+                title_after: after.title.clone(),
+            })
+        });
+    if added.is_empty() && removed.is_empty() && identity_change.is_none() {
+        if value.field("holder").is_some() || value.field("title").is_some() {
+            *reason = "no-change";
+        }
+        return false;
+    }
+    if !added
+        .union(&removed)
+        .all(|tag| state.delegable.contains(tag))
     {
         return false;
     }
@@ -359,10 +511,17 @@ fn try_commit(world: &mut World, actor: EntityUid, value: &N) -> bool {
     if credential.identity() != form.identity || credential.revision() != form.revision {
         return false;
     }
-    if !credential.replace_tags(tags) {
-        return false;
+    if !added.is_empty() || !removed.is_empty() {
+        if !credential.replace_tags(tags) {
+            return false;
+        }
+        world.dirty::<AccessCredential>(form.card);
     }
-    world.dirty::<AccessCredential>(form.card);
+    if identity_change.is_some()
+        && let (Some(write), Some(next)) = (write_identity, next_identity)
+    {
+        write(world, form.card, next);
+    }
     if let Some(state) = world.get_mut::<AccessConsole>(console) {
         state.forms.clear();
     }
@@ -376,6 +535,7 @@ fn try_commit(world: &mut World, actor: EntityUid, value: &N) -> bool {
             card: form.card,
             added,
             removed,
+            identity: identity_change,
         });
     }
     true
@@ -571,4 +731,83 @@ pub fn register(ctx: &mut RegisterContext<'_>) {
     )
     .system(AccessAdminSystem);
     dual::register(ctx);
+}
+
+#[cfg(test)]
+mod reader_tests {
+    use super::*;
+
+    #[test]
+    fn card_identity_text_normalizes_and_rejects_invalid_values() {
+        assert_eq!(
+            normalize_card_text("  Ada   Reyes  ", true),
+            Some("Ada Reyes".into())
+        );
+        assert_eq!(normalize_card_text("", false), Some(String::new()));
+        assert_eq!(normalize_card_text("  ", true), None);
+        assert_eq!(normalize_card_text(&"A".repeat(33), true), None);
+        assert_eq!(normalize_card_text("Ada\nReyes", true), None);
+        assert_eq!(normalize_card_text("Ada!", true), None);
+    }
+
+    #[test]
+    fn access_console_readers_filter_round_and_console_without_mutating_audit() {
+        let mut world = World::new();
+        let actor = world.spawn();
+        let console = world.spawn();
+        let other = world.spawn();
+        assert_eq!(read_access_console(&mut world, actor, console), None);
+        world
+            .add_component(
+                console,
+                AccessConsole {
+                    delegable: BTreeSet::from(["Engineering".into()]),
+                    forms: BTreeMap::new(),
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            read_access_console(&mut world, actor, console),
+            Some(AccessConsoleRead {
+                card: None,
+                authorized: false
+            })
+        );
+        world.insert_resource(AccessAudit(vec![
+            AccessAuditEntry {
+                tick: Tick(1),
+                round: 1,
+                operator: NetUserId::new("operator"),
+                console,
+                card: actor,
+                added: BTreeSet::new(),
+                removed: BTreeSet::new(),
+                identity: None,
+            },
+            AccessAuditEntry {
+                tick: Tick(2),
+                round: 2,
+                operator: NetUserId::new("operator"),
+                console: other,
+                card: actor,
+                added: BTreeSet::new(),
+                removed: BTreeSet::new(),
+                identity: None,
+            },
+            AccessAuditEntry {
+                tick: Tick(3),
+                round: 2,
+                operator: NetUserId::new("operator"),
+                console,
+                card: actor,
+                added: BTreeSet::new(),
+                removed: BTreeSet::new(),
+                identity: None,
+            },
+        ]));
+        let entries = read_access_console_audit(&world, console, 2);
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].tick, Tick(3));
+        assert_eq!(world.resource::<AccessAudit>().unwrap().0.len(), 3);
+    }
 }

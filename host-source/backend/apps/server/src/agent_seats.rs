@@ -320,7 +320,7 @@ pub(super) struct SeatEntry {
 /// Seam for the active extension: names and job preferences of agent seats in the lobby.
 ///
 /// The M2 profile keeps its lobby preferences. In other Station presets the rounds module of the
-/// extension places the seats into vacancies after the humans (llm-crew task 2.4).
+/// extension places the seats into vacancies after the humans.
 pub(super) trait SeatPlacement: Send {
     fn lobby_entry(&self, seat: AgentSeat) -> SeatEntry;
 }

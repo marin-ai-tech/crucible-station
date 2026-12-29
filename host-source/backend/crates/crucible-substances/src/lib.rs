@@ -19,8 +19,9 @@ pub use metabolism::{
 };
 pub use mixture::{Mixture, Quantity, SOLUTION_COMPONENT, Solution};
 pub use reaction::{
-    REACTION_LIMIT, ReactionApplication, ReactionCommitted, ReactionOutcome, SolutionWithdrawal,
-    TransferOutcome, dispose, react, set_temperature, transfer, withdraw_pure_solution,
+    REACTION_LIMIT, ReactionApplication, ReactionCommitted, ReactionOutcome, ReactionRecipe,
+    SolutionWithdrawal, TransferOutcome, add_substance, dispose, react, reaction_recipes,
+    set_temperature, transfer, transfer_substance, withdraw_pure_solution,
 };
 
 use std::fmt;

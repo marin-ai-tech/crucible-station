@@ -11,6 +11,8 @@ const windowTime = new Intl.DateTimeFormat("en", {
 const history = { page: null, before: null, previous: [], loading: false, failed: false };
 const engine = { process: null, action: null, statusRequest: 0, logsLoading: false };
 const plugins = { loading: false, action: false };
+const director = { loading: false, pending: null, pendingSince: 0 };
+const PENDING_COMMAND_MS = 30000;
 const durationSeries = [
   { field: "mean_ns", color: "--mean", dash: [] },
   { field: "p95_ns", color: "--p95", dash: [6, 4] },
@@ -438,6 +440,121 @@ async function loadStatus() {
   }
 }
 
+function renderDirector(data) {
+  const state = data.state;
+  const active = data.active === true;
+  const commands = Array.isArray(data.commands) ? data.commands : [];
+  // Settle the pending command first so the controls below reflect it in this render.
+  if (director.pending) {
+    const completed = commands.find(command => command.id === director.pending);
+    if (completed && completed.status !== "pending") {
+      setText("director-command-note", `${completed.kind}: ${completed.status}${completed.reason ? " — " + completed.reason : ""} at tick ${completed.applied_tick ?? "—"}.`);
+      director.pending = null;
+    } else if (Date.now() - director.pendingSince > PENDING_COMMAND_MS) {
+      // Unlock the controls; the journal keeps showing the command until the host settles it.
+      const kind = completed?.kind ?? "Command";
+      setText("director-command-note", `${kind}: not applied after ${PENDING_COMMAND_MS / 1000} seconds. It stays pending in the command journal until the host applies or rejects it.`);
+      director.pending = null;
+    }
+  }
+  const usable = active && state !== "stale" && state !== "stopped" && !director.pending;
+  const paused = data.paused === true;
+  byId("director-pause").disabled = !usable || paused;
+  byId("director-resume").disabled = !usable || !paused;
+  byId("director-skip").disabled = !usable || paused || data.next_tick == null;
+  byId("director-detail").hidden = !active;
+  showError("director-error", "");
+  setText("director-note", state === "stale" ? "Director data is stale (no update for over 10 seconds)." :
+    state === "stopped" ? "The host is stopped. This is its last director state; start the engine to send commands." :
+    state === "absent" ? "No director state has been recorded yet." :
+    state === "inactive" ? "No round director is active." :
+    state === "waiting" ? "Waiting for the first director decision." :
+    state === "history" ? "Director event history is available." : "Director data is unavailable.");
+  if (!active) return;
+  setText("director-preset", data.preset ?? "—");
+  setText("director-round", count(data.round));
+  setText("director-budget", count(data.budget));
+  setText("director-spent", count(data.spent));
+  setText("director-remaining", count(data.remaining));
+  setText("director-next", data.next_tick == null ? "No further decision" : count(data.next_tick));
+  setText("director-paused", state === "stopped" ? "Host stopped" : paused ? "Paused" : "Running");
+  populateTable("director-commands", commands.map(command => [
+    new Date(command.requested_at_ms).toLocaleTimeString(), command.kind, command.rule ?? "—",
+    command.status, command.reason ?? "—", command.applied_tick == null ? "—" : count(command.applied_tick),
+  ]), 6, "No commands yet.");
+  const events = Array.isArray(data.history) ? data.history : [];
+  setText("director-history-note", events.length ? "" : "No events yet.");
+  populateTable("director-history", events.map(event => [
+    count(event.tick), event.event, count(event.cost), count(event.remaining), event.outcome,
+  ]), 5, "No events yet.");
+  const candidates = Array.isArray(data.candidates) ? data.candidates : [];
+  const rows = byId("director-candidates");
+  const focusedRule = document.activeElement?.dataset?.rule;
+  rows.replaceChildren();
+  for (const candidate of candidates) {
+    const row = document.createElement("tr");
+    for (const value of [candidate.event, count(candidate.cost), candidate.available ? "Available" : candidate.reason ?? "Unavailable"]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    const action = document.createElement("td");
+    if (candidate.available) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Launch";
+      button.dataset.rule = candidate.event;
+      button.disabled = !usable || paused;
+      button.addEventListener("click", () => {
+        if (window.confirm(`Launch ${candidate.event} for ${candidate.cost} budget?`)) {
+          directorCommand("force", candidate.event);
+        }
+      });
+      action.append(button);
+    }
+    row.append(action);
+    rows.append(row);
+  }
+  if (focusedRule) {
+    for (const button of rows.querySelectorAll("button")) {
+      if (button.dataset.rule === focusedRule && !button.disabled) button.focus();
+    }
+  }
+}
+
+async function directorCommand(kind, rule = null) {
+  if (director.pending) return;
+  const id = crypto.randomUUID();
+  director.pending = id;
+  director.pendingSince = Date.now();
+  setText("director-command-note", `${kind}: waiting for application…`);
+  try {
+    await request("/api/director/command", {
+      method: "POST",
+      headers: { "X-Crucible-Admin": "1", "Content-Type": "application/json" },
+      body: JSON.stringify({ id, kind, rule }),
+    });
+  } catch (error) {
+    director.pending = null;
+    setText("director-command-note", error.message || "Director command failed.");
+  }
+  await loadDirector();
+}
+
+async function loadDirector() {
+  if (director.loading) return;
+  director.loading = true;
+  try {
+    renderDirector(await request("/api/director", { signal: AbortSignal.timeout(4500) }));
+  } catch (error) {
+    byId("director-detail").hidden = true;
+    setText("director-note", "");
+    showError("director-error", error.message || "Could not read director state.");
+  } finally {
+    director.loading = false;
+  }
+}
+
 async function loadLogs() {
   if (engine.logsLoading) return;
   engine.logsLoading = true;
@@ -479,6 +596,9 @@ async function control(action) {
 }
 
 byId("start").addEventListener("click", () => control("start"));
+byId("director-pause").addEventListener("click", () => directorCommand("pause"));
+byId("director-resume").addEventListener("click", () => directorCommand("resume"));
+byId("director-skip").addEventListener("click", () => directorCommand("skip"));
 byId("stop").addEventListener("click", () => control("stop"));
 byId("refresh-logs").addEventListener("click", loadLogs);
 byId("refresh-plugins").addEventListener("click", () => {
@@ -497,10 +617,12 @@ window.addEventListener("resize", drawCharts);
 renderHistory();
 loadHistory();
 loadStatus();
+loadDirector();
 loadLogs();
 loadPlugins();
 window.setInterval(() => {
   if (history.before === null) loadHistory();
   loadStatus();
+  loadDirector();
 }, 5000);
 window.setInterval(loadPlugins, 15000);

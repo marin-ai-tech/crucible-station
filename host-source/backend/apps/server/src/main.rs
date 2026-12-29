@@ -1,4 +1,4 @@
-//! `crucible-server`: the Crucible server for Robust and CWP clients.
+//! `crucible-server`: the Crucible server.
 //!
 //! Assembles the active extension (by default Station) with the core modules from its manifest
 //! and the Robust protocol adapter (`crucible-robust-state`), listens on UDP (port 1212, like SS14) and runs
@@ -6,7 +6,7 @@
 //! core player sessions.
 //!
 //! ```text
-//! crucible-server [--protocol robust|cwp] [--cwp-map-grid] [--bind <address:port> | --port <port>] [--extension <id>]
+//! crucible-server [--protocol robust] [--bind <address:port> | --port <port>] [--extension <id>]
 //!                 [--profiles <file|:memory:>] [--campaign-db <file>] [--campaign-admin read|write]
 //!                 [--auth-mode disabled|optional|required] [--hostname <name>]
 //!                 [--max-connections N] [--max-ip-connections N] [--max-rapid-connections N]
@@ -16,9 +16,6 @@
 //!                 [--launcher-client-zip <file> [--launcher-engine-version <version>]
 //!                  [--launcher-fork-id <name>] [--launcher-description <text>]]
 //! ```
-//!
-//! `--cwp-map-grid` enables the agreed `grid.chunks` extension for CWP with the tile catalog of
-//! the loaded world. Clients without an exact agreement get the base CWP schema.
 //!
 //! `--launcher-client-zip` opens HTTP for the official SS14 launcher on the same TCP port number:
 //! `/status`, `/info` and the content zip itself, `/client.zip` (module `launcher`).
@@ -66,15 +63,6 @@ mod agent_seats;
 #[cfg(feature = "builtin-station")]
 mod agent_watchdog;
 mod campaign;
-mod cwp;
-mod cwp_crew;
-mod cwp_device;
-mod cwp_grid;
-mod cwp_hud;
-mod cwp_interact;
-mod cwp_lobby;
-mod cwp_round_results;
-mod cwp_world;
 #[cfg(feature = "builtin-station")]
 mod incident_console;
 mod launcher;
@@ -114,7 +102,7 @@ mod station_package_runtime;
 #[cfg(feature = "builtin-station")]
 pub mod station_security_agent;
 
-const USAGE: &str = "usage: crucible-server [--protocol robust|cwp] [--cwp-map-grid] [--bind <address:port> | --port <port>] [--extension <id>] \
+const USAGE: &str = "usage: crucible-server [--protocol robust] [--bind <address:port> | --port <port>] [--extension <id>] \
 [--profiles <file|:memory:>] [--campaign-db <file>] [--campaign-admin read|write] \
 [--auth-mode disabled|optional|required] [--hostname <name>] \
 [--max-connections N] [--max-ip-connections N] [--max-rapid-connections N] \
@@ -144,13 +132,11 @@ const EXTENSIONS: &[&str] = &[
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Protocol {
     Robust,
-    Cwp,
 }
 
 struct Args {
     config: RobustConfig,
     protocol: Protocol,
-    cwp_map_grid: bool,
     /// The address is set explicitly: no IPv4 fallback.
     bind_explicit: bool,
     extension: String,
@@ -207,7 +193,6 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Option<Args>, St
     let mut parsed = Args {
         config: RobustConfig::default(),
         protocol: Protocol::Robust,
-        cwp_map_grid: false,
         bind_explicit: false,
         extension: EXTENSIONS.first().copied().unwrap_or("station").to_owned(),
         profiles: "crucible-profiles.sqlite".to_owned(),
@@ -246,11 +231,9 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Option<Args>, St
             "--protocol" => {
                 parsed.protocol = match args.next().as_deref() {
                     Some("robust") => Protocol::Robust,
-                    Some("cwp") => Protocol::Cwp,
-                    _ => return Err("--protocol must be followed by robust or cwp".to_owned()),
+                    _ => return Err("--protocol must name a protocol of this server".to_owned()),
                 };
             }
-            "--cwp-map-grid" => parsed.cwp_map_grid = true,
             "--bind" => {
                 config.bind = parse::<SocketAddr>(&arg, args.next())?;
                 parsed.bind_explicit = true;
@@ -339,9 +322,6 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Option<Args>, St
     if parsed.launcher.is_some() && parsed.protocol != Protocol::Robust {
         return Err("--launcher-client-zip is available only with the robust protocol".into());
     }
-    if parsed.cwp_map_grid && parsed.protocol != Protocol::Cwp {
-        return Err("--cwp-map-grid is set together with --protocol cwp".into());
-    }
     #[cfg(feature = "builtin-station")]
     if parsed.sim_seed.is_some() && (parsed.llm_closed_round || parsed.llm_replay.is_some()) {
         return Err(
@@ -391,6 +371,7 @@ fn main() -> ExitCode {
             (Some(path), None) => signed_station_worker::run_case(
                 signed_station_worker::StationCase::A01,
                 PathBuf::from(path),
+                false,
             ),
             _ => ExitCode::from(2),
         };
@@ -481,10 +462,16 @@ fn main() -> ExitCode {
             Some("M-78") => signed_station_worker::StationCase::M78,
             Some("M-84") => signed_station_worker::StationCase::M84,
             Some("M-85") => signed_station_worker::StationCase::M85,
+            Some("shift") => signed_station_worker::StationCase::Shift,
+            Some("shift-modes") => signed_station_worker::StationCase::ShiftModes,
             _ => return ExitCode::from(2),
         };
-        return match (argv.next(), argv.next()) {
-            (Some(path), None) => signed_station_worker::run_case(case, PathBuf::from(path)),
+        let path = argv.next().map(PathBuf::from);
+        return match (path, argv.next().as_deref(), argv.next()) {
+            (Some(path), None, None) => signed_station_worker::run_case(case, path, false),
+            (Some(path), Some("--shift-sites"), None) => {
+                signed_station_worker::run_case(case, path, true)
+            }
             _ => ExitCode::from(2),
         };
     }
@@ -503,19 +490,41 @@ fn main() -> ExitCode {
                 let SignedStationOptions {
                     args,
                     profile,
+                    antagonists,
                     recovery_witness,
                     admission_replay,
                     plugin_status,
+                    logging,
                 } = options;
+                if logging {
+                    // The worker has no standard output; the operator reads the log on standard error.
+                    use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+                    // The schema reports its hash on every use, about thirty lines a second.
+                    let levels = tracing_subscriber::filter::Targets::new()
+                        .with_default(args.log_level)
+                        .with_target("crucible_schema", args.log_level.min(Level::WARN));
+                    tracing_subscriber::fmt()
+                        .with_max_level(args.log_level)
+                        .with_target(false)
+                        .with_ansi(false)
+                        .with_writer(std::io::stderr)
+                        .finish()
+                        .with(levels)
+                        .init();
+                }
+                if let Err(error) = args.config.validate() {
+                    eprintln!("crucible-server: {error}");
+                    return ExitCode::from(2);
+                }
                 let mut config = crucible_ext::LaunchConfig::for_extension(&args.extension);
-                config.loop_config.seed = Some(42);
+                config.loop_config.seed = Some(args.sim_seed.unwrap_or(42));
                 if let Some(duration) = args.lobby_duration {
                     config.rounds.lobby_duration = duration;
                 }
                 if let Some(duration) = args.round_duration {
                     config.rounds.round_duration = Some(duration);
                 }
-                signed_station_worker::run_server(config, profile, move |runtime| {
+                signed_station_worker::run_server(config, profile, antagonists, move |runtime| {
                     serve_signed_station(
                         runtime,
                         &args,
@@ -864,7 +873,6 @@ fn run(args: Args) -> Result<(), String> {
                 let preset = args.extension.as_str();
                 run_robust(&args, preset, &mut runtime, &mut console)
             }
-            Protocol::Cwp => cwp::run(&args, &mut runtime, &mut console),
         }
     };
     if let Some(monitoring) = console.monitoring.take() {
@@ -1254,9 +1262,12 @@ fn closed_round_config(
 struct SignedStationOptions {
     args: Args,
     profile: station_package_runtime::SignedStationProfile,
+    antagonists: station_package_runtime::station_grand_antagonists::Antagonists,
     recovery_witness: Option<PathBuf>,
     admission_replay: Option<PathBuf>,
     plugin_status: Option<(PathBuf, String)>,
+    /// Write the server log to standard error. Set by an explicit `--log-level`.
+    logging: bool,
 }
 
 #[cfg(all(
@@ -1278,10 +1289,12 @@ fn signed_station_args(
     .map(str::to_owned)
     .to_vec();
     let mut profile = None;
+    let mut antagonists = None;
     let mut recovery_witness = None;
     let mut admission_replay = None;
     let mut plugin_status_file = None;
     let mut plugin_identity = None;
+    let mut logging = false;
     while let Some(flag) = argv.next() {
         if !matches!(
             flag.as_str(),
@@ -1290,10 +1303,20 @@ fn signed_station_args(
                 | "--lobby-duration"
                 | "--round-duration"
                 | "--station-profile"
+                | "--station-antagonists"
                 | "--rollback-witness"
                 | "--replay-admissions"
                 | "--plugin-status-file"
                 | "--plugin-identity"
+                | "--bind"
+                | "--hostname"
+                | "--max-connections"
+                | "--max-ip-connections"
+                | "--max-rapid-connections"
+                | "--sim-seed"
+                | "--log-level"
+                | "--launcher-client-zip"
+                | "--launcher-description"
         ) {
             return Err(format!("unsupported Station worker option: {flag}"));
         }
@@ -1309,6 +1332,13 @@ fn signed_station_args(
                     .parse()
                     .map_err(|reason| format!("Station profile: {reason}"))?,
             );
+        } else if flag == "--station-antagonists" {
+            let choice = value
+                .parse()
+                .map_err(|reason| format!("Station antagonists: {reason}"))?;
+            if antagonists.replace(choice).is_some() {
+                return Err("the signed Station listener takes only one antagonist setting".into());
+            }
         } else if flag == "--rollback-witness" {
             if recovery_witness.replace(PathBuf::from(value)).is_some() {
                 return Err(
@@ -1331,6 +1361,7 @@ fn signed_station_args(
                 return Err("the signed listener takes only one plugin identity".into());
             }
         } else {
+            logging |= flag == "--log-level";
             args.extend([flag, value]);
         }
     }
@@ -1338,12 +1369,23 @@ fn signed_station_args(
     if plugin_status_file.is_some() != plugin_identity.is_some() {
         return Err("plugin status path and identity must be supplied together".into());
     }
+    let profile = profile.unwrap_or_default();
+    if antagonists.is_some()
+        && !matches!(
+            profile,
+            station_package_runtime::SignedStationProfile::Shift
+        )
+    {
+        return Err("only the shift profile takes an antagonist setting".into());
+    }
     Ok(SignedStationOptions {
         args,
-        profile: profile.unwrap_or_default(),
+        profile,
+        antagonists: antagonists.unwrap_or_default(),
         recovery_witness,
         admission_replay,
         plugin_status: plugin_status_file.zip(plugin_identity),
+        logging,
     })
 }
 
@@ -1387,13 +1429,18 @@ fn serve_signed_station(
         plugin_status,
     };
     console.refresh_tick_observer(runtime);
+    let stopping = std::cell::Cell::new(false);
     let result = serve_robust(
         args,
         preset,
         runtime,
         &mut console,
         |addr| signed_station_worker::ready(addr.port()),
-        signed_station_worker::stop_requested,
+        |world| {
+            // The signed package is checked on ticks 3 and 9; an earlier stop waits for that check.
+            stopping.set(stopping.get() || signed_station_worker::stop_requested());
+            stopping.get() && world.current_tick().0 >= 10
+        },
         |runtime| {
             if let Some(path) = recovery_witness {
                 round_recovery_witness::write(runtime, path)?;
@@ -1419,7 +1466,7 @@ fn run_robust(
         runtime,
         console,
         |_| Ok(()),
-        || false,
+        |_| false,
         |_| Ok(()),
     )
 }
@@ -1430,7 +1477,7 @@ fn serve_robust(
     runtime: &mut crucible_ext::ServerRuntime,
     console: &mut Console,
     ready: impl FnOnce(SocketAddr) -> Result<(), String>,
-    stop_requested: impl Fn() -> bool,
+    stop_requested: impl Fn(&crucible_ecs::World) -> bool,
     before_disconnect: impl FnOnce(&crucible_ext::ServerRuntime) -> Result<(), String>,
 ) -> Result<(), String> {
     let mut server = start_adapter(args)?;
@@ -1444,7 +1491,9 @@ fn serve_robust(
     let mut launcher = args
         .launcher
         .clone()
-        .map(|config| {
+        .map(|mut config| {
+            config.downloads_per_address =
+                usize::try_from(args.config.max_ip_connections).unwrap_or(usize::MAX);
             launcher::LauncherHttp::start(
                 server.local_addr(),
                 config,
@@ -1461,7 +1510,7 @@ fn serve_robust(
     let result = ready(server.local_addr())
         .and_then(|()| {
             run_loop(runtime, console, |world, rounds| {
-                if stop_requested() {
+                if stop_requested(world) {
                     stop.store(true, Ordering::Relaxed);
                     return Ok(());
                 }
@@ -1535,19 +1584,7 @@ mod tests {
             EXTENSIONS.first().copied().unwrap_or("station")
         );
         assert_eq!(parsed.protocol, Protocol::Robust);
-        assert!(!parsed.cwp_map_grid);
-        assert_eq!(
-            args(&["--protocol", "cwp"]).unwrap().unwrap().protocol,
-            Protocol::Cwp
-        );
         assert!(args(&["--protocol", "unknown"]).is_err());
-        assert!(args(&["--cwp-map-grid"]).is_err());
-        assert!(
-            args(&["--cwp-map-grid", "--protocol", "cwp"])
-                .unwrap()
-                .unwrap()
-                .cwp_map_grid
-        );
         let parsed = args(&[
             "--port",
             "1300",

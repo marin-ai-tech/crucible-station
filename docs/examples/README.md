@@ -15,26 +15,28 @@ status note before you rely on an example.
 
 | Example | What it shows | Status |
 | --- | --- | --- |
-| [A first field session](first-field-session.md) | Verify, install, run a two-client Greenshift round, stop with a witness and restore it | The release acceptance covered a two-client round and a cold rollback with these tools. This page is a walkthrough of that procedure; it was not re-run as written |
+| [A first field session](first-field-session.md) | Verify, install, play a shift on `station-server`, then record a round on the test bench and restore it | All commands run on a development build of 0.88.0, with two automated clients instead of players |
 | [Custom Greenshift limits](custom-greenshift-limits.md) | Change a slot set, build a development package with your own key, inspect and install it | Walkthrough only. The end-to-end run has not been done, and the shipped runner does not serve a self-signed package |
 
 ## What "validated" means here
 
-- **Validated** means the release's acceptance recorded the outcome with the shipped bytes: 74 scenarios with 599
-  checked outcomes, a round with two stock clients, and a cold rollback in which both clients regained their roles
-  and bodies.
+- **Validated** means a recorded acceptance result. For the 0.88.0 build these are the 74 scenarios with 599 checked
+  outcomes. A cold rollback was recorded with two automated clients on a development build of 0.88.0.
 - **Walkthrough** means every command and file name comes from the release's tools, sources and guides, but nobody
   has run that exact sequence and recorded the output for these pages.
-- **Untested** marks a step whose outcome nobody knows, such as running a self-signed package on a copy of the host distribution whose package anchor you replaced.
+- **Untested** marks a step whose outcome nobody knows, such as running a self-signed package on a copy of the host
+  distribution whose package anchor you replaced.
 
 ## Terms
 
 - [Acceptance scenario](../glossary.md#acceptance-scenario) — one of the 74 scripted checks.
 - [Rollback witness](../glossary.md#rollback-witness) — the round record used for a restore.
-- [Greenshift](../glossary.md#greenshift) — the default profile.
+- [Shift](../glossary.md#shift) — the default profile of `station-server`.
+- [Greenshift](../glossary.md#greenshift) — the small profile that the bench runs by default.
 
 ## See also
 
 - [Cookbook](../cookbook/README.md) — the single recipes these examples combine.
 - [Quickstart](../02-quickstart.md) — the shortest path to a running round.
+- [Host a server](../host-a-server.md) — run a server for players.
 - [Handbook](../handbook/README.md) — the same work by role.

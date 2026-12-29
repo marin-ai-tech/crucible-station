@@ -25,6 +25,11 @@ pub(crate) fn missing_prototype(prototypes: &crucible_proto::PrototypeSet) -> Op
     .find_map(|(kind, id)| prototypes.get(kind, id).is_none().then_some(id))
 }
 
+/// The site alone, without the witness that writes every player's state to the log.
+pub(crate) fn select_site(ctx: &mut RegisterContext<'_>) {
+    ctx.resource(Enabled);
+}
+
 pub(crate) fn select(ctx: &mut RegisterContext<'_>) {
     ctx.resource(Enabled).resource(native::Enabled);
 }

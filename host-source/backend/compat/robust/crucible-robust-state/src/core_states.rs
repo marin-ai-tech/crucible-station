@@ -11,7 +11,7 @@
 //! does not add serializers to the replication model. The adapter attaches them on first access to the
 //! world ([`ensure_core_states`]), just as the "Station" extension attaches its own. The values are
 //! neutral (core field names), the translation into client types is in [`crate::game_state`]. The serializers of
-//! statuses, `RoleDocument`, `Hands`, `Inventory`, `Damageable` and `Vitals` are shared with CWP and live in
+//! statuses, `RoleDocument`, `Hands`, `Inventory`, `Damageable` and `Vitals` are shared by the adapters and live in
 //! `crucible-core-states`; the registration order here is unchanged, so Robust frames do not change.
 
 use crucible_ecs::{NetworkedComponent, World};

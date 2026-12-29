@@ -19,13 +19,13 @@ public tree ends: the shipped runner does not serve a package signed with anothe
 ## Status
 
 **Walkthrough only.** Every command and file name comes from the builder, the inspector, the installer and the
-runner sources. Nobody has run this sequence end to end for 0.87.0. Steps 1 to 4 do not involve the runner's
+runner sources. Nobody has run this sequence end to end for 0.88.0. Steps 1 to 4 do not involve the runner's
 pinned anchors and are expected to work; step 5 explains why a session does not start with the shipped files.
 
 ## What you need
 
 - Linux x86-64 with `cc`, Python 3 and OpenSSL 3.
-- The unpacked release source `crucible-station-0.87.0-source/` and an extracted host distribution.
+- The unpacked release source `crucible-station-0.88.0-source/` and an extracted host distribution.
 
 ## 1. Make a key
 
@@ -40,7 +40,7 @@ openssl pkey -in "$HOME/station-keys/station-dev.pem" -pubout -out "$HOME/statio
 Copy the plugin source so the release tree stays untouched, and check it:
 
 ```bash
-cp -r crucible-station-0.87.0-source/plugin-source "$HOME/station-src"
+cp -r crucible-station-0.88.0-source/plugin-source "$HOME/station-src"
 cd "$HOME/station-src" && sha256sum -c SHA256SUMS
 ```
 
@@ -67,15 +67,16 @@ python3 -B tools/station-release/build_plugin.py --dev \
   --source-commit 0000000000000000000000000000000000000000 \
   --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
   --signing-key "$HOME/station-keys/station-dev.pem" \
-  --version 0.87.1 \
+  --version 0.88.1 \
   --output "$HOME/station-build/greenshift-4"
 ```
 
-`$HOME/station-build/greenshift-4/` now holds `station-0.87.1.tar`, `SHA256SUMS` and `build-receipt.json` with
+`$HOME/station-build/greenshift-4/` now holds `station-0.88.1.tar`, `SHA256SUMS` and `build-receipt.json` with
 `"mode":"dev"`.
 
 ## 4. Inspect and install
 
+`station-server install` accepts only the release key, so use the inspector and the installer script with your key.
 From the host directory:
 
 ```bash
@@ -86,32 +87,32 @@ for module in rounds light power-grid crafting substances comms access combat en
   transport status ai; do
   modules+=(--module "$module")
 done
-python3 -E -s -B tools/plugin-preflight/inspect_package.py "$HOME/station-build/greenshift-4/station-0.87.1.tar" \
+python3 -E -s -B tools/plugin-preflight/inspect_package.py "$HOME/station-build/greenshift-4/station-0.88.1.tar" \
   --trusted-key "$HOME/station-keys/station-dev.pub.pem" \
-  --core 0.2.0 --abi 1 --os linux --arch x86_64 \
+  --core 0.3.0 --abi 1 --os linux --arch x86_64 \
   --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 "${modules[@]}"
 mkdir -p -m 0700 "$HOME/station-dev/store"
 python3 -E -s -B tools/plugin-preflight/install_package.py install \
-  --store "$HOME/station-dev/store" --id station --core 0.2.0 --abi 1 --os linux --arch x86_64 \
+  --store "$HOME/station-dev/store" --id station --core 0.3.0 --abi 1 --os linux --arch x86_64 \
   --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
   "${modules[@]}" --trusted-key "$HOME/station-keys/station-dev.pub.pem" \
-  --archive "$HOME/station-build/greenshift-4/station-0.87.1.tar"
+  --archive "$HOME/station-build/greenshift-4/station-0.88.1.tar"
 ```
 
-Expected: `PASS: signed package station 0.87.1 inspected; no code loaded or installed`, then
-`installed and selected: station--0.87.1--<sha256>; no native code loaded`.
+Expected: `PASS: signed package station 0.88.1 inspected; no code loaded or installed`, then
+`installed and selected: station--0.88.1--<sha256>; no native code loaded`.
 
 ## 5. Where it stops
 
-If you start the shipped runner against `$HOME/station-dev/store`, it refuses before the host starts:
+If you start the shipped runner against `$HOME/station-dev/store`, it refuses before the host starts.
+`station-server` uses the same runner and refuses for the same reason:
 
 ```text
 synthetic callback refused: untrusted fixture key
 ```
 
 The runner's `trusted_fixture_anchor.json` pins the release package key. Your prototype change did not touch
-`station.so`, so with the same compiler as the release (GCC 13.3.0) the native library hash could still match; the
-key does not.
+`station.so`, so with the same compiler as the release the native library hash could still match; the key does not.
 
 What you can do from here:
 
@@ -125,7 +126,7 @@ What you can do from here:
 
 - [Slot set](../glossary.md#slot-set) — the roles a preset offers and its player limit.
 - [Trust anchor](../glossary.md#trust-anchor) — the pinned key the runner checks.
-- [Greenshift](../glossary.md#greenshift) — the default profile.
+- [Greenshift](../glossary.md#greenshift) — the small profile that this example changes.
 - [Package](../glossary.md#package) — the signed archive you built.
 
 ## See also

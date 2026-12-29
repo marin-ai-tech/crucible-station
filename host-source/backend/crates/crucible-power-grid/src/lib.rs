@@ -26,6 +26,7 @@ mod sector_panel;
 pub mod solar_control;
 mod solar_environment;
 mod source_control;
+pub mod survey;
 pub mod vent_control;
 
 pub use allocation::{
@@ -41,7 +42,7 @@ pub use panel_receipt::{
 };
 pub use panel_service::{
     GridPanelAction, GridServicePanel, complete_grid_panel_action, grid_panel_action,
-    register_grid_service_panel, supports_breaker_service,
+    is_installed_apc, register_grid_service_panel, supports_breaker_service,
 };
 pub use runtime::{
     BoundCableError, EnergyCell, FixedPowerSource, MeteredPowerSource, PowerCable, PowerCellMount,
@@ -53,10 +54,13 @@ pub use runtime::{
 };
 pub use sector_panel::{SectorPanelService, register_sector_panel_service};
 pub use solar_environment::{
-    SolarMount, SolarOccluder, SolarSun, map_sun_direction, map_sun_state,
+    MAX_TILT_TENTHS, SolarMount, SolarOccluder, SolarSun, angle_between, map_sun,
+    map_sun_direction, map_sun_state, panel_tenths, side_tenths,
 };
 
-pub use source_control::register_source_control;
+pub use source_control::{
+    may_switch_metered_source, register_source_control, switch_metered_source,
+};
 
 use std::collections::{BTreeMap, VecDeque, btree_map::Entry};
 use std::fmt;
@@ -125,8 +129,13 @@ impl FromIterator<Side> for Connections {
 }
 
 impl Connections {
-    fn has(self, side: Side) -> bool {
+    pub fn has(self, side: Side) -> bool {
         self.0 & (1 << side as u8) != 0
+    }
+
+    /// The sides as a bit mask: 1 north, 2 east, 4 south, 8 west.
+    pub fn bits(self) -> u8 {
+        self.0
     }
 }
 

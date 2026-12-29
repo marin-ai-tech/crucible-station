@@ -1,8 +1,8 @@
 # Adjust evacuation timing for a preset
 
-Each preset sets `evacuationTicks`. Most presets use 1800; `StationDynamic` uses 900. Presets live in a document
-compiled into `station.so` with a 4,096-byte budget, of which 39 bytes are free. This recipe changes the Greenshift
-evacuation time and keeps the file inside the budget.
+Each preset sets `evacuationTicks`. Most presets use 1800; `StationGrand` uses 5400 and `StationDynamic` 900. Presets
+live in a document compiled into `station.so` with a 4,096-byte budget, of which 39 bytes are free. This recipe changes
+the Greenshift evacuation time and keeps the file inside the budget.
 
 ## On this page
 
@@ -26,7 +26,7 @@ your `station.so`; the shipped runner does not. Not tried.
 
 - The `plugin-source/` tree and a disposable signing key.
 - The value is in ticks. Its length in seconds depends on the host's tick rate, which the witness and scenario
-  evidence record as `tick_rate`.
+  evidence record as `tick_rate`. At 30 ticks in a second, 1800 is one minute and 5400 is three minutes.
 - Line endings must stay LF. Check with `file content/station-plugin/package/grand-preset.yml`; it must not report
   CRLF.
 
@@ -38,7 +38,7 @@ your `station.so`; the shipped runner does not. Not tried.
    wc -c content/station-plugin/package/grand-preset.yml
    ```
 
-   0.87.0 prints `4057`.
+   0.88.0 prints `4057`.
 
 2. In `content/station-plugin/package/grand-preset.yml`, change the Greenshift preset:
 
@@ -75,6 +75,9 @@ your `station.so`; the shipped runner does not. Not tried.
   changes the library.
 - **Evacuation timing for `arena` or `xenoborgs`.** Their presets live in the prototype documents, not in
   `grand-preset.yml`. Edit them there; they do not use the 4 KiB budget.
+- **Evacuation timing for the shift.** The `shift` profile uses `StationGrand`. The value there also says how long
+  before the end of the round time the shuttle is called, and `mindshield`, `disposal`, `brig` and `guest-role` use the
+  same preset.
 
 ## Terms
 

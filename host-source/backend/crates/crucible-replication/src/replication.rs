@@ -143,6 +143,48 @@ struct Tracked {
     prototype_override: Option<Option<Arc<str>>>,
 }
 
+struct CachedTransform {
+    key: crate::map_states::FullTransform,
+    value: Arc<NeutralValue>,
+    used: bool,
+}
+
+/// Values other than canonical full transforms may depend on arbitrary world
+/// state. Keep those strictly local to a single immutable frame assembly.
+#[derive(Default)]
+struct FrameValues {
+    current: HashMap<(EntityUid, EntryIndex, FieldSelection, Tick), Arc<NeutralValue>>,
+    transforms: HashMap<EntityUid, CachedTransform>,
+}
+
+impl FrameValues {
+    fn full_transform(&mut self, ctx: &StateContext<'_>) -> Option<Arc<NeutralValue>> {
+        let uid = ctx.uid();
+        let transform = ctx.world().get::<crucible_map::Transform>(uid)?;
+        let key = crate::map_states::FullTransform::read(ctx, transform);
+        if let Some(previous) = self.transforms.get_mut(&uid)
+            && previous.key == key
+        {
+            previous.used = true;
+            return Some(Arc::clone(&previous.value));
+        }
+        let value = Arc::new(crate::map_states::transform_state(
+            ctx,
+            transform,
+            FieldSelection::All,
+        ));
+        self.transforms.insert(
+            uid,
+            CachedTransform {
+                key,
+                value: Arc::clone(&value),
+                used: true,
+            },
+        );
+        Some(value)
+    }
+}
+
 /// Timing of one neutral frame assembly, including shared tracking and all viewers.
 #[derive(Clone, Copy, Debug)]
 pub struct FrameAssemblyTiming {
@@ -171,6 +213,7 @@ pub struct Replication {
     inputs: InputBuffer,
     viewers: BTreeMap<NetUserId, Viewer>,
     tracked: HashMap<EntityUid, Tracked>,
+    pending_transforms: HashMap<EntityUid, CachedTransform>,
     nets: HashMap<EntityUid, NetEntity>,
     last_update: Tick,
     structural_cursor: Option<(u64, u64)>,
@@ -188,6 +231,7 @@ impl Replication {
             inputs: InputBuffer::new(),
             viewers: BTreeMap::new(),
             tracked: HashMap::new(),
+            pending_transforms: HashMap::new(),
             nets: HashMap::new(),
             last_update: Tick::ZERO,
             structural_cursor: None,
@@ -347,6 +391,12 @@ impl Replication {
         self.inputs.bind_connection(user, connection);
     }
 
+    /// Lets the player's input arrive out of sequence order across lanes; the adapter takes every
+    /// sequence at most once itself ([`InputBuffer::allow_reordering`]).
+    pub fn set_input_reordering(&mut self, user: &NetUserId) {
+        self.inputs.allow_reordering(user);
+    }
+
     /// Buffers player input.
     pub fn receive_input(&mut self, user: &NetUserId, input: PlayerInput) -> InputReceipt {
         self.inputs.push(user, input)
@@ -485,7 +535,7 @@ impl Replication {
         if viewer.last_sent != self.last_update {
             return None;
         }
-        let mut cache = HashMap::new();
+        let mut cache = FrameValues::default();
         let mut states = Vec::new();
         for uid in self.visible_entities(user) {
             if world.terminating_or_deleted(uid)
@@ -600,8 +650,10 @@ impl Replication {
         let mut always: Vec<EntityUid> = world.query::<AlwaysVisible>().into_snapshot();
         always.sort();
 
-        let mut cache: HashMap<(EntityUid, EntryIndex, FieldSelection, Tick), Arc<NeutralValue>> =
-            HashMap::new();
+        let mut cache = FrameValues {
+            transforms: std::mem::take(&mut self.pending_transforms),
+            ..FrameValues::default()
+        };
         let mut radius_cache = crucible_map::RadiusQueryCache::new(world);
         let users: Vec<NetUserId> = self.viewers.keys().cloned().collect();
         let mut out = Vec::with_capacity(users.len());
@@ -622,6 +674,12 @@ impl Replication {
             self.viewers.insert(user.clone(), viewer);
             out.push((user, frame));
         }
+        // Retain only full records requested on this pass. ACK, disappearance
+        // and deletion stop retention without a permanent copy of the map.
+        cache
+            .transforms
+            .retain(|_, entry| std::mem::take(&mut entry.used));
+        self.pending_transforms = cache.transforms;
         self.last_update = tick;
         if let (Some(start), Some(observer)) = (started, &mut self.frame_observer) {
             observer(FrameAssemblyTiming {
@@ -702,7 +760,7 @@ impl Replication {
         deleted: &[(EntityUid, NetEntity)],
         always: &[EntityUid],
         last_input: u32,
-        cache: &mut HashMap<(EntityUid, EntryIndex, FieldSelection, Tick), Arc<NeutralValue>>,
+        cache: &mut FrameValues,
         radius_cache: &mut crucible_map::RadiusQueryCache<'_>,
         visibility_time: Option<&mut Duration>,
     ) -> PlayerStateFrame {
@@ -769,7 +827,7 @@ impl Replication {
             .filter(|(uid, _)| !reference || !next.contains_key(uid))
             .filter_map(|(&uid, &c)| world.net_entity(uid).map(|n| (uid, c, n)))
             .collect();
-        order.sort_by(|a, b| {
+        order.sort_unstable_by(|a, b| {
             b.1.forced
                 .cmp(&a.1.forced)
                 .then(a.1.dist2.total_cmp(&b.1.dist2))
@@ -777,6 +835,22 @@ impl Replication {
         });
         let (mut entered, mut entered_new) = (0usize, 0usize);
         for (uid, cand, _) in order {
+            // Forced candidates sort first. A new viewer often has hundreds of
+            // fixtures left after spending its first-entry budget. No ancestor
+            // walk can make a fresh entity fit without at least one fresh slot.
+            if !reference && !cand.forced {
+                if entered >= self.config.enter_budget {
+                    break;
+                }
+                if entered_new >= self.config.new_entity_budget {
+                    if next.len() == v.ever_sent.len() {
+                        break;
+                    }
+                    if !v.ever_sent.contains_key(&uid) {
+                        continue;
+                    }
+                }
+            }
             if next.contains_key(&uid) {
                 continue; // Already included as an ancestor of another entity.
             }
@@ -836,7 +910,6 @@ impl Replication {
         } else {
             v.last_acked
         };
-        let mut entities = Vec::new();
         let mut visible: Vec<(EntityUid, VisibleEntity)> = v
             .visible
             .iter()
@@ -854,7 +927,8 @@ impl Replication {
                 .then_some((uid, entry))
             })
             .collect();
-        visible.sort_by_key(|(_, e)| e.net);
+        visible.sort_unstable_by_key(|(_, e)| e.net);
+        let mut entities = Vec::with_capacity(visible.len());
         for (uid, mut entry) in visible {
             let owner = v.controlled == Some(uid);
             if entry.owner != owner {
@@ -903,32 +977,38 @@ impl Replication {
         owner: bool,
         full: bool,
         from: Tick,
-        cache: &mut HashMap<(EntityUid, EntryIndex, FieldSelection, Tick), Arc<NeutralValue>>,
+        cache: &mut FrameValues,
         include_component: impl Fn(&str) -> bool,
     ) -> Option<EntityState> {
         let last_modified = world.entity_last_modified(uid)?;
         if !full && last_modified <= from {
             return None;
         }
-        let present = self
-            .tracked
-            .get(&uid)
-            .map(|t| t.present.clone())
-            .unwrap_or_else(|| self.components.present_on(world, uid));
+        let tracked = self.tracked.get(&uid);
+        let fallback;
+        let present = if let Some(t) = tracked {
+            &t.present
+        } else {
+            fallback = self.components.present_on(world, uid);
+            &fallback
+        };
         let allowed = |index: EntryIndex| match self.components.entry(index).policy {
             NetworkPolicy::AllViewers => true,
             NetworkPolicy::OwnerOnly => owner,
             NetworkPolicy::ServerOnly => false,
         };
         let since = if full { Tick::ZERO } else { from };
-        let mut components = Vec::new();
-        let mut set = Vec::new();
-        for index in present.into_iter().filter(|&i| allowed(i)) {
+        let mut components = Vec::with_capacity(if full { present.len() } else { 0 });
+        let mut component_set = (full || tracked.is_some_and(|t| t.last_removed > from))
+            .then(|| Vec::with_capacity(present.len()));
+        for index in present.iter().copied().filter(|&i| allowed(i)) {
             let rep = self.components.entry(index);
             if !include_component(&rep.name) {
                 continue;
             }
-            set.push(Arc::clone(&rep.name));
+            if let Some(set) = &mut component_set {
+                set.push(Arc::clone(&rep.name));
+            }
             let Some(lm) = rep.last_modified(world, uid) else {
                 continue;
             };
@@ -945,15 +1025,19 @@ impl Replication {
                 continue;
             }
             let key = (uid, index, selection, since);
-            let value = match cache.get(&key) {
+            let value = match cache.current.get(&key) {
                 Some(v) => Arc::clone(v),
                 None => {
                     let ctx = StateContext::new(world, uid, since);
-                    let Some(value) = rep.serialize(&ctx, uid, selection) else {
+                    let value = if full && rep.standard_transform {
+                        cache.full_transform(&ctx)
+                    } else {
+                        rep.serialize(&ctx, uid, selection).map(Arc::new)
+                    };
+                    let Some(value) = value else {
                         continue;
                     };
-                    let value = Arc::new(value);
-                    cache.insert(key, Arc::clone(&value));
+                    cache.current.insert(key, Arc::clone(&value));
                     value
                 }
             };
@@ -967,11 +1051,6 @@ impl Replication {
                 value,
             });
         }
-        let removed_since = self
-            .tracked
-            .get(&uid)
-            .is_some_and(|t| t.last_removed > from);
-        let component_set = (full || removed_since).then_some(set);
         if !full && components.is_empty() && component_set.is_none() {
             return None;
         }
@@ -980,11 +1059,7 @@ impl Replication {
             last_modified,
             full,
             prototype: if full {
-                match self
-                    .tracked
-                    .get(&uid)
-                    .and_then(|tracked| tracked.prototype_override.as_ref())
-                {
+                match tracked.and_then(|tracked| tracked.prototype_override.as_ref()) {
                     Some(override_) => override_.clone(),
                     None => world
                         .entity_meta(uid)
@@ -1013,6 +1088,49 @@ mod tests {
     impl Component for OwnerMarker {}
     struct HiddenMarker;
     impl Component for HiddenMarker {}
+
+    #[test]
+    fn unacknowledged_transform_reuses_only_identical_full_values() {
+        use crucible_map::{Vec2, create_grid, create_map, set_local_position, spawn_at};
+        let mut builder = World::builder();
+        crucible_map::register(&mut builder).unwrap();
+        crate::register(&mut builder).unwrap();
+        let (mut world, _) = builder.build().unwrap();
+        let mut components = ReplicatedComponents::new();
+        crate::register_map_states(&mut components, world.registry()).unwrap();
+        let mut model = Replication::new(ReplicationConfig::default(), components);
+        world.set_current_tick(Tick(1));
+        let (_, id) = create_map(&mut world);
+        let grid = create_grid(&mut world, id, Vec2::ZERO).unwrap();
+        let body = spawn_at(&mut world, grid, Vec2::ZERO).unwrap();
+        let net = world.net_entity(body).unwrap();
+        let user = NetUserId::new("retry");
+        model.add_viewer(user.clone());
+        model.set_controlled_entity(&user, Some(body));
+        let read = |model: &mut Replication, world: &World| {
+            Arc::clone(
+                &model.build_frames(world)[0]
+                    .1
+                    .entity(net)
+                    .unwrap()
+                    .component("Transform")
+                    .unwrap()
+                    .value,
+            )
+        };
+        let first = read(&mut model, &world);
+        world.set_current_tick(Tick(2));
+        assert!(Arc::ptr_eq(&first, &read(&mut model, &world)));
+        set_local_position(&mut world, body, Vec2::new(1.0, 0.0)).unwrap();
+        let moved = read(&mut model, &world);
+        assert_ne!(first, moved);
+        set_local_position(&mut world, body, Vec2::new(2.0, 0.0)).unwrap();
+        assert_ne!(moved, read(&mut model, &world));
+        assert!(model.acknowledge(&user, Tick(2)));
+        world.set_current_tick(Tick(3));
+        model.build_frames(&world);
+        assert!(model.pending_transforms.is_empty());
+    }
 
     #[test]
     fn reused_visibility_matches_original_frames_and_events() {

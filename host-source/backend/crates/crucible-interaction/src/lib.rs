@@ -3,6 +3,7 @@
 mod action;
 mod context;
 mod hands;
+pub mod lag_compensation;
 mod pickup;
 mod reach;
 
@@ -45,7 +46,8 @@ impl PeriodicProcessPause {
     }
 }
 
-/// Registers the obstacle check and the update of long-running actions after physics.
+/// Registers the obstacle check, the update of long-running actions after physics and the
+/// position history of lag compensation.
 pub struct InteractionModule;
 
 impl CoreModule for InteractionModule {
@@ -75,9 +77,15 @@ impl CoreModule for InteractionModule {
                 .network(NetworkPolicy::AllViewers),
         )
         .resource(action::PendingActions::default())
+        .resource(lag_compensation::PositionHistory::default())
         .tick_phase(TickPhase::Physics, MODULE_ID, |world, _| {
             action::update(world)
-        });
+        })
+        .tick_phase(
+            TickPhase::PostPhysics,
+            "interaction_position_history",
+            |world, _| lag_compensation::record(world),
+        );
     }
 
     fn validate(&self, set: &PrototypeSet) -> Vec<String> {

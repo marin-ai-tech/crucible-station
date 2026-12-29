@@ -23,14 +23,15 @@ use prototypes::Catalog;
 
 pub use director::{RoundRuleInvoked, scheduled_invocation_pending};
 pub use dynamic::{
-    DynamicLaunch, DynamicRuleChoice, configure_dynamic, confirm_dynamic_launch,
+    DynamicCandidate, DynamicDirectorState, DynamicEvent, DynamicLaunch, DynamicRuleChoice,
+    configure_dynamic, confirm_dynamic_launch, dynamic_command, dynamic_director_state,
     dynamic_invocation_pending, dynamic_launches, dynamic_remaining_budget,
 };
 pub use evacuation::{
     EvacuationCountdown, EvacuationError, EvacuationOutcome, EvacuationRecalled,
     EvacuationRequestWindow, EvacuationSnapshot, EvacuationZone, bind_hub, bind_hub_with_body_gate,
-    bind_hub_with_request_window, bind_hub_with_zone_gate, evacuation_countdown,
-    evacuation_snapshot, recall_evacuation, request_evacuation,
+    bind_hub_with_request_window, bind_hub_with_zone_gate, bound_evacuation_zones,
+    evacuation_countdown, evacuation_snapshot, recall_evacuation, request_evacuation,
 };
 pub use role_spawn::MapRoleSpawn;
 

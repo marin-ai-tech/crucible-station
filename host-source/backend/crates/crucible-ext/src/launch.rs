@@ -590,6 +590,7 @@ pub struct ServerRuntime {
     net: NetNames,
     report: Report,
     phases: Vec<LoadPhase>,
+    #[cfg_attr(not(debug_assertions), allow(dead_code))]
     hot: HotReload,
 }
 

@@ -2,8 +2,8 @@
 
 This page covers injuries, diagnosis, treatment, revival, cloning and medicine. Damage, the analyzer and item
 treatment run in every round. The medical bay equipment for resuscitation, cloning and the crew monitor is
-installed in the four StationGrand profiles. Chemistry, cryogenics and the exposure clinic are installed only by
-their acceptance scenarios.
+installed in the five StationGrand profiles. Chemistry is part of the ordinary shift. Cryogenics and the exposure clinic
+are installed only by their acceptance scenarios.
 
 ## On this page
 
@@ -59,7 +59,7 @@ injects a patient with it.
 **Configuration.** `substance`, `substanceReaction` and `metabolismProfile`. The package defines 18 substances
 and 2 reactions.
 
-**Profiles.** Scenario only. The dispensing and formulation site is opt-in.
+**Profiles.** `shift`.
 
 **Tested by.** E-28: two ordinary Grand roles make and give one metered dose.
 
@@ -118,8 +118,13 @@ prototype exists.
 **What players do.** A medic watches the live crew on the crew monitor and sends a paramedic to retrieve a
 patient.
 
-**Rules that matter.** The monitor reads the uniform (`jumpsuit`) and ID (`id`) slots of the crew. The player must
-be within 1.5 of the device.
+**Rules that matter.**
+
+- The monitor lists only people who wear a uniform with the `StationCrewSensorUniform` component. In the kits of this
+  version these are the Medical Intern and the Paramedic.
+- The sensors are off at first. Each click of the wearer on the worn uniform selects the next setting: a pulse, the
+  condition, the condition with the location, and off again.
+- The reader needs an ID card with medical access and must be within 1.5 of the device, which needs power.
 
 **Profiles.** StationGrand profiles.
 

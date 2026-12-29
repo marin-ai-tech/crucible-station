@@ -2,9 +2,10 @@
 
 Crucible Station is a round-based station simulation for the Crucible server. A crew of players takes jobs on a
 space station and works through access control, power, atmosphere, medicine, cargo, security and other systems
-until the round ends. Station 0.87.0 is a field prerelease: a signed plugin package, two prebuilt Linux hosts that
-can load it, and the reviewed source of both. This page gives the scope in numbers, says what Station is not, and
-lists what is public and what is not.
+until the evacuation shuttle takes them home. Station 0.88.0 is a complete game server: a signed plugin package, two
+prebuilt Linux hosts that can load it, a command that runs the server, and the reviewed source. This page gives the
+scope in numbers, says what Station is not, and lists what is public and what is not. If you want to know how the game
+plays, read [The game](game/README.md) first.
 
 ## On this page
 
@@ -21,27 +22,30 @@ lists what is public and what is not.
 An operator installs the signed Station package into a store on a Linux host. The package carries data: two main
 station maps, five small supporting maps, an arena layout, two prototype documents, a short preset document and a
 panel for the Crucible administrator console. It also carries a very small native library. The host checks the
-signatures, loads the data and runs the game rules itself, in its own modules. Players connect with a compatible
-game client that you get separately. The release does not include a client.
+signatures, loads the data and runs the game rules itself, in its own modules. The `station-server` command installs the
+package and keeps the server running, one round after another. Players connect with the official Space Station 14
+launcher. The release does not include a client; a script in the host directory builds the client archive that the
+launcher needs from the official Space Station 14 repository.
 
 ## Scope in numbers
 
-| What | Count in 0.87.0 |
+| What | Count in 0.88.0 |
 | --- | --- |
 | Main station maps | 2: Grand (3,459 entities) and Classic (118 entities) |
 | Supporting maps | 5: evacuation shuttle, freight carrier, trading station, salvage derelict, xenoborg mothership |
 | Arena layout | 1, for the Deathmatch profile |
-| Runner profiles you can start | 17 |
+| Profiles you can start | 18; `shift` is the ordinary game |
+| Antagonist modes in the shift | 6, chosen at random, by name or not at all |
 | Round presets in the package | 23: 14 selected by profiles, 9 that run only in the scenario harness |
 | Host modules the package requires | 22 |
 | Prototype kinds | 47 in each of the two prototype documents |
 | Roles (jobs) | 25 |
 | Departments | 10 |
 | Radio channels | 7 |
-| Accepted scenarios | 74, with 599 checked outcomes, all passed on the signed bytes; the runner also accepts the `L-69-blocked` variant, 75 IDs in all |
+| Accepted scenarios | 74, with 599 checked outcomes; the runner also accepts the `L-69-blocked` variant, 75 IDs in all |
 
 Grand is the main station. Its layout is split into nine sectors: command, security, engineering, medical, science,
-cargo, service, civilian and silicon. Fifteen of the 17 profiles use the Grand map. The `dynamic` profile is the only
+cargo, service, civilian and silicon. Sixteen of the 18 profiles use the Grand map. The `dynamic` profile is the only
 one that uses the compact Classic map, and `arena` uses the arena layout.
 
 The 74 accepted scenarios are server regression checks. Several of them describe a full feature in the title, while
@@ -49,15 +53,16 @@ the accepted scenario covers a narrower slice, such as one site, one recipe or o
 accepted scenario covers this", not as full parity with any other game. The [scenario reference](reference/scenarios.md)
 lists all of them and the ones not included in this release.
 
-In the acceptance run of the signed 0.87.0 bytes, a round with two stock clients ran to tick 2700. Over four complete
-20-second windows it missed no ticks. The highest window p95 tick time was 8.59 ms and the highest window p99 was
-12.20 ms. That is one run under those conditions on the build host. It is not a capacity figure.
+The ordinary shift was also run with 30 automated network players on the build host, a machine with four processor
+cores. No connection was lost, the average tick took 5 to 6 ms of the 33 ms available, and the server used about 65 MB
+of memory. Around 100 ticks were skipped while each round was prepared. That is one run under those conditions, not a
+promise for other machines.
 
 ## What a player sees
 
-A player joins the lobby, picks a job and spawns on the station with a kit and an ID card. The job decides which doors
-open, which radio channels work and which objectives the character has. The character window shows the role and its
-objectives.
+A player joins the lobby, picks a job and spawns on the station with a uniform, a headset and an ID card. The job
+decides which doors open, which radio channels work and which objectives the character has. The character window shows
+the role and its objectives.
 
 ![A character window for a Passenger with the objective "Emergency inspection", over a corridor with an airlock, a chair, a wrench and an extinguisher cabinet.](assets/station-roles-briefing-playtest.png)
 
@@ -65,18 +70,18 @@ objectives.
 Space Station 14 contributors and the original authors listed in the client's resource metadata (including tgstation,
 vgstation13 and CEV-Eris contributors), licensed CC BY-SA 3.0. This screenshot is licensed CC BY-SA 3.0.*
 
-*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.87.0 package. See
+*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.0 package. See
 [image credits](IMAGE-CREDITS.md).*
 
-During the round the crew keeps the station running: power, air, medicine, food, cargo and security. A profile can add
-a mode, such as a revolution, a zombie outbreak or an antagonist. The round ends with an evacuation or with the mode's
-own end, and the client shows the results. The [mechanics overview](mechanics/README.md) lists each system and the
-profiles that turn it on.
+During the round the crew keeps the station running: power, air, medicine, food, cargo and security. The server may add
+an antagonist mode, such as a thief, a revolution or a zombie outbreak. The round ends with the evacuation shuttle or
+with the mode's own end, and the client shows the results. Then the next lobby opens.
+The [mechanics overview](mechanics/README.md) lists each system and the profiles that turn it on.
 
 ## What Station is not
 
-- **Not a game client.** The release has no client and no client assets. You need a compatible client from
-  another source. The host serves players over a Robust-compatible network protocol, the protocol family of
+- **Not a game client.** The release has no client and no client assets. Players use the official launcher, or another
+  compatible client. The host serves players over a Robust-compatible network protocol, the protocol family of
   Space Station 14 clients.
 - **Not a sandbox for untrusted code.** The native library runs with the privileges of the host. A signature shows who
   approved the package bytes. It does not isolate the code.
@@ -84,8 +89,8 @@ profiles that turn it on.
   and returns the preset document. New behaviour needs a rebuilt host.
 - **Not a stable interface.** The native ABI is version 1 and is marked as a proposed experiment with no stability
   guarantee. It is still under review.
-- **Not multi-platform.** The package and the hosts are for Linux x86-64 and Crucible Core 0.2.0 up to, but not
-  including, 0.3.0.
+- **Not multi-platform.** The package and the hosts are for Linux x86-64 and Crucible Core 0.3.0 up to, but not
+  including, 0.4.0.
 - **Not a campaign.** The `campaign` host variant adds a test campaign extension. It does not carry Station state from
   one round to the next.
 - **Not open to rebuilt hosts.** The signed host policy pins the exact shipped `crucible-server` executable. A host you
@@ -96,9 +101,9 @@ profiles that turn it on.
 
 ## What is public and what is not
 
-| Public in 0.87.0 | Not public |
+| Public in 0.88.0 | Not public |
 | --- | --- |
-| The signed package `station-0.87.0.tar` | The package and host policy signing keys |
+| The signed package `station-0.88.0.tar` | The package and host policy signing keys |
 | The `standard` and `campaign` host distributions | The tool that signs host policies |
 | The plugin source export in `plugin-source/` | The tool that binds a host to a package |
 | The host source export in `host-source/` | The generator of the Grand map |
@@ -123,7 +128,9 @@ that stay under the MIT license. See the [third-party notices](../THIRD_PARTY_NO
 
 ## See also
 
+- [The game](game/README.md) — the same station from a player's point of view.
 - [Quickstart](02-quickstart.md) — run your first round.
+- [Host a server](host-a-server.md) — open the game to others.
 - [Architecture](03-architecture.md) — how the package and the host fit together.
-- [Rounds and profiles](mechanics/rounds-and-profiles.md) — the 17 profiles in detail.
+- [Rounds and profiles](mechanics/rounds-and-profiles.md) — the 18 profiles in detail.
 - [Package reference](reference/package.md) — every file in the package.

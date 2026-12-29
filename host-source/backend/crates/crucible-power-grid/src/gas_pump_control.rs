@@ -37,6 +37,11 @@ impl GasPump {
     pub fn enabled(&self) -> bool {
         self.dock.is_some()
     }
+
+    /// The cell it pumps from and the vessel it fills.
+    pub fn request(&self) -> VesselFillTransfer {
+        self.request
+    }
 }
 
 fn current_round(world: &World) -> Option<u32> {
@@ -123,6 +128,45 @@ fn allowed(world: &World, request: &VesselFillTransfer) -> bool {
             && has_feeder(world, *request, pump.feeder)
             && is_load_powered_with_fixed_feeder(world, request.pump, pump.feeder)
     })
+}
+
+/// Whether a pump of this round has the power it needs from its own feeder, running or not.
+pub fn gas_pump_powered(world: &World, pump: EntityUid) -> bool {
+    world.get::<GasPump>(pump).is_some_and(|control| {
+        current_round(world) == Some(control.round)
+            && has_feeder(world, control.request, control.feeder)
+            && is_load_powered_with_fixed_feeder(world, pump, control.feeder)
+    })
+}
+
+/// Whether the pump's vessel stands on its socket now, ready to be filled.
+pub fn gas_pump_docked(world: &World, pump: EntityUid) -> bool {
+    world
+        .get::<GasPump>(pump)
+        .is_some_and(|control| docking(world, control.request).is_some())
+}
+
+/// Starts or stops a pump of this round for a controller that already checked the user, such
+/// as the gas line window. Starting needs the vessel on the socket. False when it cannot.
+pub fn set_gas_pump(world: &mut World, pump: EntityUid, on: bool) -> bool {
+    let round = current_round(world);
+    let Some(control) = world
+        .get::<GasPump>(pump)
+        .copied()
+        .filter(|control| round == Some(control.round))
+    else {
+        return false;
+    };
+    let dock = if on {
+        match docking(world, control.request) {
+            Some(dock) => Some(dock),
+            None => return false,
+        }
+    } else {
+        None
+    };
+    world.get_mut::<GasPump>(pump).expect("pump").dock = dock;
+    true
 }
 
 fn control(world: &World, actor: EntityUid, device: EntityUid) -> Option<(GasPump, Option<Dock>)> {

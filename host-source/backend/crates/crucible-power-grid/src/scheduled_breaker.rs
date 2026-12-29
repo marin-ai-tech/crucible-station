@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use crate::{PowerRelay, VoltageStep, supports_breaker_service};
-use crucible_ecs::{EntityLifeStage, EntityUid, World};
+use crucible_ecs::{EntityLifeStage, EntityUid, Tick, World};
 use crucible_loop::{CurrentRoundPhase, RoundPhase};
 use crucible_map::{Map, MapGrid, Transform, Vec2, map_entity};
 use crucible_players::{Players, SessionStatus};
@@ -144,6 +144,85 @@ fn commit_now(
         .get_mut::<PowerRelay>(target)
         .ok_or(Error::InvalidTarget)?
         .closed = false;
+    record_flip(world, round, target);
+    Ok(())
+}
+
+/// A breaker that a station event (the scheduled operation or the server console) opened, with
+/// the round and the tick it happened in.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BreakerFlip {
+    pub round: u32,
+    pub target: EntityUid,
+    pub tick: Tick,
+}
+
+/// Breaker flips of the current round, in the order they happened.
+#[derive(Default)]
+struct BreakerFlips(Vec<BreakerFlip>);
+
+fn record_flip(world: &mut World, round: u32, target: EntityUid) {
+    let flip = BreakerFlip {
+        round,
+        target,
+        tick: world.current_tick(),
+    };
+    if world.resource::<BreakerFlips>().is_none() {
+        world.insert_resource(BreakerFlips::default());
+    }
+    let flips = world
+        .resource_mut::<BreakerFlips>()
+        .expect("inserted above");
+    flips.0.retain(|known| known.round == round);
+    flips.0.push(flip);
+}
+
+/// The breaker flips of the running round. A record only says that the event opened the breaker;
+/// whether it is still open is the relay's own state.
+pub fn breaker_flips(world: &World) -> Vec<BreakerFlip> {
+    let Some(round) = world
+        .resource::<CurrentRoundPhase>()
+        .filter(|phase| phase.phase == RoundPhase::InRound)
+        .map(|phase| phase.round)
+    else {
+        return Vec::new();
+    };
+    world
+        .resource::<BreakerFlips>()
+        .map(|flips| {
+            flips
+                .0
+                .iter()
+                .filter(|flip| flip.round == round)
+                .copied()
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The server console's breaker flip: opens the main breaker of an installed serviceable APC in
+/// the running round, as the scheduled operation does, without its preset, schedule and
+/// participant threshold, and records it as a breaker flip of the round.
+pub fn flip_from_console(world: &mut World, target: EntityUid) -> Result<(), &'static str> {
+    let round = world
+        .resource::<CurrentRoundPhase>()
+        .filter(|phase| phase.phase == RoundPhase::InRound)
+        .map(|phase| phase.round)
+        .ok_or("no round is running")?;
+    if !supports_breaker_service(world, target) {
+        return Err("not a serviceable APC");
+    }
+    let relay = world
+        .get_mut::<PowerRelay>(target)
+        .ok_or("not a serviceable APC")?;
+    if !relay.intact {
+        return Err("the APC relay is damaged");
+    }
+    if !relay.closed {
+        return Err("the breaker is already off");
+    }
+    relay.closed = false;
+    record_flip(world, round, target);
     Ok(())
 }
 

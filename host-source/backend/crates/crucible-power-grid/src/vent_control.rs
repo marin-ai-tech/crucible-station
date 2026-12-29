@@ -3,7 +3,7 @@
 use crate::{FixedPowerSource, PowerGridReady, PowerLoad, is_load_powered_with_fixed_feeder};
 use crucible_access::{AccessReader, check_access};
 use crucible_ecs::{Component, EntityUid, System, SystemInit, World};
-use crucible_environment::{BulkGasTransfer, queue_bulk_gas_transfer};
+use crucible_environment::{BulkGasTransfer, CellKey, queue_bulk_gas_transfer};
 use crucible_ext::{ComponentSpec, RegisterContext};
 use crucible_interaction::{
     Hands, InteractionKind, InteractionRequest, active_hand_item, check_hand_interaction,
@@ -28,6 +28,21 @@ impl ReturnVent {
     pub fn enabled(&self) -> bool {
         self.enabled
     }
+
+    /// The cell the vent returns clean air into.
+    pub fn outlet(&self) -> CellKey {
+        self.transfer.outlet
+    }
+
+    /// The cell the vent draws from.
+    pub fn inlet(&self) -> CellKey {
+        self.transfer.inlet
+    }
+
+    /// The outlet pressure the vent stops at, in milli-kPa.
+    pub fn outlet_limit_milli_kpa(&self) -> u32 {
+        self.transfer.outlet_limit_milli_kpa
+    }
 }
 
 /// An air alarm controls exhaust from its own monitored cell to a configured receiver.
@@ -44,6 +59,16 @@ impl Component for PanicAlarm {}
 impl PanicAlarm {
     pub fn panic(&self) -> bool {
         self.panic
+    }
+
+    /// The monitored cell the alarm exhausts in Panic mode.
+    pub fn room(&self) -> CellKey {
+        self.exhaust.inlet
+    }
+
+    /// The mounted device the exhaust leaves through.
+    pub fn exhaust_device(&self) -> EntityUid {
+        self.exhaust.vent
     }
 }
 
@@ -221,6 +246,48 @@ fn toggle_panic(world: &mut World, actor: EntityUid, input: &InputCommandReceive
     }
     world.get_mut::<PanicAlarm>(target)?.panic = !previous.panic;
     Some(())
+}
+
+/// Whether the return vent of this round has power from its own feeder.
+pub fn return_vent_powered(world: &World, vent: EntityUid) -> bool {
+    world.get::<ReturnVent>(vent).is_some_and(|control| {
+        current_round(world) == Some(control.round)
+            && is_load_powered_with_fixed_feeder(world, control.transfer.vent, control.feeder)
+    })
+}
+
+/// Whether the exhaust of this round's air alarm has power from its own feeder.
+pub fn panic_alarm_powered(world: &World, alarm: EntityUid) -> bool {
+    world.get::<PanicAlarm>(alarm).is_some_and(|control| {
+        current_round(world) == Some(control.round)
+            && is_load_powered_with_fixed_feeder(world, control.exhaust.vent, control.feeder)
+    })
+}
+
+/// Turns a return vent of this round on or off for a controller that already checked the user,
+/// such as the air alarm window. False when the vent is not of this round.
+pub fn set_return_vent(world: &mut World, vent: EntityUid, enabled: bool) -> bool {
+    let round = current_round(world);
+    match world.get_mut::<ReturnVent>(vent) {
+        Some(control) if round == Some(control.round) => {
+            control.enabled = enabled;
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Arms or stops the Panic exhaust of this round's air alarm for a controller that already
+/// checked the user. False when the alarm is not of this round.
+pub fn set_panic(world: &mut World, alarm: EntityUid, panic: bool) -> bool {
+    let round = current_round(world);
+    match world.get_mut::<PanicAlarm>(alarm) {
+        Some(control) if round == Some(control.round) => {
+            control.panic = panic;
+            true
+        }
+        _ => false,
+    }
 }
 
 struct ReturnVentSystem;

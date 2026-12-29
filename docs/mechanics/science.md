@@ -1,8 +1,8 @@
 # Science
 
 This page covers research, xenoarchaeology and anomaly containment. All three exist in the public host source
-as small, original Grand sites with their own items. All three run on the `StationGrand` preset, but only their
-acceptance scenarios select them. No runner profile turns on a science site in 0.87.0.
+as small, original Grand sites with their own items. All three run on the `StationGrand` preset and are part of
+the ordinary shift.
 
 ## On this page
 
@@ -27,7 +27,7 @@ new recipe then appears at the lathe, and the player fabricates it.
 [`grand-prototypes.yml`](../../plugin-source/content/station-plugin/package/grand-prototypes.yml). The budget and
 cost are constants in the host source, not package data.
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`.
 
 **Tested by.** I-53.
 
@@ -39,7 +39,7 @@ analysis station.
 **Rules that matter.** The artifact needs 12 ticks to settle after activation. The analysis station has its own
 power feeder. The player works within 2.0. The analysis reports a fixed result for this one artifact.
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`.
 
 **Tested by.** I-54 (artifact trigger and analysis).
 
@@ -54,7 +54,7 @@ powered generator. If containment fails, the knot escapes and a supercritical al
 - Load starts at 3. At 15 the anomaly is critical and escapes.
 - Physical containment (the vessel) and powered containment (emitter and generator) are separate.
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`.
 
 **Tested by.** I-55 (anomaly containment).
 

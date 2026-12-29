@@ -119,6 +119,22 @@ pub fn install_pressure_alarm(
     Ok(())
 }
 
+/// The two cells of the seal a live pressure alarm on `owner` watches. Read-only.
+pub(crate) fn watched_cells(world: &World, owner: EntityUid) -> Option<[CellKey; 2]> {
+    world
+        .get::<DevicePressureAlarm>(owner)
+        .filter(|alarm| alarm.active)
+        .map(|alarm| alarm.route.cells)
+}
+
+/// The alarm on `owner` has latched: the last committed difference on its seal was above its
+/// limit and the close signal was queued. Read-only.
+pub fn pressure_alarm_latched(world: &World, owner: EntityUid) -> bool {
+    world
+        .get::<DevicePressureAlarm>(owner)
+        .is_some_and(|alarm| alarm.active && alarm.latched)
+}
+
 fn observe(world: &mut World, owner: EntityUid, reading: &EdgeSealPressureCommitted) {
     let Some(alarm) = world.get::<DevicePressureAlarm>(owner) else {
         return;

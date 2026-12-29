@@ -1,12 +1,14 @@
 # Antagonists and modes
 
-Station 0.87.0 ships ten round modes beyond the plain shift. Each runs as its own runner profile and preset. Each
+Station 0.88.0 ships ten round modes beyond the plain shift. Each has its own profile and preset, and six of them can
+also appear in the ordinary shift; see [In the ordinary shift](#in-the-ordinary-shift). Each
 mode is an original, authored slice on the Grand map, the Classic map or the arena: a fixed site, a short
 briefing, and a clear win or loss for each side. None is a full copy of the Space Station 14 game mode with the
 same name. The quoted briefings and goals below are the text the host shows players.
 
 ## On this page
 
+- [In the ordinary shift](#in-the-ordinary-shift)
 - [Revolution](#revolution)
 - [Zombie](#zombie)
 - [Changeling](#changeling)
@@ -17,9 +19,28 @@ same name. The quoted briefings and goals below are the text the host shows play
 - [Revenant](#revenant)
 - [Dynamic](#dynamic)
 - [Deathmatch](#deathmatch)
-- [Not in 0.87.0](#not-in-0870)
+- [Not in 0.88.0](#not-in-0880)
 - [Terms](#terms)
 - [See also](#see-also)
+
+## In the ordinary shift
+
+The `shift` profile picks at most one mode for each round. `game.antagonists` decides how: `random` (default), `none`,
+or the name of one mode. The choice is made when the round starts, from the number of ready players.
+
+| Mode | Ready players needed | Needs consent |
+| --- | --- | --- |
+| `thief` | 5 | yes |
+| `changeling` | 8 | yes |
+| `revenant` | 8 | observer offer |
+| `dragon` | 10 | observer offer |
+| `revolution` | 10 | yes |
+| `zombie` | 15 | no |
+
+With too few players the round stays calm, and the crew is not told which mode was picked. Every one of these rounds
+can end with the shuttle. A revolution also ends when one side wins, and an outbreak when everyone has turned.
+[Antagonist modes](../game/modes.md) describes them for players. Wizard, Xenoborgs, Dynamic and Deathmatch
+are available only as profiles of their own.
 
 ## Revolution
 
@@ -27,9 +48,10 @@ same name. The quoted briefings and goals below are the text the host shows play
 command." The crew's goal is "Defeat every revolutionary leader."
 
 **Rules that matter.** The recruitment tool has no charge limit. A mindshield implant blocks recruitment; see
-[Mindshield](security.md#mindshield). The host installs the revolution site instead of the communications console.
+[Mindshield](security.md#mindshield). In the `revolution` profile the
+host installs the revolution site instead of the communications console; in the shift both exist.
 
-**Profile.** `revolution` (preset `StationGrandRevolution`).
+**Profiles.** `shift` and `revolution` (preset `StationGrandRevolution`).
 
 **Tested by.** L-67 runs two separate rounds from the same preset, map and seed, one for each outcome.
 
@@ -46,8 +68,8 @@ bite with an empty hand. Survivors evacuate on the shuttle.
 - A turned player cannot operate the communications console.
 - The round ends by evacuation, so the shuttle map is required.
 
-**Profiles.** `zombie` (preset `StationZombie`, rule `StationZombieModeRule`) and `outbreak` (preset
-`StationGrandZombieOutbreak`, rule `StationGrandZombieOutbreakRule`). Both use the same zombie logic and the
+**Profiles.** `shift`, `zombie` (preset `StationZombie`, rule `StationZombieModeRule`), and `outbreak` (preset
+`StationGrandZombieOutbreak`, rule `StationGrandZombieOutbreakRule`). All use the same zombie logic and the
 shuttle.
 
 **Tested by.** L-68, on the `outbreak` preset. No scenario runs the `StationZombie` preset.
@@ -69,7 +91,7 @@ member, assume the sampled identity and evolve an ability."
 
 The changeling holds at most 6 chemicals and works within 1.5.
 
-**Profile.** `changeling`. The profile also registers the lobby consent step used by Dynamic.
+**Profiles.** `shift` and `changeling`. The profile also registers the lobby consent step used by Dynamic.
 
 **Tested by.** M-73.
 
@@ -82,7 +104,7 @@ original founding medal through your extraction beacon."
 **Rules that matter.** The medal is `CrucibleStationHistoryMedal` and the beacon `CrucibleThiefExtractionBeacon`.
 The thief works within 1.5.
 
-**Profile.** `thief`. The profile also registers the lobby consent step used by Dynamic.
+**Profiles.** `shift` and `thief`. The profile also registers the lobby consent step used by Dynamic.
 
 **Tested by.** M-74. The scenario title also names a pet; the accepted run covers the collection item.
 
@@ -125,7 +147,7 @@ any rift it opens."
 **Configuration.** `aiFaction` and `aiTask` in
 [`grand-prototypes.yml`](../../plugin-source/content/station-plugin/package/grand-prototypes.yml).
 
-**Profile.** `dragon`.
+**Profiles.** `shift` and `dragon`.
 
 **Tested by.** M-77 (rifts and carp).
 
@@ -135,7 +157,7 @@ any rift it opens."
 essence, buy and select a rite at an Arrivals control, and use the same control to go back to siphoning. The
 crew wins by destroying the revenant with Holy damage, for example with a consecrated staff.
 
-**Profile.** `revenant`.
+**Profiles.** `shift` and `revenant`.
 
 **Tested by.** M-78 (essence and damage).
 
@@ -188,7 +210,7 @@ The arena is built from code. The package ships that code as `payload/maps/arena
 
 **Tested by.** M-85 (score, respawn, end by score).
 
-## Not in 0.87.0
+## Not in 0.88.0
 
 These modes have open scenarios and are not part of the package: traitor uplink (L-65), nuclear operatives
 (L-66), ninja (M-79), paradox clone (M-80), sleeper agents (M-81), lone operative (M-82) and the derelict borg

@@ -1,6 +1,6 @@
 # Limits
 
-Station 0.87.0 checks sizes, counts and fixed lists at every step: when you build a package, when you install it,
+Station 0.88.0 checks sizes, counts and fixed lists at every step: when you build a package, when you install it,
 when the runner loads it and when the host reads it. This page collects those limits in one table per stage, with
 the current use where it matters. Use it before you change data, so that a build or a start does not fail on a
 limit you did not know about.
@@ -11,6 +11,7 @@ limit you did not know about.
 - [Build limits](#build-limits) — the package builder.
 - [Install and inspection limits](#install-and-inspection-limits) — the inspector and the installer.
 - [Load limits](#load-limits) — the runner and the host loader.
+- [Server limits](#server-limits) — `station-server` and the test bench.
 - [Fixed lists](#fixed-lists) — what you cannot extend with data.
 - [Panel limits](#panel-limits) — the administrator panel.
 - [Platform and trust limits](#platform-and-trust-limits)
@@ -19,16 +20,16 @@ limit you did not know about.
 
 ## Budgets you are most likely to hit
 
-| Budget | Limit | Used in 0.87.0 | Left |
+| Budget | Limit | Used in 0.88.0 | Left |
 | --- | --- | --- | --- |
 | Preset document compiled into `station.so` | 4,096 bytes (`LAB_MAX_ROUND_PRESET`) | 4,057 bytes | 39 bytes |
-| Map, prototypes and supporting grids, sealed into one bundle for the host | 1,572,872 bytes (1,536 KiB + 8) | 801,528 bytes for the Grand bundle | 771,344 bytes |
+| Map, prototypes and supporting grids, sealed into one bundle for the host | 1,572,872 bytes (1,536 KiB + 8) | 808,234 bytes for the Grand bundle | 764,638 bytes |
 | Grand map | 1 MiB (`MAX_GRAND_MAP`) | 639,488 bytes | 409,088 bytes |
-| Prototype document | 512 KiB (`MAX_GRAND_PROTOTYPES`) | 141,019 (Grand), 141,269 (Classic) | about 383 KB |
+| Prototype document | 512 KiB (`MAX_GRAND_PROTOTYPES`) | 147,725 (Grand), 141,269 (Classic) | about 376 KB |
 | Each supporting grid | 64 KiB (`MAX_SUPPORTING_GRID`) | 3,007 to 4,911 bytes | about 60 KB each |
 
 The bundle figure is the sum of the Grand map, the Grand prototypes, the five supporting grids and their small
-headers (8 + 5 + 5 × 4 bytes), computed from the released file sizes. The bundle limit is lower than the sum of the
+headers (8 + 5 + 5 × 4 bytes), computed from the file sizes. The bundle limit is lower than the sum of the
 per-file limits, so it is the one that binds first when everything grows.
 
 ## Build limits
@@ -63,7 +64,7 @@ These come from `tools/plugin-preflight/inspect_package.py` and `install_package
 | Package ID | Lowercase, starts with a letter, at most 64 characters |
 | Versions held in a store | `stage` refuses when the store already holds 16 versions: `plugin version limit reached; remove an old version first` |
 | Store directory | Owned by you, mode `0700` |
-| Free space | The installer keeps `--reserve-bytes` free (default 512 MiB) |
+| Free space | The installer keeps `--reserve-bytes` free (default 512 MiB); `station-server install` uses 128 MiB |
 
 ## Load limits
 
@@ -81,19 +82,34 @@ These come from `tools/plugin-signed-callback-lab/runner.py` and `host.c`.
 | Trust anchor files | Mode `0600`, owned by you, one link, at most 4,096 bytes for the anchor JSON |
 | Recovery witness | At most 32 MiB; written only after at least one completed tick of an active round |
 | Host diagnostics shown on failure | At most 8,192 bytes |
-| Listener without `quit` | The runner stops it after 300 seconds (from the source; not measured) |
-| Scenario run time | 15 to 240 seconds depending on the scenario, fixed in the runner |
+
 
 The host also refuses a map that uses an entity prototype the prototype document does not define. The runner then
 reports `Grand map rejected by the strict loader` with the number of diagnostics and missing entity prototypes.
+
+## Server limits
+
+These come from `station-server` and the runner. The allowed range of every setting is in the
+[command-line reference](runner-cli.md#settings).
+
+| Limit | Value |
+| --- | --- |
+| Settings file | At most 64 KiB; unknown sections and keys are refused |
+| Connected players | `server.max_players`, 30 by default, at most 256. The crew slots are a separate limit, see below |
+| Lobby and round | 5 to 3,600 seconds and 60 to 86,400 seconds |
+| Run time of `station-server` | No limit; it runs until you stop it |
+| Servers for each data directory | One |
+| Test bench listener without `quit` | The runner stops it after 300 seconds (`SERVER_WINDOW`) |
+| Scenario run time | 15 to 240 seconds depending on the scenario, fixed in the runner; 600 seconds for `shift-modes` |
 
 ## Fixed lists
 
 | List | Fixed where | Count |
 | --- | --- | --- |
 | Payload files | Builder `INPUTS` and runner constants | 12 |
-| Profiles | Runner `LISTENER_PROFILES` and host `SignedStationProfile` | 17 |
-| Scenario IDs | Runner list and host `--signed-station-case` dispatch | 74 scenarios plus the `L-69-blocked` variant |
+| Profiles | Runner `LISTENER_PROFILES` and host `SignedStationProfile` | 18 |
+| Antagonist modes of the shift | Host `station_grand_antagonists.rs` | 6 |
+| Scenario IDs | Runner list and host `--signed-station-case` dispatch | 74 scenarios, the `L-69-blocked` variant and the joint checks `shift` and `shift-modes` |
 | Required modules | Builder `MODULES`, installer `--module` flags and host manifest `require` | 22 |
 | Native entry points | `lab_abi.h` version 1 | 2 (`crucible_lab_entry`, `crucible_lab_round_preset`) |
 
@@ -119,13 +135,13 @@ The Crucible Core administrator checks the panel. It ships with Crucible Core, n
 ## Platform and trust limits
 
 - Linux x86-64 with glibc 2.35 or newer; Python 3.12; OpenSSL 3 with Ed25519.
-- Crucible Core 0.2.0 up to, but not including, 0.3.0.
+- Crucible Core 0.3.0 up to, but not including, 0.4.0.
 - The native library runs with the host's privileges. A signature does not isolate it.
 - The shipped host policy accepts only the shipped `crucible-server` executables.
 - The shipped runner accepts only the release package key and the released `station.so`. See
   [Build, sign and install](../extending/build-sign-install.md#what-you-cannot-reproduce-with-the-public-tree).
-- Player count per round is set by the `limit` of the slot set the preset uses: 3 for `greenshift`, 30 for the
-  StationGrand profiles, 15 for `arena`.
+- The number of crew slots in a round is the `limit` of the slot set the preset uses: 30 for `shift` and the other
+  StationGrand profiles, 3 for `greenshift`, 15 for `arena`.
 - `cargo test` does not work on the host source export, because its tests and development dependencies are
   removed.
 

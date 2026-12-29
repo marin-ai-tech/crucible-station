@@ -1,23 +1,26 @@
 # Crucible Station documentation
 
-Start here if you want to run Crucible Station 0.87.0, change its data or work on the host that runs it.
-The quickstart gets a round running. The handbook follows a small team through each role. The mechanics,
-extending and reference pages explain one part each, and the trust pages say what the signatures cover and
-where the current limits are.
+Start here if you want to play Crucible Station 0.88.0, run a server, change its data or work on the host that runs
+it. The game pages are for players. The quickstart gets a server running, and Host a server opens it to others. The
+handbook follows a small team through each role. The mechanics, extending and reference pages explain one part each,
+and the trust pages say what the signatures cover and where the current limits are.
 
-| Roles and objectives | End of round | Crafting |
-| --- | --- | --- |
-| [![A character window for a Passenger with the objective "Emergency inspection".](assets/station-roles-briefing-playtest.png)](assets/station-roles-briefing-playtest.png) | [![The Round End Summary window for a station evacuation.](assets/station-rounds-playtest.png)](assets/station-rounds-playtest.png) | [![The autolathe window with a screwdriver recipe and the build queue.](assets/station-crafting-playtest.png)](assets/station-crafting-playtest.png) |
+## 🎮 The game
 
-*Early playtests on a small test map, shown in the Space Station 14 client. Game art and interface under
-CC BY-SA 3.0; see [image credits](IMAGE-CREDITS.md).*
+For players, and for everyone who wants to know what this is.
+
+- [The game](game/README.md) — the idea, a shift from start to end, the station.
+- [How to play](game/how-to-play.md) — join a server, the controls, the radio, the first ten minutes.
+- [Jobs](game/jobs.md) — 22 jobs in seven departments and what each can do.
+- [Antagonist modes](game/modes.md) — who may threaten the crew, and how a mode is chosen.
 
 ## 🚀 Start here
 
-These pages help you understand Station and run your first round.
+These pages help you understand Station and run a server.
 
 - [What Crucible Station is](01-what-is-station.md) — scope in numbers, what it is not, what is public.
-- [Quickstart](02-quickstart.md) — verify the download, install the package, run Greenshift and connect clients.
+- [Quickstart](02-quickstart.md) — verify the download, install the package, start the server and join it.
+- [Host a server](host-a-server.md) — settings, the client archive, opening the port, updates, common problems.
 - [Architecture](03-architecture.md) — the package, the host, signed loading and where the game rules run.
 - [Glossary](glossary.md) — check a term while you read.
 
@@ -45,7 +48,7 @@ What players see and do, which code runs it and which profiles turn it on.
 - [Security](mechanics/security.md) — brig, records, forensics, armory, mindshield, alert levels.
 - [Science](mechanics/science.md) — research, artifacts and anomalies.
 - [Comms](mechanics/comms.md) — radio channels, announcements and PDAs.
-- [Rounds and profiles](mechanics/rounds-and-profiles.md) — the 17 profiles, presets, evacuation and results.
+- [Rounds and profiles](mechanics/rounds-and-profiles.md) — the 18 profiles, presets, evacuation and results.
 - [Antagonists and modes](mechanics/antagonists-and-modes.md) — revolution, zombie, wizard, Dynamic, Deathmatch and more.
 
 ## 🧩 Extending
@@ -85,7 +88,7 @@ Short recipes for one task each.
 Complete runs that combine several recipes.
 
 - [Worked examples](examples/README.md) — the list of examples.
-- [A first field session](examples/first-field-session.md) — a two-client Greenshift session with recovery.
+- [A first field session](examples/first-field-session.md) — verify, play a round, then record and restore it on the test bench.
 - [Custom Greenshift limits](examples/custom-greenshift-limits.md) — a data change, a development build and an install.
 
 ## 📖 Reference and glossary
@@ -93,10 +96,10 @@ Complete runs that combine several recipes.
 Tables to look things up in.
 
 - [Package](reference/package.md) — payload files, manifest fields and compatibility values.
-- [Profiles and presets](reference/profiles-and-presets.md) — all 23 presets and the 17 profiles.
+- [Profiles and presets](reference/profiles-and-presets.md) — all 23 presets and the 18 profiles.
 - [Modules](reference/modules.md) — the 22 package modules.
 - [Scenarios](reference/scenarios.md) — the 74 accepted scenario IDs and the ones not included.
-- [Runner and installer options](reference/runner-cli.md) — flags of the runner and the installer.
+- [Command-line reference](reference/runner-cli.md) — `station-server`, its settings, the runner and the installer.
 - [Limits](reference/limits.md) — sizes, budgets and fixed lists.
 - [Glossary](glossary.md) — terms from A to Z.
 

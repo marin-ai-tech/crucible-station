@@ -263,21 +263,61 @@ pub fn inventory_slots(world: &World, owner: EntityUid) -> impl Iterator<Item = 
         .flat_map(|slots| slots.keys().map(String::as_str))
 }
 
+/// Whether the slot of a live owner accepts the category of a live item. Read-only: slot
+/// occupancy and the actor's right are not checked, and nothing changes.
+pub fn slot_accepts(world: &World, owner: EntityUid, slot: &str, item: EntityUid) -> bool {
+    match (live_item(world, item), slot_category(world, owner, slot)) {
+        (Some(data), Ok(category)) => allows_category(data, category),
+        _ => false,
+    }
+}
+
+/// Narrow an immutable snapshot by recorded owner before the more expensive
+/// lifecycle and category checks. These candidates alone confer no access.
+fn equipment_candidates(
+    world: &World,
+    owner: EntityUid,
+) -> impl Iterator<Item = (EntityUid, &str)> {
+    world
+        .query::<Item>()
+        .into_snapshot()
+        .into_iter()
+        .filter_map(move |id| {
+            let ItemLocation::Equipment(location) = world.get::<Item>(id)?.location.as_ref()?
+            else {
+                return None;
+            };
+            (location.owner == owner).then_some((id, location.slot.as_str()))
+        })
+}
+
 /// The live item in the specified slot.
 pub fn equipped_item(world: &World, owner: EntityUid, slot: &str) -> Option<EntityUid> {
     let category = slot_category(world, owner, slot).ok()?;
-    let mut items = world.query::<Item>();
-    while let Some(id) = items.next(world) {
-        if let Some(candidate) = live_item(world, id)
-            && matches!(&candidate.location,
-                Some(ItemLocation::Equipment(location))
-                    if location.owner == owner && location.slot == slot)
-            && allows_category(candidate, category)
+    equipment_candidates(world, owner).find_map(|(id, name)| {
+        (name == slot && live_item(world, id).is_some_and(|item| allows_category(item, category)))
+            .then_some(id)
+    })
+}
+
+/// A live inventory in template order, including empty slots. Match the first
+/// valid item per slot just like `equipped_item`, scanning the item set once.
+pub fn inventory_contents(world: &World, owner: EntityUid) -> Vec<(&str, Option<EntityUid>)> {
+    let mut slots: Vec<_> = inventory_slots(world, owner)
+        .map(|slot| (slot, None))
+        .collect();
+    if slots.is_empty() {
+        return slots;
+    }
+    for (id, name) in equipment_candidates(world, owner) {
+        if let Some((_, entry)) = slots.iter_mut().find(|(slot, _)| *slot == name)
+            && entry.is_none()
+            && equipment_location(world, id).is_some()
         {
-            return Some(id);
+            *entry = Some(id);
         }
     }
-    None
+    slots
 }
 
 /// Moves an item into a slot if the source matches the expected one.

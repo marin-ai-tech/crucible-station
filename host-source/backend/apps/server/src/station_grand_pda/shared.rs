@@ -51,12 +51,21 @@ pub(crate) fn enabled(world: &World) -> bool {
 }
 
 pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<(), String> {
+    install_at(world, grid, round, CELLS)
+}
+
+pub(crate) fn install_at(
+    world: &mut World,
+    grid: EntityUid,
+    round: u32,
+    cells: [Vector2i; 2],
+) -> Result<(), String> {
     let steel = world
         .resource::<TileDefinitions>()
         .and_then(|tiles| tiles.id("FloorSteel"))
         .ok_or("Grand PDA fixture needs FloorSteel")?;
     if world.resource::<Site>().is_some()
-        || CELLS.into_iter().any(|cell| {
+        || cells.into_iter().any(|cell| {
             get_tile(world, grid, cell).is_none_or(|tile| tile.type_id != steel)
                 || entities_on_tile(world, grid, cell)
                     .into_iter()
@@ -90,7 +99,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, round: u32) -> Result<
         Ok(Site {
             round,
             grid,
-            kits: [kit(CELLS[0])?, kit(CELLS[1])?],
+            kits: [kit(cells[0])?, kit(cells[1])?],
         })
     })();
     match result {

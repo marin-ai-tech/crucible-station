@@ -26,6 +26,7 @@ release does not yet let an outside developer do with a rebuilt host.
 | `backend/crates/` | The Rust crates, one per area: `crucible-access`, `crucible-power-grid`, `crucible-rounds` and others |
 | `backend/apps/server/src/` | The `crucible-server` app, including the Station adapters in files and folders named `station_*` |
 | `backend/apps/server/src/station_package_runtime.rs` | Loads the signed Station package, sets up the map per profile and launches the modules (`launch_station`) |
+| `backend/apps/server/src/station_grand_shift.rs`, `station_grand_antagonists.rs` | The `shift` profile: which sites it puts together, its shuttle timer and its antagonist modes |
 | `backend/apps/server/src/main.rs` | The server entry point, including the list of scenarios the host can run |
 | `backend/apps/server/src/bin/plugin_tick_lab/` | The signed runner's host path, the Robust-compatible server and the scenario harness |
 | `backend/apps/server/tests/station_cases/` | Scenario code that the harness includes |
@@ -67,7 +68,8 @@ order. Power allocation comes before device delivery and input. The host also lo
 declare: map, physics, replication, items, interaction, damage, vitals, roles, players and campaign.
 
 Per-profile setup happens in the same file. Many systems install only when the active preset is `StationGrand` and
-the prototype they need exists. Read that file before you claim a system is active under a given profile.
+the prototype they need exists. The `shift` profile adds the systems that no other profile combines, in
+`station_grand_shift.rs`. Read both files before you claim a system is active under a given profile.
 
 To add a mechanic, Iris implements it in a crate or a `station_*` adapter, registers it in `launch_station`, and, if
 it is a new package module, adds it to the builder's module list and to the installer's `--module` flags.
@@ -110,13 +112,15 @@ exposes it as:
 
 ```sh
 python3 -I tools/plugin-signed-callback-lab/runner.py \
-  --crucible-tick-host --installed-store "$HOME/station/store" \
+  --crucible-tick-host --installed-store store \
   --station-case B-07 "$EVIDENCE_DIR" \
   ./crucible-server ./host-policy.json ./host-policy.sig
 ```
 
 Scenario IDs such as `B-07` come from the [scenario reference](../reference/scenarios.md). The runner accepts only
-the IDs of the accepted scenarios. The evidence directory must already exist. A scenario run cannot be combined with
+the IDs of the accepted scenarios and the joint checks `shift` and `shift-modes`. With `--shift-sites`, a scenario on
+the `StationGrand` preset runs among all sites of the shift, which shows conflicts between systems. The evidence
+directory must already exist. A scenario run cannot be combined with
 `--serve-grand`, `--station-profile`, `--profiles`, `--metrics-db` or `--rollback-witness`. Running a scenario from a
 public download has not been tried for this release, so treat this command as a starting point.
 
@@ -172,6 +176,8 @@ Iris can read, change and build everything in `host-source/`. She cannot yet run
   either through the shipped runner is not possible with the public tree. See
   [what you cannot reproduce](../extending/build-sign-install.md#what-you-cannot-reproduce-with-the-public-tree).
 - **Game rules run in the host.** New behaviour always means a new host.
+- **`station-server` is part of the host distributions only.** The source export does not contain it, and it starts
+  only the executable next to it that the signed policy allows.
 - **Fixed lists.** New profiles need changes in the runner's profile list and the host's profile type. New payload
   files need changes in the builder, the runner and the host.
 
@@ -180,6 +186,7 @@ Iris can read, change and build everything in `host-source/`. She cannot yet run
 - [Host](../glossary.md#host) and [module](../glossary.md#module)
 - [Host policy](../glossary.md#host-policy) and [bound package](../glossary.md#bound-package)
 - [ABI](../glossary.md#abi) and [capability](../glossary.md#capability)
+- [Shift](../glossary.md#shift) and [test bench](../glossary.md#test-bench)
 - [Acceptance scenario](../glossary.md#acceptance-scenario) and [evidence directory](../glossary.md#evidence-directory)
 - [Standard variant](../glossary.md#standard-variant) and [campaign variant](../glossary.md#campaign-variant)
 

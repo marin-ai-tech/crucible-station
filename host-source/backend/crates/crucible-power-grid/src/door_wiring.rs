@@ -1,6 +1,6 @@
 //! Authored airlock panels backed by the shared door and power transitions.
 
-use crucible_access::{AccessDoor, check_access, set_door_locked};
+use crucible_access::{AccessDoor, DoorAttempt, DoorIntent, check_access, set_door_locked};
 use crucible_crafting::{TOOL_QUALITY_KIND, ToolQualities};
 use crucible_damage::{DamageAmount, DamageOutcome, DamageSpecifier, apply_damage};
 use crucible_ecs::{
@@ -9,8 +9,10 @@ use crucible_ecs::{
 use crucible_ext::{
     ComponentData, ComponentSpec, CoreModule, FieldError, Prototypes, RegisterContext,
 };
+use crucible_loop::{CurrentRoundPhase, RoundRestartCleanup, SimRng, SimTime};
+use crucible_players::{NetUserId, Players};
 use crucible_proto::{FieldDef, FieldType, KindDef, PrototypeSet};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::is_load_powered;
 
@@ -40,6 +42,20 @@ pub enum DoorWireAction {
         panel_revision: Tick,
         door_revision: Tick,
     },
+    Wire {
+        index: usize,
+        kind: WireActionKind,
+        was_cut: bool,
+        generation: u64,
+        door_generation: u64,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WireActionKind {
+    Cut,
+    Mend,
+    Pulse,
 }
 
 pub fn attach_wiring_panel(
@@ -58,15 +74,69 @@ pub fn attach_wiring_panel(
         .ok_or_else(|| format!("{prototype} is missing its panel configuration"))?;
     let panel = read_panel(&ComponentData::new(panel_name, &data.data))
         .map_err(|error| error.to_string())?;
+    let schema = world
+        .resource::<DoorWiringSchema>()
+        .ok_or("Door wiring module is unavailable")?;
+    let set = &world
+        .resource::<Prototypes>()
+        .ok_or("Door prototypes are unavailable")?
+        .set;
+    if wire_layout(set, schema.layout, &panel.layout).is_none() {
+        return Err(format!("{prototype} has an invalid wire layout"));
+    }
     world
         .add_component(door, panel)
         .map_err(|error| error.to_string())
+}
+
+pub fn replace_wiring_panel(
+    world: &mut World,
+    door: EntityUid,
+    prototype: &str,
+) -> Result<(), String> {
+    let old = world.get::<DoorWirePanel>(door).cloned();
+    if old.is_some() {
+        world.remove_component::<DoorWirePanel>(door);
+    }
+    match attach_wiring_panel(world, door, prototype) {
+        Ok(()) => Ok(()),
+        Err(error) => {
+            if let Some(old) = old {
+                let _ = world.add_component(door, old);
+            }
+            Err(error)
+        }
+    }
 }
 
 pub fn has_wiring_panel(world: &World, door: EntityUid) -> bool {
     world.has::<DoorWirePanel>(door)
 }
 
+/// Validate a panel created from a map instance as well as one attached in code.
+pub fn validate_wiring_panel(world: &World, door: EntityUid) -> Result<(), String> {
+    let panel = world
+        .get::<DoorWirePanel>(door)
+        .ok_or("airlock has no wire panel")?;
+    let schema = world
+        .resource::<DoorWiringSchema>()
+        .ok_or("Door wiring module is unavailable")?;
+    if !world.has::<AccessDoor>(door) || !world.has::<crucible_access::PoweredDoor>(door) {
+        return Err("wire panel needs an access-controlled powered door".into());
+    }
+    let set = &world
+        .resource::<Prototypes>()
+        .ok_or("Door prototypes are unavailable")?
+        .set;
+    let layout =
+        wire_layout(set, schema.layout, &panel.layout).ok_or("invalid airlock wire layout")?;
+    if panel.wires.len() != layout.len() || panel.generation == 0 {
+        return Err("wire panel instance did not initialize its layout".into());
+    }
+    Ok(())
+}
+
+#[derive(Clone)]
 struct DoorWirePanel {
     layout: String,
     panel_quality: String,
@@ -78,9 +148,92 @@ struct DoorWirePanel {
     requires_access: bool,
     open: bool,
     cut: bool,
+    wires: Vec<WireState>,
+    power_pulse_until: Option<Tick>,
+    shock_pulse_until: Option<Tick>,
     generation: u64,
 }
 impl Component for DoorWirePanel {}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WireState {
+    pub key: String,
+    pub effect: WireEffect,
+    pub colour: &'static str,
+    pub pattern: &'static str,
+    pub cut: bool,
+}
+
+pub fn wire_panel_state(world: &World, door: EntityUid) -> Option<(bool, Vec<WireState>)> {
+    let panel = world.get::<DoorWirePanel>(door)?;
+    Some((panel.open, panel.wires.clone()))
+}
+
+#[derive(Default)]
+struct WireKnowledge(BTreeSet<(NetUserId, EntityUid, usize)>);
+
+pub fn known_wire_effect(
+    world: &World,
+    actor: EntityUid,
+    door: EntityUid,
+    index: usize,
+) -> Option<WireEffect> {
+    let user = world.resource::<Players>()?.user_of(actor)?;
+    world
+        .resource::<WireKnowledge>()?
+        .0
+        .contains(&(user.clone(), door, index))
+        .then(|| {
+            world
+                .get::<DoorWirePanel>(door)?
+                .wires
+                .get(index)
+                .map(|wire| wire.effect)
+        })?
+}
+
+pub fn wire_power_available(world: &World, door: EntityUid, grid_available: bool) -> bool {
+    if !grid_available {
+        return false;
+    }
+    let Some(panel) = world.get::<DoorWirePanel>(door) else {
+        return true;
+    };
+    !panel
+        .wires
+        .iter()
+        .any(|wire| wire.effect == WireEffect::Power && wire.cut)
+        && panel
+            .power_pulse_until
+            .is_none_or(|until| world.current_tick() >= until)
+}
+
+pub fn wire_shock_active(world: &World, door: EntityUid) -> bool {
+    let Some(panel) = world.get::<DoorWirePanel>(door) else {
+        return false;
+    };
+    let charged = panel
+        .wires
+        .iter()
+        .any(|wire| wire.effect == WireEffect::Shock && wire.cut)
+        || panel
+            .shock_pulse_until
+            .is_some_and(|until| world.current_tick() < until);
+    charged && wire_power_available(world, door, is_load_powered(world, door))
+}
+
+fn shock_live_contact(world: &mut World, door: EntityUid, actor: EntityUid) {
+    let amount = world.get::<DoorWirePanel>(door).and_then(|panel| {
+        (panel.wires.len() > 1 && wire_shock_active(world, door))
+            .then_some(panel.contact_shock)
+            .flatten()
+    });
+    if let Some(amount) = amount {
+        let mut damage = DamageSpecifier::default();
+        damage.set("Shock", amount);
+        let _ = apply_damage(world, actor, damage);
+    }
+}
 
 fn read_panel(data: &ComponentData<'_>) -> Result<DoorWirePanel, FieldError> {
     let bad = |field: &str| FieldError {
@@ -129,23 +282,117 @@ fn read_panel(data: &ComponentData<'_>) -> Result<DoorWirePanel, FieldError> {
         requires_access: data.bool("requiresAccess")?.unwrap_or(true),
         open: false,
         cut: false,
+        wires: Vec::new(),
+        power_pulse_until: None,
+        shock_pulse_until: None,
         generation: 0,
     })
 }
 
-fn bolt_key(set: &PrototypeSet, kind: &str, id: &str) -> Option<String> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WireEffect {
+    Power,
+    Bolts,
+    Shock,
+    None,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct WireDefinition {
+    key: String,
+    effect: WireEffect,
+}
+
+fn wire_layout(set: &PrototypeSet, kind: &str, id: &str) -> Option<Vec<WireDefinition>> {
     let layout = set.get(kind, id)?;
     let wires = layout.field("wires")?.as_seq()?;
-    // This deliberately supports one wire until selection and other effects exist.
-    if wires.len() != 1 {
+    if !(1..=8).contains(&wires.len()) {
         return None;
     }
-    let wire = &wires[0];
-    let key = wire.get("key")?.as_str()?.trim();
-    if key.is_empty() || wire.get("effect")?.as_str()? != "bolts" {
+    let mut keys = BTreeSet::new();
+    let mut counts = [0usize; 3];
+    let mut result = Vec::with_capacity(wires.len());
+    for wire in wires {
+        let key = wire.get("key")?.as_str()?.trim();
+        if key.is_empty() || !keys.insert(key.to_owned()) {
+            return None;
+        }
+        let effect = match wire.get("effect")?.as_str()? {
+            "power" => {
+                counts[0] += 1;
+                WireEffect::Power
+            }
+            "bolts" => {
+                counts[1] += 1;
+                WireEffect::Bolts
+            }
+            "shock" => {
+                counts[2] += 1;
+                WireEffect::Shock
+            }
+            "none" => WireEffect::None,
+            _ => return None,
+        };
+        result.push(WireDefinition {
+            key: key.to_owned(),
+            effect,
+        });
+    }
+    if counts[0] > 1 || counts[1] != 1 || counts[2] > 1 {
         return None;
     }
-    Some(key.to_owned())
+    Some(result)
+}
+
+fn bolt_key(set: &PrototypeSet, kind: &str, id: &str) -> Option<String> {
+    wire_layout(set, kind, id)?
+        .into_iter()
+        .find(|wire| wire.effect == WireEffect::Bolts)
+        .map(|wire| wire.key)
+}
+
+const COLOURS: [&str; 8] = [
+    "red", "blue", "yellow", "green", "purple", "grey", "orange", "white",
+];
+const PATTERNS: [&str; 4] = ["solid", "stripes", "hatch", "dots"];
+
+fn scramble(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    let mut value = *state;
+    value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    value = (value ^ (value >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    value ^ (value >> 31)
+}
+
+fn randomized_wires(
+    definitions: Vec<WireDefinition>,
+    seed: u64,
+    round: u32,
+    door: u32,
+) -> Vec<WireState> {
+    let mut state = seed ^ (u64::from(round) << 32) ^ u64::from(door);
+    let mut colours = COLOURS;
+    let mut wires: Vec<_> = definitions
+        .into_iter()
+        .map(|wire| WireState {
+            key: wire.key,
+            effect: wire.effect,
+            colour: "",
+            pattern: "",
+            cut: false,
+        })
+        .collect();
+    for i in (1..colours.len()).rev() {
+        colours.swap(i, (scramble(&mut state) as usize) % (i + 1));
+    }
+    for i in (1..wires.len()).rev() {
+        wires.swap(i, (scramble(&mut state) as usize) % (i + 1));
+    }
+    for (i, wire) in wires.iter_mut().enumerate() {
+        wire.colour = colours[i];
+        wire.pattern = PATTERNS[(scramble(&mut state) as usize) % PATTERNS.len()];
+    }
+    wires
 }
 
 #[derive(Default)]
@@ -157,6 +404,17 @@ struct DoorWireGenerationSystem;
 impl System for DoorWireGenerationSystem {
     fn initialize(&mut self, init: &mut SystemInit<'_>) {
         init.subscribe::<DoorWirePanel, ComponentAdd, _>(|world, uid, _| {
+            let schema = world.resource::<DoorWiringSchema>().copied();
+            let definitions = schema.and_then(|schema| {
+                let panel = world.get::<DoorWirePanel>(uid)?;
+                let set = &world.resource::<Prototypes>()?.set;
+                wire_layout(set, schema.layout, &panel.layout)
+            });
+            let seed = world.resource::<SimRng>().map_or(0, SimRng::seed);
+            let round = world
+                .resource::<CurrentRoundPhase>()
+                .map_or(0, |phase| phase.round);
+            let door = world.net_entity(uid).map_or(uid.index(), |net| net.raw());
             let Some(counter) = world.resource_mut::<DoorWireGeneration>() else {
                 return;
             };
@@ -166,6 +424,19 @@ impl System for DoorWireGenerationSystem {
             counter.next = next;
             if let Some(panel) = world.get_mut::<DoorWirePanel>(uid) {
                 panel.generation = next;
+                if let Some(definitions) = definitions {
+                    panel.wires = randomized_wires(definitions, seed, round, door);
+                }
+            }
+        });
+        init.subscribe::<AccessDoor, DoorAttempt, _>(|world, uid, attempt| {
+            if attempt.intent() == DoorIntent::Open {
+                shock_live_contact(world, uid, attempt.request().actor);
+            }
+        });
+        init.subscribe_broadcast::<RoundRestartCleanup, _>(|world, _| {
+            if let Some(knowledge) = world.resource_mut::<WireKnowledge>() {
+                knowledge.0.clear();
             }
         });
         init.subscribe::<AccessDoor, ComponentAdd, _>(|world, uid, _| {
@@ -184,6 +455,27 @@ impl System for DoorWireGenerationSystem {
                 counter.doors.remove(&uid);
             }
         });
+    }
+
+    fn update(&mut self, world: &mut World, _: f32) {
+        let now = world.current_tick();
+        for uid in world.query::<DoorWirePanel>().into_snapshot() {
+            let Some(panel) = world.get_mut::<DoorWirePanel>(uid) else {
+                continue;
+            };
+            let expired_power = panel.power_pulse_until.is_some_and(|until| now >= until);
+            let expired_shock = panel.shock_pulse_until.is_some_and(|until| now >= until);
+            if expired_power || expired_shock {
+                if expired_power {
+                    panel.power_pulse_until = None;
+                }
+                if expired_shock {
+                    panel.shock_pulse_until = None;
+                }
+                panel.generation = panel.generation.saturating_add(1);
+                world.dirty::<DoorWirePanel>(uid);
+            }
+        }
     }
 }
 
@@ -254,14 +546,15 @@ impl CoreModule for DoorWiringModule {
         );
         ctx.resource(self.schema)
             .resource(DoorWireGeneration::default())
+            .resource(WireKnowledge::default())
             .system(DoorWireGenerationSystem);
     }
     fn validate(&self, set: &PrototypeSet) -> Vec<String> {
         let mut errors = Vec::new();
         for layout in set.iter_kind(self.schema.layout) {
-            if bolt_key(set, self.schema.layout, &layout.id).is_none() {
+            if wire_layout(set, self.schema.layout, &layout.id).is_none() {
                 errors.push(format!(
-                    "{}: {}: expected exactly one nonempty bolt wire",
+                    "{}: {}: expected 1-8 unique wires with exactly one bolts and at most one power and shock",
                     layout.file, layout.id
                 ));
             }
@@ -276,7 +569,7 @@ impl CoreModule for DoorWiringModule {
                 || panel
                     .as_ref()
                     .ok()
-                    .is_none_or(|p| bolt_key(set, self.schema.layout, &p.layout).is_none())
+                    .is_none_or(|p| wire_layout(set, self.schema.layout, &p.layout).is_none())
             {
                 errors.push(format!(
                     "{}: {}: invalid airlock wire panel or layout",
@@ -351,6 +644,50 @@ pub fn door_wire_action(
     }
 }
 
+/// Resolve an explicit wire selection through the same timed-use contract as the legacy bolt action.
+pub fn selected_door_wire_action(
+    world: &World,
+    target: EntityUid,
+    tool: EntityUid,
+    index: usize,
+    kind: WireActionKind,
+) -> Option<(DoorWireAction, u32)> {
+    if world.terminating_or_deleted(target) {
+        return None;
+    }
+    let panel = world.get::<DoorWirePanel>(target)?;
+    let wire = panel.wires.get(index)?;
+    let door_generation = *world.resource::<DoorWireGeneration>()?.doors.get(&target)?;
+    if !panel.open || panel.generation == 0 || !world.has::<AccessDoor>(target) {
+        return None;
+    }
+    if (kind == WireActionKind::Cut && wire.cut)
+        || (kind == WireActionKind::Mend && !wire.cut)
+        || (kind == WireActionKind::Pulse && wire.cut)
+    {
+        return None;
+    }
+    let tools = world.get::<ToolQualities>(tool)?;
+    let quality = if kind == WireActionKind::Pulse {
+        panel.pulse_quality.as_ref()?
+    } else {
+        &panel.wire_quality
+    };
+    if !tools.provides(quality) {
+        return None;
+    }
+    Some((
+        DoorWireAction::Wire {
+            index,
+            kind,
+            was_cut: wire.cut,
+            generation: panel.generation,
+            door_generation,
+        },
+        panel.wire_ticks,
+    ))
+}
+
 pub fn reserves_wire_tool(world: &World, target: EntityUid, held: Option<EntityUid>) -> bool {
     let Some(panel) = world.get::<DoorWirePanel>(target) else {
         return false;
@@ -381,7 +718,13 @@ pub fn finish_door_wire_action(
     action: DoorWireAction,
     feedback: impl Fn(&mut World, EntityUid, &'static str),
 ) -> bool {
-    if door_wire_action(world, target, tool).is_none_or(|(current, _)| current != action) {
+    let current = match action {
+        DoorWireAction::Wire { index, kind, .. } => {
+            selected_door_wire_action(world, target, tool, index, kind)
+        }
+        _ => door_wire_action(world, target, tool),
+    };
+    if current.is_none_or(|(current, _)| current != action) {
         return false;
     }
     let live_contact = if matches!(
@@ -389,9 +732,11 @@ pub fn finish_door_wire_action(
         DoorWireAction::BoltWire { .. } | DoorWireAction::Pulse { .. }
     ) && is_load_powered(world, target)
     {
-        world
-            .get::<DoorWirePanel>(target)
-            .and_then(|panel| panel.contact_shock)
+        world.get::<DoorWirePanel>(target).and_then(|panel| {
+            (panel.wires.len() == 1 || wire_shock_active(world, target))
+                .then_some(panel.contact_shock)
+                .flatten()
+        })
     } else {
         None
     };
@@ -408,6 +753,8 @@ pub fn finish_door_wire_action(
                 return false;
             }
             panel.open = !was_open;
+            panel.generation = panel.generation.saturating_add(1);
+            world.dirty::<DoorWirePanel>(target);
             feedback(
                 world,
                 actor,
@@ -431,13 +778,31 @@ pub fn finish_door_wire_action(
                 return false;
             }
             panel.cut = !was_cut;
+            if let Some(wire) = panel
+                .wires
+                .iter_mut()
+                .find(|wire| wire.effect == WireEffect::Bolts)
+            {
+                wire.cut = !was_cut;
+            }
             // If the common transition refuses, it has not raised callbacks; roll back.
             if !set_door_locked(world, target, !was_cut) {
                 if let Some(panel) = world.get_mut::<DoorWirePanel>(target) {
                     panel.cut = was_cut;
+                    if let Some(wire) = panel
+                        .wires
+                        .iter_mut()
+                        .find(|wire| wire.effect == WireEffect::Bolts)
+                    {
+                        wire.cut = was_cut;
+                    }
                 }
                 return false;
             }
+            if let Some(panel) = world.get_mut::<DoorWirePanel>(target) {
+                panel.generation = panel.generation.saturating_add(1);
+            }
+            world.dirty::<DoorWirePanel>(target);
             feedback(
                 world,
                 actor,
@@ -473,7 +838,91 @@ pub fn finish_door_wire_action(
             if !set_door_locked(world, target, !was_locked) {
                 return false;
             }
+            if let Some(panel) = world.get_mut::<DoorWirePanel>(target) {
+                panel.generation = panel.generation.saturating_add(1);
+            }
+            world.dirty::<DoorWirePanel>(target);
             feedback(world, actor, "The bolt wire pulses.");
+            true
+        }
+        DoorWireAction::Wire {
+            index,
+            kind,
+            was_cut,
+            generation,
+            door_generation: _,
+        } => {
+            let Some(effect) = world
+                .get::<DoorWirePanel>(target)
+                .and_then(|panel| panel.wires.get(index))
+                .map(|wire| wire.effect)
+            else {
+                return false;
+            };
+            let now = world.current_tick();
+            let rate = world.resource::<SimTime>().map_or(30, SimTime::tick_rate);
+            let Some(panel) = world.get_mut::<DoorWirePanel>(target) else {
+                return false;
+            };
+            if !panel.open || panel.generation != generation || panel.wires[index].cut != was_cut {
+                return false;
+            }
+            match kind {
+                WireActionKind::Cut => panel.wires[index].cut = true,
+                WireActionKind::Mend => panel.wires[index].cut = false,
+                WireActionKind::Pulse => match effect {
+                    WireEffect::Power => {
+                        panel.power_pulse_until =
+                            Some(Tick(now.0.saturating_add(rate.saturating_mul(10))))
+                    }
+                    WireEffect::Shock => {
+                        panel.shock_pulse_until =
+                            Some(Tick(now.0.saturating_add(rate.saturating_mul(30))))
+                    }
+                    _ => {}
+                },
+            }
+            if effect == WireEffect::Bolts && kind != WireActionKind::Pulse {
+                panel.cut = kind == WireActionKind::Cut;
+            }
+            if effect == WireEffect::Bolts {
+                let locked = if kind == WireActionKind::Pulse {
+                    world
+                        .get::<AccessDoor>(target)
+                        .is_some_and(|door| !door.is_locked())
+                } else {
+                    kind == WireActionKind::Cut
+                };
+                if !set_door_locked(world, target, locked) {
+                    if let Some(panel) = world.get_mut::<DoorWirePanel>(target) {
+                        panel.wires[index].cut = was_cut;
+                        panel.cut = was_cut;
+                    }
+                    return false;
+                }
+            }
+            if let Some(panel) = world.get_mut::<DoorWirePanel>(target) {
+                panel.generation = panel.generation.saturating_add(1);
+            }
+            world.dirty::<DoorWirePanel>(target);
+            if kind == WireActionKind::Pulse
+                && let Some(user) = world
+                    .resource::<Players>()
+                    .and_then(|players| players.user_of(actor))
+                    .cloned()
+                && let Some(knowledge) = world.resource_mut::<WireKnowledge>()
+            {
+                knowledge.0.insert((user, target, index));
+            }
+            feedback(
+                world,
+                actor,
+                match kind {
+                    WireActionKind::Cut => "The wire is cut.",
+                    WireActionKind::Mend => "The wire is restored.",
+                    WireActionKind::Pulse => "The wire pulses.",
+                },
+            );
             true
         }
     };
@@ -487,5 +936,51 @@ pub fn finish_door_wire_action(
             feedback(world, actor, "The live bolt wire shocks you.");
         }
     }
+    if committed && matches!(action, DoorWireAction::Wire { .. }) {
+        shock_live_contact(world, target, actor);
+    }
     committed
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn airlock_wires_layout_is_deterministic_per_seed_round_and_door() {
+        let definitions = vec![
+            WireDefinition {
+                key: "power".into(),
+                effect: WireEffect::Power,
+            },
+            WireDefinition {
+                key: "bolts".into(),
+                effect: WireEffect::Bolts,
+            },
+            WireDefinition {
+                key: "shock".into(),
+                effect: WireEffect::Shock,
+            },
+            WireDefinition {
+                key: "dummy-a".into(),
+                effect: WireEffect::None,
+            },
+            WireDefinition {
+                key: "dummy-b".into(),
+                effect: WireEffect::None,
+            },
+        ];
+        let first = randomized_wires(definitions.clone(), 6106, 1, 3425);
+        assert_eq!(first, randomized_wires(definitions.clone(), 6106, 1, 3425));
+        assert_ne!(first, randomized_wires(definitions.clone(), 6106, 1, 3426));
+        assert_ne!(first, randomized_wires(definitions, 6106, 2, 3425));
+        assert_eq!(
+            first
+                .iter()
+                .map(|wire| wire.colour)
+                .collect::<BTreeSet<_>>()
+                .len(),
+            5
+        );
+    }
 }

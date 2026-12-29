@@ -87,10 +87,16 @@ implemented on the server, such as `Airlock`, `Construction` and `Wires`. A map 
 ## Profile-specific modules
 
 `SignedStationProfile::registration` adds a feature registration (the `select` function of the feature's module)
-for `mindshield`, `disposal`, `brig` and `guest-role`. The other profiles add none.
+for `shift`, `mindshield`, `disposal`, `brig` and `guest-role`. The other profiles add none.
+
+The registration of `shift` is the largest. `select` in `station_grand_shift.rs` switches on bounties, salvage,
+disposal, the brig, the guest role, mail, research, xenoarchaeology and the anomaly, adds the shuttle timer and
+registers the antagonist modes. Its `install` then places the power, exhaust, butchery, PDA and chemistry sites.
+`station_grand_antagonists.rs` chooses the antagonist mode while the round is prepared.
+
 Many other systems install only when the active preset is `StationGrand` and the prototypes they need exist. The map
-setup in `initialize_signed_map` in the same file decides this per system. Read it before you claim that a system
-is active under a profile.
+setup in `initialize_signed_map` in `station_package_runtime.rs` decides this per system. Read it before you claim
+that a system is active under a profile.
 
 ## What a module looks like
 

@@ -10,7 +10,7 @@ use crucible_items::move_to_slot;
 use crucible_items::{Item, Stack, equipped_item, item_location};
 use crucible_loop::RoundPhase;
 use crucible_map::{Transform, Vec2};
-use crucible_physics::ecs::MOVE_RIGHT;
+use crucible_physics::ecs::{MOVE_LEFT, MOVE_RIGHT};
 #[cfg(test)]
 use crucible_players::PlayerManager;
 use crucible_players::RolePriority;
@@ -23,8 +23,8 @@ use super::map_witness::MapWitness;
 #[cfg(test)]
 use super::station_grand_butchery::live_hook;
 use super::station_grand_butchery::{
-    Butcherable, CHEF, DURATION, HOOK, Hook, OUTPUT, OUTPUT_CELL, SLOT, STACK_KIND, SUBJECT,
-    center, grand_butchery_receipt, mounted,
+    Butcherable, CHEF, DURATION, HOOK, Hook, OUTPUT, SLOT, STACK_KIND, SUBJECT, center,
+    grand_butchery_receipt, mounted,
 };
 
 #[path = "f37_evidence.rs"]
@@ -177,10 +177,17 @@ impl<'a> Shift<'a> {
     }
 
     fn approach_hook(&mut self) {
-        self.send(MOVE_RIGHT, ButtonState::Down, None, true);
-        for _ in 0..25 {
-            if self.position().local_position().x >= 67.35 {
-                self.send(MOVE_RIGHT, ButtonState::Up, None, true);
+        let [hook] = self.named(HOOK).try_into().unwrap();
+        let hook = center(self.world().get::<Hook>(hook).unwrap().cells.hook).x;
+        let toward = if hook > self.position().local_position().x {
+            MOVE_RIGHT
+        } else {
+            MOVE_LEFT
+        };
+        self.send(toward, ButtonState::Down, None, true);
+        for _ in 0..50 {
+            if (hook - self.position().local_position().x).abs() <= 1.15 {
+                self.send(toward, ButtonState::Up, None, true);
                 self.server.step(2);
                 return;
             }
@@ -371,7 +378,8 @@ pub(crate) fn run(
     assert_ne!(output_identity, identity);
     assert!(item_location(shift.world(), output).is_none());
     let pose = shift.world().get::<Transform>(output).unwrap();
-    let grid = shift.world().get::<Hook>(hook).unwrap().grid;
+    let site = shift.world().get::<Hook>(hook).unwrap();
+    let (grid, floor) = (site.grid, site.cells.output);
     assert_eq!(pose.parent(), Some(grid));
     assert_eq!(
         shift
@@ -379,12 +387,12 @@ pub(crate) fn run(
             .get::<Transform>(output)
             .unwrap()
             .local_position(),
-        center(OUTPUT_CELL)
+        center(floor)
     );
     shift.observe("one_tracked_portion", "one_committed_floor_portion", output, json!({
         "hook": shift.net(hook), "grid": shift.net(grid), "subject": input, "input_identity": receipt.input_identity,
         "output_identity": output_identity, "committed_at": receipt.tick.0, "do_after": completed.id.raw(),
-        "consumed_count": 1, "portion_quantity": solution.volume().raw(), "floor_cell": [OUTPUT_CELL.x, OUTPUT_CELL.y],
+        "consumed_count": 1, "portion_quantity": solution.volume().raw(), "floor_cell": [floor.x, floor.y],
     }));
     shift.use_on(hook);
     shift.server.step(DURATION.get() + 1);

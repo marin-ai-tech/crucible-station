@@ -13,7 +13,8 @@ use crucible_players::{
 use crate::round_inputs::{Dispatch, RoundInputs};
 use crate::{
     ButtonState, ClientEvent, InputCommand, InputControl, InputPayload, NetCoordinates, NetEvents,
-    PlayerUpdate, ReplicatedComponents, Replication, ReplicationConfig, register_map_states,
+    PlayerInput, PlayerUpdate, ReplicatedComponents, Replication, ReplicationConfig,
+    register_map_states,
 };
 
 /// ID used for the replication module in an integration manifest.
@@ -280,6 +281,7 @@ fn input_phase(world: &mut World, _dt: f32) {
                 },
             ))
         });
+        let view_delay_ms = crate::ViewDelays::get(world, &input.user);
         let dispatch = Dispatch {
             user: input.user,
             actor: entity,
@@ -287,6 +289,7 @@ fn input_phase(world: &mut World, _dt: f32) {
             origin,
             late: input.late,
             track_held: input.control.is_some_and(|control| control.track_held),
+            view_delay_ms,
         };
         RoundInputs::record(world, &dispatch);
         apply_input(world, dispatch);
@@ -301,11 +304,32 @@ fn apply_input(world: &mut World, dispatch: Dispatch) {
         origin,
         late,
         track_held: hold,
+        view_delay_ms,
     } = dispatch;
+    // The rules that target a moving entity may look at it where this player saw it.
+    let view = view_delay_ms.map(|delay_ms| crate::InputView {
+        actor,
+        client_tick: input.client_tick,
+        delay_ms,
+    });
+    crate::with_input_view(world, view, |world| {
+        dispatch_payload(world, &user, actor, input, origin, late, hold);
+    });
+}
+
+fn dispatch_payload(
+    world: &mut World,
+    user: &NetUserId,
+    actor: EntityUid,
+    input: PlayerInput,
+    origin: Option<(ConnectionId, InputControl)>,
+    late: bool,
+    hold: bool,
+) {
     match input.payload {
         InputPayload::Command(command) => {
             if hold {
-                track_held(world, &user, actor, &command);
+                track_held(world, user, actor, &command);
             }
             let floor_use = origin.zip(command.coordinates).filter(|_| {
                 command.function.as_ref() == "Use"

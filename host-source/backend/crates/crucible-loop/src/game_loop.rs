@@ -101,6 +101,24 @@ impl GameLoop {
         self.timestep.reset(self.clock.now());
     }
 
+    /// Yield after each step for consumers that must see every frame.
+    /// The usual catch-up bound still counts excess ticks as skipped.
+    pub fn set_single_step_delivery(&mut self, enabled: bool) {
+        self.timestep.set_single_step_delivery(enabled);
+    }
+
+    /// Keep up to this many overdue ticks across iterations during a short stall.
+    /// Defaults to zero. Lowering the bound leaves existing debt payable.
+    /// The per-iteration tick limit and fractional clock phase are unchanged.
+    pub fn set_catch_up_reserve(&mut self, ticks: u32) {
+        self.timestep.set_catch_up_reserve(ticks);
+    }
+
+    /// Whole ticks owed as of the last clock-driven iteration.
+    pub fn catch_up_debt(&self) -> u32 {
+        self.timestep.catch_up_debt()
+    }
+
     /// Adds a handler for tick `phase` under `name`.
     pub fn add_phase(
         &mut self,
@@ -241,8 +259,7 @@ impl GameLoop {
     }
 
     /// Runs ticks due by the clock, capped by the catch-up limit.
-    /// Excess ticks are discarded, the dropped-tick metric increases, and the loop
-    /// logs a warning.
+    /// Excess ticks beyond the optional reserve are discarded, counted and logged.
     pub fn run_iteration_with(&mut self, after_systems: &mut dyn FnMut(&mut World, f32)) -> Steps {
         let steps = self.timestep.advance_to(self.clock.now());
         if steps.dropped > 0 {
@@ -294,6 +311,93 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use super::*;
+
+    #[test]
+    fn delivery_yields_between_ticks_without_waiving_overload() {
+        let (world, systems) = World::builder().build().unwrap();
+        let clock = crate::ManualClock::new();
+        let mut game = GameLoop::new(LoopConfig::default(), world, systems)
+            .with_clock(Box::new(clock.clone()));
+        game.set_single_step_delivery(true);
+        clock.advance(Duration::from_millis(260));
+        assert_eq!(game.run_iteration(), Steps { run: 1, dropped: 2 });
+        for tick in 2..=5 {
+            assert_eq!(game.until_next_tick(), Duration::ZERO);
+            assert_eq!(game.run_iteration(), Steps { run: 1, dropped: 0 });
+            assert_eq!(game.current_tick(), Tick(tick));
+        }
+        assert_eq!(game.catch_up_debt(), 0);
+        assert_eq!(game.metrics().skipped_ticks, 2);
+        game.set_single_step_delivery(false);
+        clock.advance(Duration::from_millis(40));
+        assert_eq!(game.run_iteration(), Steps { run: 2, dropped: 0 });
+    }
+
+    #[test]
+    fn short_load_stall_retains_the_deadline_and_pays_every_tick() {
+        let (world, systems) = World::builder().build().unwrap();
+        let clock = crate::ManualClock::new();
+        let mut game = GameLoop::new(LoopConfig::default(), world, systems)
+            .with_clock(Box::new(clock.clone()));
+        game.set_catch_up_reserve(8);
+        clock.advance(Duration::from_millis(260));
+        assert_eq!(game.run_iteration(), Steps { run: 5, dropped: 0 });
+        assert_eq!(game.catch_up_debt(), 2);
+        assert_eq!(game.until_next_tick(), Duration::ZERO);
+        game.set_catch_up_reserve(0);
+        assert_eq!(game.catch_up_debt(), 2);
+        assert_eq!(game.run_iteration(), Steps { run: 2, dropped: 0 });
+        assert_eq!(game.catch_up_debt(), 0);
+        assert_eq!(game.until_next_tick(), Duration::from_nanos(6_666_667));
+        clock.advance(Duration::from_millis(40));
+        assert_eq!(game.run_iteration(), Steps { run: 2, dropped: 0 });
+        assert_eq!(game.current_tick(), Tick(9));
+        assert_eq!(game.metrics().skipped_ticks, 0);
+    }
+
+    #[test]
+    fn overload_counts_all_losses_and_disabling_cannot_erase_debt() {
+        let (world, systems) = World::builder().build().unwrap();
+        let clock = crate::ManualClock::new();
+        let mut game = GameLoop::new(LoopConfig::default(), world, systems)
+            .with_clock(Box::new(clock.clone()));
+        clock.advance(Duration::from_secs(1));
+        assert_eq!(
+            game.run_iteration(),
+            Steps {
+                run: 5,
+                dropped: 25
+            }
+        );
+        game.set_catch_up_reserve(12);
+        clock.advance(Duration::from_secs(1));
+        assert_eq!(
+            game.run_iteration(),
+            Steps {
+                run: 5,
+                dropped: 13
+            }
+        );
+        assert_eq!(game.catch_up_debt(), 12);
+        clock.advance(Duration::from_secs(1));
+        assert_eq!(
+            game.run_iteration(),
+            Steps {
+                run: 5,
+                dropped: 25
+            }
+        );
+        game.set_catch_up_reserve(0);
+        clock.advance(Duration::from_millis(100));
+        assert_eq!(game.run_iteration(), Steps { run: 5, dropped: 3 });
+        assert_eq!(game.catch_up_debt(), 7);
+        assert_eq!(game.run_iteration(), Steps { run: 5, dropped: 0 });
+        assert_eq!(game.run_iteration(), Steps { run: 2, dropped: 0 });
+        assert_eq!(game.catch_up_debt(), 0);
+        assert_eq!(game.metrics().ticks, 27);
+        assert_eq!(game.metrics().skipped_ticks, 66);
+        assert_eq!(game.metrics().lagging_iterations, 4);
+    }
 
     #[test]
     fn tick_observer_runs_after_all_handlers_and_can_be_cleared() {

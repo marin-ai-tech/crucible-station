@@ -10,6 +10,8 @@ use crucible_rounds::console::bind_console;
 use crucible_rounds::{EvacuationZone, active_preset, bind_hub};
 
 mod covert {
+    use super::super::station_grand_antagonists::volunteers_wanted;
+
     include!("covert.rs");
 
     fn supports_preset(preset: &str) -> bool {
@@ -19,6 +21,7 @@ mod covert {
                 | super::super::station_grand_thief::PRESET
                 | super::super::station_grand_changeling::PRESET
                 | super::super::station_grand_wizard::PRESET
+                | super::super::station_grand_shift::PRESET
         )
     }
 

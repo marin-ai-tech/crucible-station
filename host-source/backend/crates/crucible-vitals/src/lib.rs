@@ -115,6 +115,16 @@ pub struct VitalStateChanged {
     pub current: VitalState,
 }
 
+/// A death transition caused in the same authoritative combat damage operation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CombatFatality {
+    pub attacker: EntityUid,
+    pub target: EntityUid,
+    pub tick: crucible_ecs::Tick,
+    pub previous: VitalState,
+    pub current: VitalState,
+}
+
 /// The result of a terminal transition under a server rule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DeathTransition {
@@ -265,7 +275,23 @@ impl System for VitalsSystem {
             update_state(world, entity, false);
         });
         init.subscribe::<Vitals, DamageChanged, _>(|world, entity, _| {
-            update_state(world, entity, false);
+            let previous = world.get::<Vitals>(entity).map(Vitals::state);
+            if update_state(world, entity, false)
+                && previous.is_some_and(|state| state != VitalState::Dead)
+                && world
+                    .get::<Vitals>(entity)
+                    .is_some_and(|vitals| vitals.state() == VitalState::Dead)
+                && let Some(attacker) = crucible_combat::applying_hit_actor(world, entity)
+            {
+                let tick = world.current_tick();
+                world.raise_broadcast(&mut CombatFatality {
+                    attacker,
+                    target: entity,
+                    tick,
+                    previous: previous.expect("checked living state"),
+                    current: VitalState::Dead,
+                });
+            }
         });
         init.subscribe::<Vitals, ActionEligibility, _>(|world, entity, attempt| {
             if let Some(vitals) = world.get::<Vitals>(entity)

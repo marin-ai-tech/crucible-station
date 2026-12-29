@@ -21,7 +21,7 @@ pub struct LoopConfig {
     /// Tick rate in ticks per second (default 30).
     pub tick_rate: u32,
     /// Maximum ticks the loop runs in one iteration to catch up (default 5).
-    /// Further skipped ticks are dropped and counted in the dropped-tick metric.
+    /// Further ticks are dropped and counted unless the caller enables a bounded reserve.
     pub max_catch_up_ticks: u32,
     /// Simulation random seed. With `None`, the loop chooses and logs a seed at startup.
     pub seed: Option<u64>,
@@ -130,6 +130,9 @@ pub struct Steps {
 pub struct FixedTimestep {
     tick_rate: u32,
     max_catch_up: u32,
+    reserve: u32,
+    single_step: bool,
+    debt: u32,
     accumulated: u128,
     last: Option<Duration>,
 }
@@ -141,6 +144,9 @@ impl FixedTimestep {
         FixedTimestep {
             tick_rate,
             max_catch_up: max_catch_up.max(1),
+            reserve: 0,
+            single_step: false,
+            debt: 0,
             accumulated: 0,
             last: None,
         }
@@ -156,10 +162,23 @@ impl FixedTimestep {
         self.max_catch_up
     }
 
+    pub(crate) fn set_single_step_delivery(&mut self, enabled: bool) {
+        self.single_step = enabled;
+    }
+
+    pub(crate) fn set_catch_up_reserve(&mut self, ticks: u32) {
+        self.reserve = ticks;
+    }
+
+    pub(crate) fn catch_up_debt(&self) -> u32 {
+        self.debt
+    }
+
     /// Sets the origin for the next [`advance_to`](FixedTimestep::advance_to) call to `now`.
     pub fn reset(&mut self, now: Duration) {
         self.last = Some(now);
         self.accumulated = 0;
+        self.debt = 0;
     }
 
     /// Accounts for elapsed time through `now` on the same clock and returns the ticks to run.
@@ -176,15 +195,33 @@ impl FixedTimestep {
     /// Accounts for `elapsed` time and returns the ticks to run.
     pub fn advance(&mut self, elapsed: Duration) -> Steps {
         self.accumulated += elapsed.as_nanos() * u128::from(self.tick_rate);
-        let due = self.accumulated / NANOS_PER_SEC;
+        let due = self.accumulated / NANOS_PER_SEC + u128::from(self.debt);
         self.accumulated %= NANOS_PER_SEC;
-        let run = due.min(u128::from(self.max_catch_up)) as u32;
-        let dropped = u64::try_from(due - u128::from(run)).unwrap_or(u64::MAX);
+        // Network pumps may need to publish each step individually. Split a
+        // catch-up batch without changing its overload threshold.
+        let limit = if self.single_step {
+            1
+        } else {
+            self.max_catch_up
+        };
+        let run = due.min(u128::from(limit)) as u32;
+        // Pay the oldest debt first. Shrinking the reserve cannot write off
+        // work already promised, but only fresh excess can use available space.
+        let room = self
+            .reserve
+            .saturating_add(self.max_catch_up - limit)
+            .max(self.debt.saturating_sub(run));
+        let excess = due - u128::from(run);
+        self.debt = excess.min(u128::from(room)) as u32;
+        let dropped = u64::try_from(excess - u128::from(self.debt)).unwrap_or(u64::MAX);
         Steps { run, dropped }
     }
 
     /// Time remaining until the next tick.
     pub fn until_next_tick(&self) -> Duration {
+        if self.debt != 0 {
+            return Duration::ZERO;
+        }
         let left = NANOS_PER_SEC - self.accumulated;
         Duration::from_nanos(left.div_ceil(u128::from(self.tick_rate)) as u64)
     }

@@ -1,19 +1,19 @@
 # Install, configure and rebuild Station
 
-This guide covers the prebuilt Station 0.87.0 release first, then how to rebuild the parts from source. An operator who uses the prebuilt hosts and the signed package needs no compiler.
+This guide covers the prebuilt Station 0.88.0 release first, then how to rebuild the parts from source. An operator who uses the prebuilt hosts and the signed package needs no compiler.
 
 ## Requirements
 
 - Linux x86-64 with glibc 2.35 or newer.
 - Python 3.12 and OpenSSL 3 with Ed25519 support.
-- A compatible game client, obtained separately.
-- For the administrator console, a Crucible Core 0.2.x administrator release.
+- For players on the official launcher: Git, the .NET 10 SDK and 4 GB of free space to build the client archive once.
+- For the administrator console, the Crucible Core 0.3.0 administrator release.
 
 ## Check what you downloaded
 
 1. Verify the checksums of the release assets with `sha256sum -c SHA256SUMS`, and the checksums inside an unpacked host distribution with the `SHA256SUMS` file it contains.
 2. Obtain the public keys through a channel you trust and compare their fingerprints with the values in the release notes. The package signature is checked against `keys/station-package.pub.pem`, and the host policy signature against `keys/station-host-policy.pub.pem`.
-3. Verify the signatures. The repository `README.md` and the release notes give the exact commands.
+3. Verify the signatures. The quickstart in the repository (`docs/02-quickstart.md`) gives the exact commands.
 
 ### The trust anchors inside a host distribution
 
@@ -28,45 +28,34 @@ Despite the words "test" and "fixture" in their names, these two files are the r
 
 ## Install the verified package
 
-1. Extract one host distribution archive into an operator-owned directory. Create a private store and use the distribution's installer to install the signed archive. Keep the profile, tick-history and checkpoint files in writable storage owned by the service account. Run the example from the extracted host directory. Set `STATION_PACKAGE_PUBLIC_KEY` to the absolute path of the Station package public key that you verified, and `STATION_SCHEMA_SHA256` to the value printed by `./crucible-server --signed-station-compatibility`. For this release it is `8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0`.
+1. Extract one host distribution archive into an operator-owned directory. The archive keeps every file private to its owner, so no change of file modes is needed.
+2. From the extracted directory, install the signed package and check the settings. The command creates a private store, verifies the signature, the module list, the schema value and every payload hash against the trust anchor of the distribution, and selects the package.
 
 ```bash
-archive="$HOME/station/downloads/station-0.87.0.tar"
-root="$HOME/station"
-mkdir -p -m 0700 "$root/store" "$root/data" "$root/checkpoints"
-modules=()
-for module in rounds light power-grid crafting substances comms access combat environment \
-  station-door-wiring device-network device-timer device-controls device-wiring \
-  device-pressure-alarm device-gas-alarm device-fire-alarm power-cell-slot pacman-fuel \
-  transport status ai; do
-  modules+=(--module "$module")
-done
-python3 -E -s -B tools/plugin-preflight/install_package.py install \
-  --store "$root/store" --id station --core 0.2.0 --abi 1 --os linux --arch x86_64 \
-  --schema-sha256 "$STATION_SCHEMA_SHA256" \
-  "${modules[@]}" --trusted-key "$STATION_PACKAGE_PUBLIC_KEY" --archive "$archive"
+cp server.example.toml server.toml
+./station-server install "$HOME/station/downloads/station-0.88.0.tar"
+./station-server check
 ```
 
-The installer verifies the signature, the module list, the schema value and every payload hash before it selects the package.
-
-2. Start the signed runner from the host directory.
+3. If players use the official launcher, build the client archive and set `files.client_zip` to it.
 
 ```bash
-python3 -I tools/plugin-signed-callback-lab/runner.py \
-  --crucible-tick-host --serve-grand --station-profile greenshift \
-  --installed-store "$HOME/station/store" \
-  --profiles "$HOME/station/data/profiles.sqlite" \
-  --metrics-db "$HOME/station/data/ticks.sqlite" \
-  ./crucible-server ./host-policy.json ./host-policy.sig
+./build-client-zip
 ```
 
-Wait for the listening address reported by the runner. Connect two compatible clients on the agreed network path, join the map and select roles. A normal shutdown uses `quit` on standard input. To exercise recovery, add `--rollback-witness "$HOME/station/checkpoints/round.json"` at startup and let an active round complete at least one tick before you shut down. Use a fresh witness path for each session.
+4. Start the server. Rounds follow each other until you type `quit`, press Ctrl+C or run `./station-server stop`.
+
+```bash
+./station-server run
+```
+
+The server listens on the local machine until you set `server.address`. Keep the store, the profile database and the tick history in storage owned by the service account. The example settings file documents every key.
 
 The signed host policy (`host-policy.json` and `host-policy.sig`) pins the exact `crucible-server` executable of the distribution. A different executable, including one you rebuilt, is refused by that policy.
 
 ## Configure the admin console
 
-Use the administrator from a Crucible Core 0.2.x release. It binds to loopback and starts a preconfigured executable with fixed arguments. Connect from a workstation with an SSH tunnel. Configure the `station` slot in `plugins.json` as the Core administrator guide describes. Set the store, the incoming archive directory, the package public key, the module allowlist and the compatibility fields printed by the host. The store and the incoming archive directory must be owned by the service account and private.
+The console manages the test bench, the runner behind `station-server`. It does not manage a running `station-server`. Use the administrator from Crucible Core 0.3.0. It binds to loopback and starts a preconfigured executable with fixed arguments. Connect from a workstation with an SSH tunnel. Configure the `station` slot in `plugins.json` as the Core administrator guide describes. Set the store, the incoming archive directory, the package public key, the module allowlist and the compatibility fields printed by the host. The store and the incoming archive directory must be owned by the service account and private.
 
 With `host`, `core` and `state` set to the respective absolute directories (`core` is the unpacked Core release), run the console against the signed runner.
 
@@ -81,13 +70,15 @@ crucible-admin --server /usr/bin/python3 --workdir "$host" \
   "$host/crucible-server" "$host/host-policy.json" "$host/host-policy.sig"
 ```
 
-The **Plugins** section shows which version is selected, which package the managed host reports and the verified Station panel. In the console, select a prepared package while the host is stopped. Use the **Start engine** action to apply the selection at launch. The listener is scoped to a field session.
+The **Plugins** section shows which version is selected, which package the managed host reports and the verified Station panel. In the console, select a prepared package while the host is stopped. Use the **Start engine** action to apply the selection at launch. A bench listener stays on the local machine and stops after at most 300 seconds.
 
 ## Update and roll back
 
-Stage the signed candidate while the current server runs. At the maintenance window, stop gracefully, retain the selected package identity and preserve the round witness and the closed profile database. Give the candidate its own writable copy of the checkpoint and the profiles. Select the verified candidate and confirm readiness with the selected core and package hashes.
+Stop the server and copy its data directory. Extract the new host distribution next to the old one, copy `server.toml`, and point `files.data` to the copied data. Install the new package with the new `station-server`, run `check`, then `run`.
 
-If startup is refused, stop that process, restore the exact previous selection and prepare a fresh restore copy from the preserved checkpoint. Start the previous host and package against that state. Check that both clients regain their roles and bodies and can issue new input. Read the store state before you retry an operation that was reported as uncertain.
+If startup is refused, start the previous host directory with its own store and the preserved data directory. Read the store state before you retry an operation that was reported as uncertain.
+
+To carry a round over a restart, use the bench: `runner.py --rollback-witness` records a witness, and `--replay-admissions` restores roles and bodies from it. An ordinary server starts with a new lobby.
 
 ## Rebuild from source
 
@@ -107,7 +98,7 @@ cargo build --locked --release -p crucible-server --no-default-features \
 cp target/release/crucible-server ../crucible-server-campaign
 ```
 
-The `campaign` variant adds the `campaign-testbed` feature. Cargo needs access to the crates.io index unless you provision the locked dependencies yourself; use `--offline` only after that. The release notes list the compiler, flags and build host used for the shipped executables. Byte-identical output needs the same source directory and flags. Print the compatibility values of a built host with `crucible-server --signed-station-compatibility`.
+The `campaign` variant adds the `campaign-testbed` feature. Cargo needs access to the crates.io index unless you provision the locked dependencies yourself; use `--offline` only after that. The handbook of the repository (`docs/handbook/04-release-maintainer.md`) describes the flags used for the shipped executables. Byte-identical output needs the same source directory and flags. Print the compatibility values of a built host with `crucible-server --signed-station-compatibility`.
 
 A host you build yourself needs its own signed host policy before the runner accepts it. The maintainer tool that signs host policies is not part of this release. The helper scripts in `tools/plugin-host-policy-lab` and `tools/plugin-host-binding-lab` of a host distribution show how a policy is checked.
 

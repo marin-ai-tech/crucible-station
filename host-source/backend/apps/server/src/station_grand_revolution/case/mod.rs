@@ -79,7 +79,7 @@ impl<'a> Shift<'a> {
         self.server.step(2);
         assert_eq!(self.server.runtime().rounds().phase(), RoundPhase::InRound);
         let loaded = verify_map(self.world());
-        assert_eq!(active_preset(self.world()), Some(PRESET));
+        assert_eq!(crucible_rounds::active_preset(self.world()), Some(PRESET));
         if self.map_version.is_empty() {
             self.map_version = loaded;
         } else {

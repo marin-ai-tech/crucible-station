@@ -106,6 +106,15 @@ pub fn install_grand_chemistry_lab(
     grid: EntityUid,
 ) -> Result<GrandChemistryLab, String> {
     let round = current_round(world).ok_or("Grand chemistry needs an active StationGrand round")?;
+    install_lab(world, grid, round)
+}
+
+/// Places the chemistry route for `round`, which may still be in preparation.
+pub(crate) fn install_lab(
+    world: &mut World,
+    grid: EntityUid,
+    round: u32,
+) -> Result<GrandChemistryLab, String> {
     if world.resource::<GrandChemistryLab>().is_some() {
         return Err("Grand chemistry already installed".into());
     }

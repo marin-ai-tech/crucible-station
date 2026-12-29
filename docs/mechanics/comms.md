@@ -3,7 +3,7 @@
 This page covers speech, department radio, the communications console and the PDA. Speech and radio run through
 the `comms` module, which decides on the server who may send, who may hear and whether a relay carries the
 message. Radio is installed in every Grand profile. Console announcements and the evacuation call are enabled in
-the profiles that end by evacuation. The PDA is installed only by its acceptance scenario.
+the profiles that end by evacuation. The PDA is installed in the ordinary shift.
 
 ## On this page
 
@@ -65,7 +65,7 @@ prototypes.
 ## Announcements and evacuation call
 
 **What players do.** The Captain opens the communications console, writes a station announcement and calls the
-evacuation shuttle. The call can be recalled before the shuttle is due.
+evacuation shuttle. Where the docking shuttle serves the round, as in `shift`, a call is final.
 
 **Rules that matter.**
 
@@ -73,14 +73,15 @@ evacuation shuttle. The call can be recalled before the shuttle is due.
 - An announcement is at most 512 bytes. The console waits 300 ticks between announcements
   (`announcementCooldownTicks` on `ComputerComms`).
 - The player must be within 2.0 of the console.
-- A call starts the evacuation countdown of the preset (`evacuationTicks`). A recall cancels it only before the
-  deadline tick; at the deadline, the result is recorded and the recall is refused.
+- A call starts the evacuation countdown of the preset (`evacuationTicks`). In `shift`, `evacuation`, `zombie` and
+  `outbreak` the console refuses a recall: "The evacuation shuttle is committed." In other profiles a recall cancels
+  the countdown before the deadline tick; at the deadline the result is recorded and the recall is refused.
 - In zombie profiles, a player who has turned cannot operate the console.
 
 **Configuration.** `announcementCooldownTicks` on the `StationEmergencyConsole` component and `evacuationTicks` in
 [`grand-preset.yml`](../../plugin-source/content/station-plugin/package/grand-preset.yml).
 
-**Profiles.** Console commands are enabled in `greenshift`, `evacuation`, `zombie` and `outbreak`.
+**Profiles.** Console commands are enabled in `shift`, `greenshift`, `evacuation`, `zombie` and `outbreak`.
 
 **Tested by.** K-62, on `greenshift`.
 
@@ -89,9 +90,10 @@ evacuation shuttle. The call can be recalled before the shuttle is due.
 **What players do.** Players send messages from their PDA. The messaging cartridge belongs to its owner.
 
 **Rules that matter.** The cartridge sits in the PDA's `messaging-cartridge` slot. The PDA site shares cells with
-the construction yard; when the PDA site is selected, the yard is not installed.
+the construction yard; when the PDA
+scenario runs alone, the yard is not installed. In the shift the PDAs lie on their own cells next to the yard.
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`.
 
 **Tested by.** K-64 (PDA messaging and cartridge).
 

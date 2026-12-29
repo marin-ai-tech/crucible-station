@@ -16,9 +16,7 @@ use crucible_replication::{
     ButtonState, InputCommandReceived, PresentationName, PrototypeOverride,
 };
 use crucible_roles::{ParticipantAdmitted, RoleError, revoke_private_role};
-use crucible_rounds::{
-    RoundObjectiveProvider, active_preset, register_completion, register_objective_provider,
-};
+use crucible_rounds::{RoundObjectiveProvider, register_objective_provider};
 use crucible_vitals::{VitalState, VitalStateChanged, Vitals};
 
 use crucible_combat::restraints_of;
@@ -61,7 +59,8 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, number: u32) -> Result
         .resource::<TileDefinitions>()
         .and_then(|tiles| tiles.id("FloorSteel"))
         .ok_or("Grand Revolution needs FloorSteel")?;
-    for cell in [FLASH_CELL, CUFFS_CELL, BATON_CELL] {
+    let cells = revolution_cells(world).unwrap_or([FLASH_CELL, CUFFS_CELL, BATON_CELL]);
+    for cell in cells {
         if get_tile(world, grid, cell).is_none_or(|tile| tile.type_id != steel)
             || entities_on_tile(world, grid, cell)
                 .into_iter()
@@ -74,11 +73,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, number: u32) -> Result
     }
     let mut mounted = Vec::new();
     let result = (|| {
-        for (prototype, cell) in [
-            (FLASH, FLASH_CELL),
-            (CUFFS, CUFFS_CELL),
-            (BATON, BATON_CELL),
-        ] {
+        for (prototype, cell) in [FLASH, CUFFS, BATON].into_iter().zip(cells) {
             let center = Vec2::new(cell.x as f32 + 0.5, cell.y as f32 + 0.5);
             mount(world, &mut mounted, grid, prototype, center, false)?;
         }
@@ -91,7 +86,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, number: u32) -> Result
         world
             .add_component(mounted[0], PresentationName(FLASH_NAME.into()))
             .map_err(|error| format!("Grand Revolution flash name failed: {error:?}"))?;
-        register_completion(world, number, completion)?;
+        end_round_by(world, number, completion)?;
         register_objective_provider(world, number, "station.revolution", Results)?;
         Ok(())
     })();
@@ -119,7 +114,7 @@ pub(crate) fn install(world: &mut World, grid: EntityUid, number: u32) -> Result
 fn current(world: &World, phase: RoundPhase) -> Option<&Revolution> {
     let revolution = world.resource::<Revolution>()?;
     let info = world.resource::<CurrentRoundPhase>()?;
-    (info.phase == phase && info.round == revolution.number && active_preset(world) == Some(PRESET))
+    (info.phase == phase && info.round == revolution.number && active_mode(world) == Some(PRESET))
         .then_some(revolution)
 }
 
@@ -142,11 +137,11 @@ fn admit(world: &mut World, event: &ParticipantAdmitted) -> Option<()> {
     let job = event.admission.public_role.as_deref()?;
     if route.number != event.context.round
         || route.winner.is_some()
-        || active_preset(world) != Some(PRESET)
+        || active_mode(world) != Some(PRESET)
     {
         return None;
     }
-    let leader = job == "StationEngineer"
+    let leader = leads_revolution(world, &event.context, job, route.leaders.len())
         && assign(world, actor, &event.context, Revolutionary::Recruiter).is_some();
     let route = world.resource_mut::<Revolution>()?;
     route.crew.insert(actor, event.admission.mind);
@@ -291,9 +286,11 @@ struct Results;
 
 impl RoundObjectiveProvider for Results {
     fn objectives(&self, world: &World) -> Vec<ObjectiveOutcome> {
-        let Some(route) = current(world, RoundPhase::PostRound) else {
-            return Vec::new();
-        };
+        current(world, RoundPhase::PostRound).map_or_else(Vec::new, outcomes)
+    }
+}
+
+fn outcomes(route: &Revolution) -> Vec<ObjectiveOutcome> {
         [
             (
                 Winner::Revolution,
@@ -315,7 +312,6 @@ impl RoundObjectiveProvider for Results {
             description: Some(description.into()),
         })
         .collect()
-    }
 }
 
 struct RevolutionSystem;

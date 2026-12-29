@@ -41,6 +41,20 @@ impl Damageable {
     pub fn modifier_set(&self) -> Option<&str> {
         self.modifier_set.as_deref()
     }
+
+    /// The worn slots whose items take part in incoming damage.
+    pub fn equipment_slots(&self) -> &[String] {
+        &self.equipment_slots
+    }
+
+    /// Makes the item worn in `slot` take part in incoming damage. False when it already does.
+    pub fn relay_equipment_slot(&mut self, slot: &str) -> bool {
+        if self.equipment_slots.iter().any(|known| known == slot) {
+            return false;
+        }
+        self.equipment_slots.push(slot.to_owned());
+        true
+    }
 }
 
 /// An item's defence set, receiving a directed event from the equipment.

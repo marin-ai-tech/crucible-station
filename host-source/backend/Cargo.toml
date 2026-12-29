@@ -3,10 +3,10 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/crucible-ecs", "crates/crucible-ecs-macros", "crates/crucible-proto", "crates/crucible-loc", "crates/crucible-map", "crates/crucible-physics", "crates/crucible-loop", "crates/crucible-ext", "crates/crucible-damage", "crates/crucible-effects", "crates/crucible-interaction", "crates/crucible-items", "crates/crucible-light", "crates/crucible-access", "crates/crucible-players", "crates/crucible-campaign", "crates/crucible-replication", "crates/crucible-testkit", "crates/crucible-vitals", "crates/crucible-status", "crates/crucible-substances", "crates/crucible-ai", "crates/crucible-environment", "crates/crucible-combat", "crates/crucible-comms", "crates/crucible-device-network", "crates/crucible-power-grid", "crates/crucible-crafting", "crates/crucible-roles", "crates/crucible-rounds", "crates/crucible-core-states", "crates/crucible-transport", "extensions/ext-testbed", "apps/admin", "apps/server", "net/agent/crucible-agent-gateway", "net/cwp/crucible-cwp", "net/cwp/crucible-cwp-state", "compat/robust/crucible-schema", "compat/robust/crucible-robust-net", "compat/robust/crucible-robust-state", "compat/robust/crucible-robust-content"]
+members = ["crates/crucible-ecs", "crates/crucible-ecs-macros", "crates/crucible-proto", "crates/crucible-loc", "crates/crucible-map", "crates/crucible-physics", "crates/crucible-loop", "crates/crucible-ext", "crates/crucible-damage", "crates/crucible-effects", "crates/crucible-interaction", "crates/crucible-items", "crates/crucible-light", "crates/crucible-access", "crates/crucible-players", "crates/crucible-campaign", "crates/crucible-replication", "crates/crucible-testkit", "crates/crucible-vitals", "crates/crucible-status", "crates/crucible-substances", "crates/crucible-ai", "crates/crucible-environment", "crates/crucible-combat", "crates/crucible-comms", "crates/crucible-device-network", "crates/crucible-power-grid", "crates/crucible-crafting", "crates/crucible-roles", "crates/crucible-rounds", "crates/crucible-core-states", "crates/crucible-transport", "extensions/ext-testbed", "apps/admin", "apps/server", "net/agent/crucible-agent-gateway", "compat/robust/crucible-schema", "compat/robust/crucible-robust-net", "compat/robust/crucible-robust-state", "compat/robust/crucible-robust-content"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT OR Apache-2.0"
@@ -43,7 +43,6 @@ crucible-power-grid = { path = "crates/crucible-power-grid" }
 crucible-roles = { path = "crates/crucible-roles" }
 crucible-rounds = { path = "crates/crucible-rounds" }
 crucible-core-states = { path = "crates/crucible-core-states" }
-crucible-cwp = { path = "net/cwp/crucible-cwp" }
 crucible-schema = { path = "compat/robust/crucible-schema" }
 crucible-robust-net = { path = "compat/robust/crucible-robust-net" }
 crucible-robust-state = { path = "compat/robust/crucible-robust-state" }

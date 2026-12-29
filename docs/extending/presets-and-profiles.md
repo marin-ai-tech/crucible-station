@@ -1,7 +1,7 @@
 # Presets and profiles
 
 A preset defines a round: which roles are offered, which rules run and when evacuation happens. A profile is the
-name you pass to the runner to start one preset on one map. You can edit presets as data, inside a 4 KiB budget
+mode name you give the server to start one preset on one map. You can edit presets as data, inside a 4 KiB budget
 that is almost full. You cannot add a profile with data, because the profile list is fixed in the runner and the
 host. This page covers both.
 
@@ -47,12 +47,12 @@ This is one preset from `grand-preset.yml`:
   mapRoles: {slotSet: StationSignedGrandCrew, fallback: Passenger}
 ```
 
-| Field | Meaning | Values in 0.87.0 |
+| Field | Meaning | Values in 0.88.0 |
 | --- | --- | --- |
 | `id` | Preset ID. The host and runner refer to it by name | 23 fixed IDs |
 | `hub` | The round hub | `station-roles` in every preset |
 | `rules` | Rule IDs the round runs | Empty for most; for example `StationZombieModeRule`, `StationGrandBreakerFlipRule` |
-| `evacuationTicks` | Ticks until evacuation | `1800`; `900` in `StationDynamic` |
+| `evacuationTicks` | Ticks until evacuation, 30 in a second | `1800`; `5400` in `StationGrand`; `900` in `StationDynamic` |
 | `ramping` | Event schedule for presets with recurring events | Only in `StationGrandBreachRecovery` |
 | `mapRoles.slotSet` | The `roleSlotSet` that offers roles and sets the player limit | For example `StationSignedGreenshiftCrew` |
 | `mapRoles.fallback` | The role a player gets when no slot fits | `Passenger` in every preset |
@@ -67,7 +67,7 @@ Rule IDs refer to rules in the host. A rule ID the host does not know does not a
 _Static_assert(sizeof(PRESETS) <= LAB_MAX_ROUND_PRESET, "Station presets exceed the ABI buffer");
 ```
 
-`grand-preset.yml` is 4,057 bytes in 0.87.0. **You have 39 bytes left.** A build that goes over fails at the
+`grand-preset.yml` is 4,057 bytes in 0.88.0. **You have 39 bytes left.** A build that goes over fails at the
 compile step with the message above.
 
 Ways to make room:
@@ -80,14 +80,16 @@ Ways to make room:
 
 ## Profiles are fixed
 
-The runner accepts exactly 17 profile names (`LISTENER_PROFILES` in `tools/plugin-signed-callback-lab/runner.py`).
+There are exactly 18 profile names (`LISTENER_PROFILES` in `tools/plugin-signed-callback-lab/runner.py`). The setting
+`game.mode` of `station-server` and the bench option `--station-profile` accept the same names.
 The host has the same list (`SignedStationProfile` in
 `host-source/backend/apps/server/src/station_package_runtime.rs`). Each profile names one preset; several also
 register their own host module, and some pick the Classic map or the arena layout.
 
 | Profile | Preset | Map |
 | --- | --- | --- |
-| `greenshift` (default) | `StationGrandGreenshift` | Grand |
+| `shift` (default of `station-server`) | `StationGrand` | Grand, the evacuation shuttle, the freight grids and the salvage derelict |
+| `greenshift` (default of the test bench) | `StationGrandGreenshift` | Grand |
 | `mindshield`, `disposal`, `brig`, `guest-role` | `StationGrand` | Grand |
 | `evacuation` | `StationGrandEvacuation` | Grand and the evacuation shuttle |
 | `zombie` | `StationZombie` | Grand and the evacuation shuttle |
@@ -98,13 +100,18 @@ register their own host module, and some pick the Classic map or the arena layou
 | `arena` | `StationArenaDeathmatch` | Arena layout |
 | `xenoborgs` | `StationGrandXenoborgs` | Grand and the mothership |
 
+The `shift` profile is `StationGrand` with more switched on: the host puts the sites of all departments on the map,
+calls the shuttle `evacuationTicks` before the round time runs out and may add an antagonist mode. This is host code,
+not preset data. [Profiles and presets](../reference/profiles-and-presets.md#the-shift) lists what it contains.
+
 A new preset ID is therefore not playable. To make it playable you must add it to the runner and to the host, add
 any preset-specific setup in the host, rebuild the host and sign a host policy for it. The host policy signer is not
 public, so this is not possible with the public tree alone.
 
 ## Presets you can reach only in scenarios
 
-Nine presets are in the package but behind no profile. The scenario harness starts them:
+Nine presets are in the package but behind no profile. The scenario harness starts them. The systems of C-15, C-17 and
+C-18 are also in the `shift` profile, which has its own sites for them on the `StationGrand` preset:
 
 | Preset | Scenario |
 | --- | --- |
@@ -122,6 +129,7 @@ Nine presets are in the package but behind no profile. The scenario harness star
 
 - Change `evacuationTicks`, the slot set name in `mapRoles` (to another existing slot set), or the `ramping`
   numbers. Keep every `id`.
+- A change to `StationGrand` reaches five profiles: `shift`, `mindshield`, `disposal`, `brig` and `guest-role`.
 - Do not remove a preset. The host checks that the selected preset was registered and stops with
   `signed package did not register <preset>` if it was not.
 - Measure the file after every edit: `wc -c content/station-plugin/package/grand-preset.yml` must print 4096 or
@@ -133,7 +141,8 @@ Nine presets are in the package but behind no profile. The scenario harness star
 ## Terms
 
 - [Preset](../glossary.md#preset) — a round definition.
-- [Profile](../glossary.md#profile) — a runner name for one preset on one map.
+- [Profile](../glossary.md#profile) — a mode name for one preset on one map.
+- [Shift](../glossary.md#shift) — the default profile of `station-server`.
 - [Slot set](../glossary.md#slot-set) — the roles a preset offers and its player limit.
 - [Capability](../glossary.md#capability) — a feature bit a native library declares, such as the round preset.
 

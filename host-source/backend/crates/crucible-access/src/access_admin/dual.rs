@@ -338,6 +338,7 @@ pub fn execute_id_console_write(world: &mut World, write: PendingIdConsoleWrite)
             card,
             added,
             removed,
+            identity: None,
         });
     true
 }

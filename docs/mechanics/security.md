@@ -1,8 +1,8 @@
 # Security
 
 This page covers arrest and detention, security records, forensics, the armory, the mindshield implant, alert
-levels and combat. Records, forensics and the armory are installed in the four StationGrand profiles. The brig
-timer and the mindshield each have their own profile, `brig` and `mindshield`. Combat runs in every round through
+levels and combat. Records, forensics and the armory are installed in the five StationGrand profiles. The brig
+timer runs in `shift` and `brig`, the mindshield site in `mindshield`. Combat runs in every round through
 the `combat` module.
 
 ## On this page
@@ -35,7 +35,7 @@ and sets the brig timer. When the timer runs out, the cell door opens.
 [`grand-prototypes.yml`](../../plugin-source/content/station-plugin/package/grand-prototypes.yml). The timer is the
 `CrucibleGrandBrigTimer` entity prototype; timing comes from the `device-timer` module.
 
-**Profiles.** `brig`. The host binds the timer to a specific airlock and baton on the Grand map.
+**Profiles.** `shift` and `brig`. The host binds the timer to a specific airlock and baton on the Grand map.
 
 **Tested by.** H-46 (stun, cuff, brig timer, door opens on timer).
 
@@ -85,7 +85,7 @@ then tries to convert that player with a flash, and the implant blocks it.
 **Rules that matter.** The recruitment flash works within 2.0. The scenario uses the Chief Engineer and a Station
 Engineer.
 
-**Profiles.** `mindshield`.
+**Profiles.** `mindshield`. In a shift with a revolution, command and security are protected from the start.
 
 **Tested by.** H-50.
 
@@ -97,7 +97,7 @@ announcement "Red alert declared for the station."
 **Rules that matter.**
 
 - Only the Captain can declare it, and only while wearing an ID card with `Command` access.
-- The console has two alert levels in 0.87.0: green and red. The context action is "Declare Red alert" and asks
+- The console has two alert levels in 0.88.0: green and red. The context action is "Declare Red alert" and asks
   for confirmation. It works only while the level is green.
 
 **Profiles.** The comms console is bound in every Grand profile except `revolution`, `revenant`, `wizard`, `dragon`

@@ -1,8 +1,9 @@
-# Run a session, pick a profile, shorten the round
+# Run a session, pick a mode, shorten the round
 
-The runner checks the host policy, loads the selected package and opens a listener for players. This recipe starts
-a Greenshift session, shows how to pick another profile such as `revolution`, `zombie`, `wizard` or `arena`, and how
-to shorten the lobby and the round for a demo.
+The `station-server run` command checks the host policy, loads the selected package and runs rounds one after
+another until you stop it. This recipe starts the ordinary shift, picks another mode such as `revolution`, `wizard`
+or `arena`, and shortens the lobby and the round for a demo. The last part covers the test bench, which stops after
+300 seconds.
 
 ## On this page
 
@@ -10,96 +11,143 @@ to shorten the lobby and the round for a demo.
 - [Before you start](#before-you-start)
 - [Steps](#steps)
 - [Check the result](#check-the-result)
+- [The test bench](#the-test-bench) — the runner with a 300-second limit.
 - [What can go wrong](#what-can-go-wrong)
 - [Terms](#terms)
 - [See also](#see-also)
 
 ## Goal
 
-Two compatible clients join a round of the profile you chose, and the runner stops cleanly on `quit`.
+Compatible clients join a round of the mode you chose, the next round starts by itself, and the server stops cleanly.
 
 ## Before you start
 
-- Station is installed in `$HOME/station/store` ([Install the package](install-the-package.md)).
-- You have two compatible game clients. The release does not include a client.
+- The package is installed and `server.toml` exists ([Install the package](install-the-package.md)).
+- You have compatible game clients. The release does not include a client.
 - You run the commands from the extracted host directory.
 
 ## Steps
 
-1. Start a Greenshift session:
+1. Start the server:
 
    ```bash
-   python3 -I tools/plugin-signed-callback-lab/runner.py \
-     --crucible-tick-host --serve-grand --station-profile greenshift \
-     --installed-store "$HOME/station/store" \
-     --profiles "$HOME/station/data/profiles.sqlite" \
-     --metrics-db "$HOME/station/data/ticks.sqlite" \
-     ./crucible-server ./host-policy.json ./host-policy.sig
+   ./station-server run
    ```
 
-2. Wait for the line `signed-station-listening: 127.0.0.1:<port>`. The listener binds to loopback only. Give the
-   clients a path to that port, for example an SSH tunnel, as you agreed for your network.
+2. Wait for the line `Station is ready: Crucible Station, mode shift, 127.0.0.1:1212 (UDP)`. With the default
+   settings only this machine can connect. To let other machines in, set `server.address` as described in
+   [Host a server](../host-a-server.md).
 
-3. Connect both clients, join the map and pick roles. Greenshift offers 3 player slots.
+3. Connect the clients and pick jobs in the lobby. The shift offers up to 30 crew slots. After the results the
+   server opens a new lobby by itself.
 
-4. To end the session, type `quit` and press Enter in the runner's terminal.
-
-5. To run another profile, change `--station-profile`. For example:
+4. To stop the server, type `quit` and press Enter, or press Ctrl+C. From another terminal, use:
 
    ```bash
-   python3 -I tools/plugin-signed-callback-lab/runner.py \
-     --crucible-tick-host --serve-grand --station-profile revolution \
-     --installed-store "$HOME/station/store" \
-     --profiles "$HOME/station/data/profiles.sqlite" \
-     ./crucible-server ./host-policy.json ./host-policy.sig
+   ./station-server stop
    ```
 
-   The 17 names are `greenshift`, `mindshield`, `disposal`, `brig`, `guest-role`, `evacuation`, `zombie`,
+5. To run another mode, change one line in `server.toml` and start the server again:
+
+   ```toml
+   [game]
+   mode = "revolution"
+   ```
+
+   The 18 names are `greenshift`, `shift`, `mindshield`, `disposal`, `brig`, `guest-role`, `evacuation`, `zombie`,
    `outbreak`, `revolution`, `dynamic`, `thief`, `changeling`, `revenant`, `wizard`, `dragon`, `arena` and
    `xenoborgs`. `dynamic` runs on the Classic map and `arena` on the arena layout; all others run on Grand.
 
-6. For a short demo, add the lobby and round lengths in seconds, for example `--lobby-duration 30` and
-   `--round-duration 300`. Both take whole seconds. The listener stops after 300 seconds in any case (see
-   below), so lobby and round together must fit in that window for the round to finish.
+6. For a short demo, shorten the lobby and the round. Both values are whole seconds:
+
+   ```toml
+   [game]
+   lobby_seconds = 30
+   round_seconds = 600
+   ```
+
+   In the `shift` mode the shuttle is called three minutes before the round time runs out. Keep `round_seconds` well
+   above 180, or the crew gets no time to work.
+
+7. To choose the threat in a shift, set `antagonists` to `random`, `none` or one mode name. See
+   [Profiles and presets](../reference/profiles-and-presets.md#antagonist-modes-in-the-shift).
 
 ## Check the result
 
-After `quit`, the runner prints lines such as:
+- `run` prints the ready line and, after a stop, `Stopping the server` and `Station stopped`. It exits with 0.
+- The server log goes to standard error. In the `shift` mode it records the choice for each round:
+  `the shift mode is chosen`.
+- The clients show the round results, then the lobby of the next round.
+
+## The test bench
+
+The runner that `station-server` uses can also be started directly with `--serve-grand`. This is a test bench, not a
+server for players: it listens on loopback on a free port and stops the listener after 300 seconds. Use it for the
+[recovery witness](recover-a-round.md), for [scenarios](run-one-scenario.md) and for the
+[administrator console](attach-the-admin-console.md).
+
+```bash
+mkdir -p -m 0700 bench
+python3 -I tools/plugin-signed-callback-lab/runner.py \
+  --crucible-tick-host --serve-grand --station-profile greenshift \
+  --installed-store store --profiles bench/profiles.sqlite \
+  --lobby-duration 30 --round-duration 200 \
+  ./crucible-server ./host-policy.json ./host-policy.sig
+```
+
+Wait for `signed-station-listening: 127.0.0.1:<port>`. Lobby and round together must fit into 300 seconds if you
+want to see the results. Without `--station-profile` the bench runs `greenshift`, not `shift`. After `quit` it
+prints lines such as:
 
 ```text
 signed-preset-registered: StationGrandGreenshift
-installed-package: station--0.87.0--28ff6c4f…e145
+installed-package: station--0.88.0--<sha256>
 signed-station-profile: greenshift
 signed-station-live-callback-ok
 signed-station-listener-stopped
 ```
 
 If the round reached its end before you stopped, you also see `signed-station-round-finished: summary` or
-`signed-station-round-finished: evacuation`. The clients show the round results.
+`signed-station-round-finished: evacuation`.
 
 ## What can go wrong
 
+For `station-server`:
+
 | Message or symptom | Cause and fix |
 | --- | --- |
-| `argument --station-profile: invalid choice` | The name is not one of the 17 profiles; argparse stops before the runner starts |
+| `station-server: no settings file at …` | Copy `server.example.toml` to `server.toml` |
+| `station-server: no Station package in …` | Run `./station-server install <package>` first |
+| `station-server: game.mode must be one of: …` | The name is not one of the 18 modes |
+| `station-server: a server already uses …` | Another server runs with the same `data` directory. Stop it, or set another `files.data` |
+| `station-server: unsafe or oversized file` | A trust file is not mode `0600` or not owned by you. The archive stores the right modes; copying the files another way can lose them. Unpack the archive again |
+| `station-server: the server stopped by itself; see the log above` | The host ended. The reason is in the log on standard error |
+| `The SS14 launcher cannot join: files.client_zip is not set` | Not an error. The launcher needs a client archive; see [Host a server](../host-a-server.md) |
+| More players than slots | Each mode's slot set has a limit: 30 for `shift` and most modes, 3 for `greenshift`, 15 for `arena` |
+
+For the test bench:
+
+| Message or symptom | Cause and fix |
+| --- | --- |
+| `argument --station-profile: invalid choice` | The name is not one of the 18 profiles |
 | `synthetic callback refused: select a known Station profile with --serve-grand` | `--station-profile` without `--serve-grand` |
 | `synthetic callback refused: serving Station requires a policy-bound host and an installed package` | Add `--crucible-tick-host` and `--installed-store` |
 | `synthetic callback refused: no installed Station fixture` | The store has no selected Station version. Install first |
-| `synthetic callback refused: unsafe or oversized file` | A trust file in the distribution is not mode `0600` or not owned by you. See [Quickstart step 2](../02-quickstart.md#2-check-the-trust-anchors) |
 | `synthetic callback refused: expected quit on the verifier console` | You typed something other than `quit` |
-| The session ends by itself after about five minutes | From the runner source: without `quit`, it stops the listener after 300 seconds. Not measured |
-| The session ends at once | Standard input was closed, for example when started with `< /dev/null`. Keep standard input open |
-| More players than slots | Each profile's slot set has a limit: 3 for `greenshift`, 30 for the StationGrand profiles, 15 for `arena` |
+| The session ends by itself after five minutes | The bench always stops after 300 seconds. Use `station-server` to play |
+| The session ends at once | Standard input was closed, for example with `< /dev/null`. Keep it open |
 
 ## Terms
 
-- [Profile](../glossary.md#profile) — a runner name that selects a preset and a map.
-- [Runner](../glossary.md#runner) — the script that starts the host.
-- [Greenshift](../glossary.md#greenshift) — the default profile, a calm round on Grand.
+- [Station server command](../glossary.md#station-server) — `station-server`, the everyday way to run a server.
+- [Shift](../glossary.md#shift) — the default mode: every department and the shuttle in one round.
+- [Profile](../glossary.md#profile) — a mode name that selects a preset and a map.
+- [Test bench](../glossary.md#test-bench) — the runner started directly, with a time limit.
 
 ## See also
 
+- [Host a server](../host-a-server.md) — all settings, the launcher, the network and a system service.
+- [Modes](../game/modes.md) — what each mode plays like.
 - [Keep session data](keep-session-data.md) — the profile and tick-history files.
-- [Rounds and profiles](../mechanics/rounds-and-profiles.md) — what each profile plays like.
 - [A first field session](../examples/first-field-session.md) — this recipe as a complete walkthrough.
-- [Runner and installer options](../reference/runner-cli.md) — every runner flag.
+- [Command-line reference](../reference/runner-cli.md) — every command and flag.

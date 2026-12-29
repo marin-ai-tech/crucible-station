@@ -237,7 +237,11 @@ impl<'a> Round<'a> {
             "ordinary Chemist spawn: {position:?}"
         );
         let world = self.server.runtime_mut().world_mut();
-        let lab = install_grand_chemistry_lab(world, grid).unwrap();
+        // The ordinary shift has already placed the same route.
+        let lab = world
+            .resource::<GrandChemistryLab>()
+            .copied()
+            .unwrap_or_else(|| install_grand_chemistry_lab(world, grid).unwrap());
         assert!(install_grand_chemistry_lab(world, grid).is_err());
         // Controlled lab-side arrival and damage. Supply handoffs, machine
         // operation, patient selection and treatment below all use player input.

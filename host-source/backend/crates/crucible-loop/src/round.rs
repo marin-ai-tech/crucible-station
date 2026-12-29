@@ -58,7 +58,7 @@ pub struct ObjectiveOutcome {
     /// `None` when the objective does not belong to a private role.
     pub private_role_name: Option<String>,
     /// Human-readable description of the objective for the round results, such as
-    /// "cut the power of sector S2". `None` when the objective has no description.
+    /// "reach the exit". `None` when the objective has no description.
     pub description: Option<String>,
 }
 

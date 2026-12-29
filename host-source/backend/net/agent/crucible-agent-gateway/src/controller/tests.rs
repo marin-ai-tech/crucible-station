@@ -953,7 +953,7 @@ fn move_to_into_a_door_without_access_is_path_blocked() {
 }
 
 mod goal_pursuit {
-    //! Goal execution by the extension rules (`add-station-llm-handbook-goals`, hybrid scheme):
+    //! Goal execution by the extension rules (hybrid scheme):
     //! the gateway runs the steps that the rules give, with ordinary body input.
 
     use std::sync::Arc;

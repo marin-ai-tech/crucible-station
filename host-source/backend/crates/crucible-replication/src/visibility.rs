@@ -114,9 +114,11 @@ pub(crate) struct Candidate {
 /// different generations never alias. Large or colliding indices use the map.
 #[derive(Debug)]
 pub(crate) struct Candidates {
-    dense: Vec<Option<(EntityUid, Candidate)>>,
+    // One-based positions in rows. Iteration visits only surviving candidates
+    // even when every nearby fixture has a high entity index.
+    dense: Vec<u32>,
+    rows: Vec<(EntityUid, Candidate)>,
     sparse: HashMap<EntityUid, Candidate>,
-    len: usize,
     dense_limit: usize,
     #[cfg(test)]
     force_sparse: bool,
@@ -124,14 +126,14 @@ pub(crate) struct Candidates {
 
 const DENSE_LIMIT: usize = 65_536;
 const MIN_DENSE_LIMIT: usize = 64;
-const DENSE_SLOTS_PER_SEED: usize = 16;
+const DENSE_SLOTS_PER_SEED: usize = 64;
 
 impl Default for Candidates {
     fn default() -> Self {
         Self {
             dense: Vec::new(),
+            rows: Vec::new(),
             sparse: HashMap::new(),
-            len: 0,
             dense_limit: DENSE_LIMIT,
             #[cfg(test)]
             force_sparse: false,
@@ -142,9 +144,12 @@ impl Default for Candidates {
 impl Candidates {
     fn for_seed_count(count: usize) -> Self {
         Self {
-            dense_limit: count
-                .saturating_mul(DENSE_SLOTS_PER_SEED)
-                .clamp(MIN_DENSE_LIMIT, DENSE_LIMIT),
+            dense_limit: if count <= 4 {
+                MIN_DENSE_LIMIT
+            } else {
+                count.saturating_mul(DENSE_SLOTS_PER_SEED).min(DENSE_LIMIT)
+            },
+            rows: Vec::with_capacity(count.min(DENSE_LIMIT)),
             ..Self::default()
         }
     }
@@ -157,20 +162,23 @@ impl Candidates {
         let use_dense = true;
         if use_dense && index < self.dense_limit {
             if self.dense.len() <= index {
-                self.dense.resize(index + 1, None);
+                self.dense.resize(index + 1, 0);
             }
             let slot = &mut self.dense[index];
-            if slot.is_none() {
-                *slot = Some((uid, candidate));
-                self.len += 1;
-                return;
-            }
-            if let Some((old_uid, old)) = slot
-                && *old_uid == uid
-            {
-                old.forced |= candidate.forced;
-                old.dist2 = old.dist2.min(candidate.dist2);
-                return;
+            if *slot == 0 {
+                // A generation that collided earlier may still be in sparse.
+                if !self.sparse.contains_key(&uid) {
+                    self.rows.push((uid, candidate));
+                    *slot = self.rows.len() as u32;
+                    return;
+                }
+            } else {
+                let (old_uid, old) = &mut self.rows[*slot as usize - 1];
+                if *old_uid == uid {
+                    old.forced |= candidate.forced;
+                    old.dist2 = old.dist2.min(candidate.dist2);
+                    return;
+                }
             }
         }
         match self.sparse.entry(uid) {
@@ -181,13 +189,12 @@ impl Candidates {
             }
             std::collections::hash_map::Entry::Vacant(entry) => {
                 entry.insert(candidate);
-                self.len += 1;
             }
         }
     }
 
     pub(crate) fn len(&self) -> usize {
-        self.len
+        self.rows.len() + self.sparse.len()
     }
 
     pub(crate) fn contains_key(&self, uid: &EntityUid) -> bool {
@@ -197,32 +204,33 @@ impl Candidates {
     /// Remove a retained entry from this temporary set, preserving generation identity.
     pub(crate) fn remove(&mut self, uid: &EntityUid) -> bool {
         if let Some(slot) = self.dense.get_mut(uid.index() as usize)
-            && slot.as_ref().is_some_and(|(key, _)| key == uid)
+            && *slot != 0
+            && self.rows[*slot as usize - 1].0 == *uid
         {
-            *slot = None;
-            self.len -= 1;
+            let row = std::mem::take(slot) as usize - 1;
+            self.rows.swap_remove(row);
+            if let Some((moved, _)) = self.rows.get(row) {
+                self.dense[moved.index() as usize] = (row + 1) as u32;
+            }
             return true;
         }
-        if self.sparse.remove(uid).is_some() {
-            self.len -= 1;
-            return true;
-        }
-        false
+        self.sparse.remove(uid).is_some()
     }
 
     fn get(&self, uid: &EntityUid) -> Option<&Candidate> {
         self.dense
             .get(uid.index() as usize)
-            .and_then(Option::as_ref)
+            .and_then(|&slot| slot.checked_sub(1))
+            .map(|row| &self.rows[row as usize])
             .filter(|(key, _)| key == uid)
             .map(|(_, value)| value)
             .or_else(|| self.sparse.get(uid))
     }
 
     pub(crate) fn iter(&self) -> impl Iterator<Item = (&EntityUid, &Candidate)> {
-        self.dense
+        self.rows
             .iter()
-            .filter_map(|entry| entry.as_ref().map(|(key, value)| (key, value)))
+            .map(|(key, value)| (key, value))
             .chain(self.sparse.iter())
     }
 }
@@ -230,7 +238,7 @@ impl Candidates {
 #[cfg(test)]
 impl PartialEq for Candidates {
     fn eq(&self, other: &Self) -> bool {
-        self.len == other.len
+        self.len() == other.len()
             && self
                 .iter()
                 .all(|(uid, value)| other.get(uid) == Some(value))
@@ -704,6 +712,15 @@ mod tests {
         // Removing the dense generation must not hide a colliding sparse one.
         assert!(guarded.remove(&old));
         assert!(guarded.contains_key(&newer));
+        guarded.insert(
+            newer,
+            Candidate {
+                dist2: 0.5,
+                forced: true,
+            },
+        );
+        assert_eq!(guarded.len(), 2);
+        assert_eq!(guarded.get(&newer).unwrap().dist2, 0.5);
         assert!(guarded.remove(&newer));
         assert!(candidates.remove(&newer));
         assert!(!candidates.remove(&newer));

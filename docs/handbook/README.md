@@ -1,7 +1,7 @@
 # The Station handbook
 
 Read this handbook from start to finish, or open the chapter for your role. It follows Lantern Hall, a small
-fictional team that runs a Crucible Station 0.87.0 server for its players, changes the station's data and works on
+fictional team that runs a Crucible Station 0.88.0 server for its players, changes the station's data and works on
 the host. Each chapter is one person's track through the same release.
 
 ## On this page
@@ -20,7 +20,7 @@ These four people carry the work through the chapters. Their roles stay the same
 
 | Person | Role | Main work |
 | --- | --- | --- |
-| Nora | Operator | Verifies and installs the release, runs rounds, recovers and updates the server, uses the admin console |
+| Nora | Operator | Verifies and installs the release, runs the server, recovers rounds, updates the server, uses the admin console |
 | Leo | Content designer | Changes prototypes, presets, slot sets, maps and the admin panel, within the budgets |
 | Iris | Plugin developer | Reads and builds the host source, adds modules and scenarios, works with the native ABI |
 | Owen | Release maintainer | Builds and signs packages, prepares the rights approval, assembles and publishes releases |
@@ -31,7 +31,7 @@ follow it with its own keys for its own builds, but it cannot sign official Stat
 
 ## Chapters
 
-- [1. The operator](01-operator.md) — Nora. Install, profiles, recovery, update and rollback, admin console.
+- [1. The operator](01-operator.md) — Nora. Install, run, modes, recovery, update and rollback, admin console.
 - [2. The content designer](02-content-designer.md) — Leo. Prototypes, presets, slot sets, maps and the panel.
 - [3. The plugin developer](03-plugin-developer.md) — Iris. Host source, modules, scenarios and the native ABI.
 - [4. The release maintainer](04-release-maintainer.md) — Owen. Build, rights approval, signing and publication.
@@ -50,7 +50,7 @@ the sections for your role.
 ### Content designer (Leo)
 
 - [Chapter 2](02-content-designer.md), all sections
-- [1.3 Run a round and choose a profile](01-operator.md#s1-3)
+- [1.3 Run the server and choose a mode](01-operator.md#s1-3)
 - [3.6 Limits for outside developers](03-plugin-developer.md#s3-6)
 - [4.2 Build the package with a rights approval](04-release-maintainer.md#s4-2)
 
@@ -72,7 +72,7 @@ the sections for your role.
 
 - A Linux x86-64 machine with glibc 2.35 or newer, Python 3.12 and OpenSSL 3 with Ed25519 support.
 - The five assets of the release, verified as in the [quickstart](../02-quickstart.md).
-- For the operator: compatible game clients, obtained separately, and for the console a Crucible Core 0.2.x
+- For the operator: compatible game clients, obtained separately, and for the console a Crucible Core 0.3.x
   administrator release.
 - For the content designer and the plugin developer: a C11 compiler for the package build, and the Rust toolchain
   pinned in `host-source/backend/rust-toolchain.toml` for a host build.
@@ -100,5 +100,6 @@ The [glossary](../glossary.md) defines package, host, host policy, profile, pres
 ## See also
 
 - [Quickstart](../02-quickstart.md) — run your first round before you read a chapter.
+- [Host a server](../host-a-server.md) — the complete guide to running a server for players.
 - [Extending overview](../extending/README.md) — the same limits, change by change.
 - [Cookbook](../cookbook/README.md) — short recipes for each role.

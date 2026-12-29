@@ -26,6 +26,28 @@ pub struct GridServicePanel {
 
 impl Component for GridServicePanel {}
 
+impl GridServicePanel {
+    /// The service cover is open.
+    pub fn open(&self) -> bool {
+        self.open
+    }
+
+    /// The tool quality that opens and closes the cover.
+    pub fn tool_quality(&self) -> &str {
+        &self.tool_quality
+    }
+
+    /// The tool quality of the relay repair.
+    pub fn repair_quality(&self) -> &str {
+        &self.repair_quality
+    }
+}
+
+/// An installed APC: a medium-to-low relay anchored directly on its grid.
+pub fn is_installed_apc(world: &World, target: EntityUid) -> bool {
+    installed_apc(world, target).is_some()
+}
+
 /// The authored breaker event accepts only a panel with usable service actions.
 pub fn supports_breaker_service(world: &World, target: EntityUid) -> bool {
     world.get::<GridServicePanel>(target).is_some_and(|panel| {

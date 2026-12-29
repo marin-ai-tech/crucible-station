@@ -1,23 +1,25 @@
 # Mechanics
 
-Station 0.87.0 runs its game rules in the host, not in the package. The package selects a round preset and
+Station 0.88.0 runs its game rules in the host, not in the package. The package selects a round preset and
 supplies maps and prototype data; the host then installs the systems that preset needs. This section lists what
-players can do, under which runner profile each system is switched on, and which acceptance scenario checks it.
-Read it before you promise a feature to players: many systems exist in the host source but only switch on in a
-scenario run.
+players can do, under which profile each system is switched on, and which acceptance scenario checks it.
+The ordinary game is the `shift` profile; the other profiles are single-purpose rounds for tests and
+experiments. Read this section before you promise a feature to players: some systems exist in the host source but only
+switch on in a scenario run.
 
 ## On this page
 
 - [How to read availability](#how-to-read-availability)
 - [Mechanics map](#mechanics-map)
-- [What is not in 0.87.0](#what-is-not-in-0870)
+- [What is not in 0.88.0](#what-is-not-in-0880)
 - [Pages in this section](#pages-in-this-section)
 - [Terms](#terms)
 - [See also](#see-also)
 
 ## How to read availability
 
-Every round runs one preset. The runner picks it from the profile you pass with `--station-profile`. The host
+Every round runs one preset. The profile picks it: `game.mode` in `server.toml`, or `--station-profile` on the test
+bench. The host
 reads the active preset in `initialize_signed_map` in
 [`station_package_runtime.rs`](../../host-source/backend/apps/server/src/station_package_runtime.rs) and installs
 systems from it. Some systems also need a prototype to exist in the package data, and some need a selection
@@ -27,8 +29,9 @@ The tables in this section use these labels:
 
 | Label | Meaning |
 | --- | --- |
-| All Grand profiles | On in every profile that loads the Grand map: the 15 profiles other than `dynamic` (Classic map) and `arena` (arena layout). Systems that the host registers for every round are listed here too. |
-| StationGrand profiles | On in `mindshield`, `disposal`, `brig` and `guest-role`. These four profiles run the `StationGrand` preset. |
+| `shift` | On in the ordinary shift, the default mode of the server. |
+| All Grand profiles | On in every profile that loads the Grand map: the 16 profiles other than `dynamic` (Classic map) and `arena` (arena layout). Systems that the host registers for every round are listed here too. |
+| StationGrand profiles | On in `shift`, `mindshield`, `disposal`, `brig` and `guest-role`. These five profiles run the `StationGrand` preset. |
 | Named profile | On only in the profile named, for example `revolution` or `arena`. |
 | Scenario only | The host source contains the system, but only the acceptance scenario harness switches it on (`--station-case`). No playable profile reaches it. |
 | Private only | Exists only in the private built-in Station. Not in the public host source or the package. |
@@ -67,10 +70,10 @@ Scenario IDs link to the [scenario reference](../reference/scenarios.md). Profil
 | Power grid and APCs | Repair an APC and bring power back | All Grand profiles | C-13 | [Engineering and power](engineering-and-power.md#power-grid-and-apcs) |
 | Cable laying | Lay HV and MV cable, mount a substation | All Grand profiles | C-14 | [Engineering and power](engineering-and-power.md#cable-laying) |
 | Power monitor | Read load and a faulty network | All Grand profiles | C-20 | [Engineering and power](engineering-and-power.md#power-monitor) |
-| Contained engine | Start the singularity-style engine, charge SMES | Scenario only | C-15 | [Engineering and power](engineering-and-power.md#contained-engine) |
+| Contained engine | Start the singularity-style engine, charge SMES | `shift` | C-15 | [Engineering and power](engineering-and-power.md#contained-engine) |
 | AME | Order fuel, load it, start the source | Scenario only | C-16 | [Engineering and power](engineering-and-power.md#ame) |
-| Solar array | Track the sun, charge SMES | Scenario only | C-17 | [Engineering and power](engineering-and-power.md#solar-array) |
-| PACMAN backup | Run a portable plasma generator for a branch | Scenario only | C-18 | [Engineering and power](engineering-and-power.md#pacman-backup) |
+| Solar array | Track the sun, charge SMES | `shift` | C-17 | [Engineering and power](engineering-and-power.md#solar-array) |
+| PACMAN backup | Run a portable plasma generator for a branch | `shift` | C-18 | [Engineering and power](engineering-and-power.md#pacman-backup) |
 | Breaker flip event | A breaker trips, engineers restore power | Scenario only | C-19 | [Engineering and power](engineering-and-power.md#breaker-flip-event) |
 | Lighting | Lights follow power | All profiles | Within C-13 and others | [Engineering and power](engineering-and-power.md#lighting) |
 | Construction yard | Build a wall, window and airlock | StationGrand profiles | I-57 | [Engineering and power](engineering-and-power.md#construction-yard) |
@@ -85,7 +88,7 @@ Scenario IDs link to the [scenario reference](../reference/scenarios.md). Profil
 | Plasma leak | Detect, alarm, scrub and vent plasma | Scenario only | D-22 | [Atmosphere and hazards](atmosphere-and-hazards.md#plasma-leak) |
 | Fire and firelocks | Fight a fire, firelocks close, burns | Scenario only (opt-in site) | D-23, B-12 | [Atmosphere and hazards](atmosphere-and-hazards.md#fire-and-firelocks) |
 | Gas pipeline | Filter, mix and pump gas into a canister | Scenario only | D-24 | [Atmosphere and hazards](atmosphere-and-hazards.md#gas-pipeline) |
-| Panic exhaust | An alarm in Panic mode empties a section | Scenario only | D-25 | [Atmosphere and hazards](atmosphere-and-hazards.md#panic-exhaust) |
+| Panic exhaust | An alarm in Panic mode empties a section | `shift` | D-25 | [Atmosphere and hazards](atmosphere-and-hazards.md#panic-exhaust) |
 | Pressure windows | A window bursts from a pressure difference | Scenario only (opt-in site) | D-26 | [Atmosphere and hazards](atmosphere-and-hazards.md#pressure-windows) |
 
 ### Medical and chemistry
@@ -93,7 +96,7 @@ Scenario IDs link to the [scenario reference](../reference/scenarios.md). Profil
 | Mechanic | What players do | Available in | Tested by | Page |
 | --- | --- | --- | --- | --- |
 | Diagnosis and wound care | Scan with an analyzer, treat brute and burn | Analyzer and treatment in all profiles | E-27 | [Medical and chemistry](medical-and-chemistry.md#diagnosis-and-wound-care) |
-| Chemistry | Make a medicine, inject a patient | Scenario only | E-28 | [Medical and chemistry](medical-and-chemistry.md#chemistry) |
+| Chemistry | Make a medicine, inject a patient | `shift` | E-28 | [Medical and chemistry](medical-and-chemistry.md#chemistry) |
 | Resuscitation | Epinephrine, defibrillation, return to the body | StationGrand profiles | E-29 | [Medical and chemistry](medical-and-chemistry.md#resuscitation) |
 | Cryogenics | Treat in a cryo chamber with Cryoxadone | Scenario only | E-30 | [Medical and chemistry](medical-and-chemistry.md#cryogenics) |
 | Bleeding | Stop bleeding, replace blood | Scenario stages the blood profile | E-31 | [Medical and chemistry](medical-and-chemistry.md#bleeding) |
@@ -107,10 +110,10 @@ Scenario IDs link to the [scenario reference](../reference/scenarios.md). Profil
 | --- | --- | --- | --- | --- |
 | Hydroponics | Plant, grow, harvest, extract seeds, mutate | StationGrand profiles | F-35, F-39 | [Service](service.md#hydroponics) |
 | Kitchen | Cook a microwave meal from botany and cargo | StationGrand profiles | F-36 | [Service](service.md#kitchen) |
-| Butchery | Process a carcass on a hook | Scenario only | F-37 | [Service](service.md#butchery) |
+| Butchery | Process a carcass on a hook | `shift` | F-37 | [Service](service.md#butchery) |
 | Bar | Mix a cocktail, get intoxicated | StationGrand profiles | F-38 | [Service](service.md#bar) |
 | Janitorial | Mop a spill, slip until it is clean | All Grand profiles | J-59 | [Service](service.md#janitorial) |
-| Disposal | Send trash and a body through disposal pipes | `disposal` | J-60 | [Service](service.md#disposal) |
+| Disposal | Send trash and a body through disposal pipes | `shift`, `disposal` | J-60 | [Service](service.md#disposal) |
 
 ### Cargo and salvage
 
@@ -118,15 +121,15 @@ Scenario IDs link to the [scenario reference](../reference/scenarios.md). Profil
 | --- | --- | --- | --- | --- |
 | Department orders | Order, Quartermaster approves, delivery | Scenario only; the pantry route is on in StationGrand profiles | G-40 | [Cargo and salvage](cargo-and-salvage.md#department-orders) |
 | Freight trade | Sell at the trading station | Scenario only | G-41 | [Cargo and salvage](cargo-and-salvage.md#freight-trade) |
-| Bounties | Print, pack, send and get paid | Scenario only | G-42 | [Cargo and salvage](cargo-and-salvage.md#bounties) |
-| Salvage | Pull a wreck with the magnet, mine, smelt | Scenario only | G-43 | [Cargo and salvage](cargo-and-salvage.md#salvage) |
-| Mail | Receive and deliver an ID-locked parcel | Scenario only | G-44 | [Cargo and salvage](cargo-and-salvage.md#mail) |
+| Bounties | Print, pack, send and get paid | `shift` | G-42 | [Cargo and salvage](cargo-and-salvage.md#bounties) |
+| Salvage | Pull a wreck with the magnet, mine, smelt | `shift` | G-43 | [Cargo and salvage](cargo-and-salvage.md#salvage) |
+| Mail | Receive and deliver an ID-locked parcel | `shift` | G-44 | [Cargo and salvage](cargo-and-salvage.md#mail) |
 
 ### Security
 
 | Mechanic | What players do | Available in | Tested by | Page |
 | --- | --- | --- | --- | --- |
-| Brig | Stun, cuff, brig timer, release | `brig` | H-46 | [Security](security.md#brig) |
+| Brig | Stun, cuff, brig timer, release | `shift`, `brig` | H-46 | [Security](security.md#brig) |
 | Security records | Set wanted status, see it on the HUD | StationGrand profiles | H-47 | [Security](security.md#security-records) |
 | Forensics | Collect and compare traces | StationGrand profiles | H-48 | [Security](security.md#forensics) |
 | Armory | Warden issues a weapon | StationGrand profiles | H-49 | [Security](security.md#armory) |
@@ -138,9 +141,9 @@ Scenario IDs link to the [scenario reference](../reference/scenarios.md). Profil
 
 | Mechanic | What players do | Available in | Tested by | Page |
 | --- | --- | --- | --- | --- |
-| Research | Research unlocks a lathe recipe | Scenario only | I-53 | [Science](science.md#research) |
-| Xenoarchaeology | Trigger and analyse an artifact | Scenario only | I-54 | [Science](science.md#xenoarchaeology) |
-| Anomaly | Contain an anomaly | Scenario only | I-55 | [Science](science.md#anomaly) |
+| Research | Research unlocks a lathe recipe | `shift` | I-53 | [Science](science.md#research) |
+| Xenoarchaeology | Trigger and analyse an artifact | `shift` | I-54 | [Science](science.md#xenoarchaeology) |
+| Anomaly | Contain an anomaly | `shift` | I-55 | [Science](science.md#anomaly) |
 
 ### Comms
 
@@ -148,37 +151,37 @@ Scenario IDs link to the [scenario reference](../reference/scenarios.md). Profil
 | --- | --- | --- | --- | --- |
 | Speech | Say, whisper, emote | All profiles | Within K-61 | [Comms](comms.md#speech) |
 | Department radio | Talk on a channel with the right key | All Grand profiles | K-61 | [Comms](comms.md#department-radio) |
-| Announcements and evacuation call | Captain announces and calls the shuttle | `greenshift`, `evacuation`, `zombie`, `outbreak` | K-62 | [Comms](comms.md#announcements-and-evacuation-call) |
-| PDA | Send messages, own a cartridge | Scenario only | K-64 | [Comms](comms.md#pda) |
+| Announcements and evacuation call | Captain announces and calls the shuttle | `shift`, `greenshift`, `evacuation`, `zombie`, `outbreak` | K-62 | [Comms](comms.md#announcements-and-evacuation-call) |
+| PDA | Send messages, own a cartridge | `shift` | K-64 | [Comms](comms.md#pda) |
 
 ### Rounds and profiles
 
 | Mechanic | What players do | Available in | Tested by | Page |
 | --- | --- | --- | --- | --- |
-| Evacuation shuttle | Shuttle arrives, docks, leaves; results screen | `evacuation`, `zombie`, `outbreak` | L-69 | [Rounds and profiles](rounds-and-profiles.md#evacuation-shuttle) |
+| Evacuation shuttle | Shuttle arrives, docks, leaves; results screen | `shift`, `evacuation`, `zombie`, `outbreak` | L-69 | [Rounds and profiles](rounds-and-profiles.md#evacuation-shuttle) |
 | Random events | An event happens and the crew resolves it | `dynamic` (Classic map) | L-70 | [Rounds and profiles](rounds-and-profiles.md#random-events) |
-| Guest role | A ghost takes an emergency response role | `guest-role` | L-71 | [Rounds and profiles](rounds-and-profiles.md#guest-role) |
+| Guest role | A ghost takes an emergency response role | `shift`, `guest-role` | L-71 | [Rounds and profiles](rounds-and-profiles.md#guest-role) |
 | Observer | Watch a round without a body | Profiles whose slot set names an observer | Not tested on its own | [Rounds and profiles](rounds-and-profiles.md#observer) |
 
 ### Antagonists and modes
 
 | Mechanic | What players do | Available in | Tested by | Page |
 | --- | --- | --- | --- | --- |
-| Revolution | Head revolutionaries convert crew; both outcomes | `revolution` | L-67 | [Antagonists and modes](antagonists-and-modes.md#revolution) |
-| Zombie | Infection spreads, survivors evacuate | `zombie`, `outbreak` | L-68 | [Antagonists and modes](antagonists-and-modes.md#zombie) |
-| Changeling | Absorb, take an identity, evolve an ability | `changeling` | M-73 | [Antagonists and modes](antagonists-and-modes.md#changeling) |
-| Thief | Steal a collection item | `thief` | M-74 | [Antagonists and modes](antagonists-and-modes.md#thief) |
+| Revolution | Head revolutionaries convert crew; both outcomes | `shift`, `revolution` | L-67 | [Antagonists and modes](antagonists-and-modes.md#revolution) |
+| Zombie | Infection spreads, survivors evacuate | `shift`, `zombie`, `outbreak` | L-68 | [Antagonists and modes](antagonists-and-modes.md#zombie) |
+| Changeling | Absorb, take an identity, evolve an ability | `shift`, `changeling` | M-73 | [Antagonists and modes](antagonists-and-modes.md#changeling) |
+| Thief | Steal a collection item | `shift`, `thief` | M-74 | [Antagonists and modes](antagonists-and-modes.md#thief) |
 | Wizard | Shop, attack spell, polymorph | `wizard` | M-75 | [Antagonists and modes](antagonists-and-modes.md#wizard) |
 | Xenoborgs | Collect brains into a core; both outcomes | `xenoborgs` | M-76 | [Antagonists and modes](antagonists-and-modes.md#xenoborgs) |
-| Space dragon | Rifts and carp | `dragon` | M-77 | [Antagonists and modes](antagonists-and-modes.md#space-dragon) |
-| Revenant | Essence and damage | `revenant` | M-78 | [Antagonists and modes](antagonists-and-modes.md#revenant) |
+| Space dragon | Rifts and carp | `shift`, `dragon` | M-77 | [Antagonists and modes](antagonists-and-modes.md#space-dragon) |
+| Revenant | Essence and damage | `shift`, `revenant` | M-78 | [Antagonists and modes](antagonists-and-modes.md#revenant) |
 | Dynamic | A director buys rules from a budget | `dynamic` | M-84 | [Antagonists and modes](antagonists-and-modes.md#dynamic) |
 | Deathmatch | Score, respawn, end by score | `arena` | M-85 | [Antagonists and modes](antagonists-and-modes.md#deathmatch) |
 
-## What is not in 0.87.0
+## What is not in 0.88.0
 
 - **Eleven scenarios are open.** They include traitor uplinks, nuclear operatives, ion storm laws and bomb
-  defusal. See [the scenario reference](../reference/scenarios.md#scenarios-not-in-0870).
+  defusal. See [the scenario reference](../reference/scenarios.md#scenarios-not-in-0880).
 - **Private only.** AI-driven crew seats, and the presets StationClassic, StationExpanded and the secret,
   survival and sandbox modes, exist only in the private built-in Station. The public host source contains some
   of their files, but the public build switches them off.

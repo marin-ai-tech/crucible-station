@@ -7,6 +7,7 @@ mod definitions;
 mod machine;
 mod machine_window;
 mod route;
+mod tool_flame;
 
 /// Client intents with already verified transport delivery.
 pub const QUEUE_RECIPE_EVENT: &str = "queue-crafting-recipe";
@@ -47,6 +48,7 @@ pub use route::{
     ConstructionRouteError, ConstructionRouteSummary, ConstructionStepPreview, construction_route,
     construction_route_steps, construction_route_summary,
 };
+pub use tool_flame::{TOOL_FLAME_COMPONENT, ToolFlame, set_tool_lit, tool_lit, tool_ready};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum CraftingError {

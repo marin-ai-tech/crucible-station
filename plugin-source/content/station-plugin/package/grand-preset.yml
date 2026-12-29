@@ -9,7 +9,7 @@
   id: StationGrand
   hub: station-roles
   rules: []
-  evacuationTicks: 1800
+  evacuationTicks: 5400
   mapRoles: {slotSet: StationSignedGrandMedicalCrew, fallback: Passenger}
 
 - type: roundPreset

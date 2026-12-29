@@ -18,7 +18,14 @@ use crate::registry::{ActionRegistry, ActionRequest, FieldKind};
 /// Version 3 adds the seat persona with its phrase catalogue to the offer.
 /// Version 4 adds the action handbook, the profession goals, the coarse map, the outcomes of the
 /// seat's last decisions and the persona's own access tags to the offer.
+/// The helper android's messages (`helper_ready`, `helper_question`, `helper_answer`) are additive
+/// within version 5: the server sends a question only to a service that announced `helper_ready`.
 pub const PROTOCOL_VERSION: u16 = 5;
+/// Upper bounds of a helper question: facts about the asking player and the length of each.
+pub const MAX_HELPER_FACTS: usize = 24;
+pub const MAX_HELPER_FACT_CHARS: usize = 200;
+/// The longest helper answer in characters.
+pub const MAX_HELPER_ANSWER_CHARS: usize = 400;
 /// Upper bounds of the version 4 offer fields.
 pub const MAX_HANDBOOK_ENTRIES: usize = 32;
 pub const MAX_GOALS: usize = 8;
@@ -69,6 +76,17 @@ pub enum ClientMessage {
         seats: u8,
         interval_ms: u64,
     },
+    /// The service can answer helper questions: how many it may still answer in this run
+    /// (0: none). Sent after authentication and after every helper answer.
+    HelperReady {
+        answers: u32,
+    },
+    /// Answer to [`ServerMessage::HelperQuestion`]: the text, or the reason there is none.
+    HelperAnswer {
+        question_id: u64,
+        text: Option<String>,
+        failure: Option<ServiceFailure>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
@@ -112,6 +130,34 @@ pub enum ServerMessage {
         decision_id: String,
         map_version: String,
     },
+    /// "What should I do next?" from a live player's helper android. `facts` are what the player
+    /// knows: own profession and briefing, room, hands, nearby devices and recent refusals; never
+    /// other players' roles. `locale` is the language of the answer.
+    HelperQuestion {
+        question_id: u64,
+        round: u32,
+        locale: String,
+        facts: Vec<String>,
+    },
+}
+
+impl ServerMessage {
+    /// A helper question within the bounds: at most [`MAX_HELPER_FACTS`] facts, each cut to
+    /// [`MAX_HELPER_FACT_CHARS`] characters, empty facts dropped.
+    pub fn helper_question(question_id: u64, round: u32, locale: &str, facts: &[String]) -> Self {
+        ServerMessage::HelperQuestion {
+            question_id,
+            round,
+            locale: locale.chars().take(16).collect(),
+            facts: facts
+                .iter()
+                .map(|fact| fact.trim())
+                .filter(|fact| !fact.is_empty())
+                .take(MAX_HELPER_FACTS)
+                .map(|fact| fact.chars().take(MAX_HELPER_FACT_CHARS).collect())
+                .collect(),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -941,6 +987,51 @@ mod tests {
         ));
         let extra = br#"{"version":5,"message":{"type":"seat_plan","seats":1,"interval_ms":1,"model":"x"}}"#;
         assert!(decode::<ClientMessage>(extra).is_err());
+    }
+
+    #[test]
+    fn helper_messages_round_trip_within_their_bounds() {
+        let facts: Vec<String> = (0..30)
+            .map(|n| format!("fact {n} {}", "x".repeat(300)))
+            .collect();
+        let ServerMessage::HelperQuestion { facts: kept, .. } =
+            ServerMessage::helper_question(7, 2, "ru", &facts)
+        else {
+            panic!("shape");
+        };
+        assert_eq!(kept.len(), MAX_HELPER_FACTS);
+        assert!(
+            kept.iter()
+                .all(|fact| fact.chars().count() == MAX_HELPER_FACT_CHARS)
+        );
+        let question =
+            ServerMessage::helper_question(7, 2, "ru", &["Job: Chemist".into(), " ".into()]);
+        assert_eq!(
+            &encode(&question).unwrap()[HEADER_BYTES..],
+            br#"{"version":5,"message":{"type":"helper_question","question_id":7,"round":2,"locale":"ru","facts":["Job: Chemist"]}}"#
+        );
+        let ready = br#"{"version":5,"message":{"type":"helper_ready","answers":4}}"#;
+        assert!(matches!(
+            decode::<ClientMessage>(ready).unwrap(),
+            ClientMessage::HelperReady { answers: 4 }
+        ));
+        let answer = br#"{"version":5,"message":{"type":"helper_answer","question_id":7,"text":"Open the dispenser.","failure":null}}"#;
+        assert!(matches!(
+            decode::<ClientMessage>(answer).unwrap(),
+            ClientMessage::HelperAnswer {
+                question_id: 7,
+                text: Some(_),
+                failure: None
+            }
+        ));
+        let failed = br#"{"version":5,"message":{"type":"helper_answer","question_id":7,"text":null,"failure":"quota_exhausted"}}"#;
+        assert!(matches!(
+            decode::<ClientMessage>(failed).unwrap(),
+            ClientMessage::HelperAnswer {
+                failure: Some(ServiceFailure::QuotaExhausted),
+                ..
+            }
+        ));
     }
 
     #[test]

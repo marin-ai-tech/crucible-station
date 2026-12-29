@@ -29,9 +29,8 @@ pub(super) fn register(ctx: &mut RegisterContext<'_>) {
         ConsolePolicy {
             may_operate: station_grand_zombie::may_operate_console,
             command_events: |world| {
-                active_preset(world).is_some_and(|preset| {
-                    preset == GRAND_GREENSHIFT || station_grand_evacuation::supports_preset(preset)
-                })
+                active_preset(world) == Some(GRAND_GREENSHIFT)
+                    || station_grand_evacuation::serves_round(world)
             },
             reject_recall: station_grand_evacuation::reject_recall,
             ..ConsolePolicy::default()
@@ -55,7 +54,7 @@ pub(super) fn bind_grand_console(world: &mut World, map: &LoadedMap) -> Result<(
         return Err("the signed Grand console needs one station grid".to_owned());
     };
     console::bind_console(world, console, map.map_uid)?;
-    if active_preset(world).is_some_and(station_grand_evacuation::supports_preset) {
+    if station_grand_evacuation::serves_round(world) {
         return Ok(());
     }
     bind_hub(

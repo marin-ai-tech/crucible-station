@@ -1,15 +1,15 @@
-//! Neutral state serializers for core modules, shared by the Robust and CWP adapters:
+//! Neutral state serializers for core modules, shared by the client protocol adapters:
 //! `Vitals`, `Damageable`, `Hands` and `Inventory`, active statuses and actions, `RoleDocument`.
 //!
 //! Values are neutral (core field names). Translation into client types stays in the adapters:
 //! Robust attaches these serializers in its own order ([`register_status_states`] and the other
-//! functions one by one), CWP all at once ([`register_hud_states`]). Registering again changes
+//! functions one by one), another adapter all at once ([`register_hud_states`]). Registering again changes
 //! nothing: a component that already has a serializer is skipped.
 
 use crucible_damage::Damageable;
 use crucible_ecs::{Component, ComponentRegistry, Tick, World};
 use crucible_interaction::Hands;
-use crucible_items::{Inventory, equipped_item, inventory_slots};
+use crucible_items::{Inventory, inventory_contents};
 use crucible_replication::{
     FieldSelection, NeutralValue as N, ReplicatedComponents, StateContext, StateSerializer,
 };
@@ -87,6 +87,10 @@ pub fn register_role_document(components: &mut ReplicatedComponents, registry: &
                 ("role".into(), N::str(document.role.as_str())),
                 ("department".into(), N::str(document.department.as_str())),
                 ("icon".into(), N::str(document.icon.as_str())),
+                (
+                    "title".into(),
+                    N::str(document.title.as_deref().unwrap_or_default()),
+                ),
             ])
         },
     );
@@ -209,14 +213,12 @@ pub fn inventory_state(ctx: &StateContext<'_>, _: &Inventory, _: FieldSelection)
 }
 
 fn slots_state(ctx: &StateContext<'_>) -> N {
-    let containers = inventory_slots(ctx.world(), ctx.uid())
-        .map(|slot| {
+    let containers = inventory_contents(ctx.world(), ctx.uid())
+        .into_iter()
+        .map(|(slot, item)| {
             N::Struct(vec![
                 ("name".into(), N::str(slot)),
-                (
-                    "item".into(),
-                    ctx.entity(equipped_item(ctx.world(), ctx.uid(), slot)),
-                ),
+                ("item".into(), ctx.entity(item)),
             ])
         })
         .collect();

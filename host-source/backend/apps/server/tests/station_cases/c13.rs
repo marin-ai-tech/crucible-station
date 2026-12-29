@@ -92,6 +92,10 @@ impl PowerFrame {
             .query::<(ExternalLightPower, LightState)>()
             .into_snapshot()
             .into_iter()
+            // The ordinary shift adds lamps that wait for the panels and the engine.
+            .filter(|&id| {
+                world.entity_meta(id).and_then(|meta| meta.prototype()) == Some("Poweredlight")
+            })
             .map(|id| (id, world.get::<LightState>(id).unwrap().enabled()))
             .collect();
         Self {
@@ -403,6 +407,11 @@ pub(crate) fn run(
     let [workshop] = world
         .query::<(CraftingMachine, PowerLoad)>()
         .into_snapshot()
+        .into_iter()
+        .filter(|&machine| {
+            world.entity_meta(machine).and_then(|meta| meta.prototype()) == Some("Autolathe")
+        })
+        .collect::<Vec<_>>()
         .try_into()
         .expect("one standard Workshop machine");
     let grid = world.get::<Transform>(panel).unwrap().grid_uid().unwrap();

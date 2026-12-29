@@ -51,7 +51,7 @@ pub(crate) fn run(
     let grid = position(world(crew.server), crew.actors[0])
         .grid_uid()
         .unwrap();
-    let circuit = station_exhaust::install(crew.server.runtime_mut().world_mut(), grid)
+    let circuit = station_exhaust::prepared(crew.server.runtime_mut().world_mut(), grid)
         .expect("active Station prepares the authored panic exhaust circuit");
     let [room, _, receiver, _] = circuit.cells;
     let alarm = circuit.alarm;

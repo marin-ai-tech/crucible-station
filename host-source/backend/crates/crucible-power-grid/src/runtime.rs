@@ -102,6 +102,11 @@ impl MeteredPowerSource {
     pub fn limit_per_tick(&self) -> u64 {
         self.limit_per_tick
     }
+    /// Sets the most the source gives in one tick, at least one credit. The owning gameplay
+    /// system decides it, such as an injection rate or a power level.
+    pub fn set_limit_per_tick(&mut self, limit: u64) {
+        self.limit_per_tick = limit.max(1);
+    }
     pub fn enabled(&self) -> bool {
         self.enabled
     }
@@ -212,6 +217,15 @@ impl SolarPanel {
     pub fn set_intact(&mut self, intact: bool) {
         self.intact = intact;
     }
+    pub fn enabled(&self) -> bool {
+        self.enabled
+    }
+    pub fn intact(&self) -> bool {
+        self.intact
+    }
+    pub fn layer(&self) -> VoltageLayer {
+        self.layer
+    }
 }
 impl Component for SolarPanel {}
 
@@ -306,6 +320,10 @@ impl EnergyCell {
 
     pub fn stored(&self) -> u64 {
         self.stored
+    }
+
+    pub fn capacity(&self) -> u64 {
+        self.capacity
     }
 }
 
@@ -572,6 +590,16 @@ impl PowerGridState {
         self.allocation
             .as_ref()
             .map(|result| result.as_ref().map_err(|error| *error))
+    }
+
+    /// The installed, intact cables of the last committed tick in position order, with their sides.
+    pub fn cables(&self) -> &[(CablePosition, Connections)] {
+        &self.cables
+    }
+
+    /// The connected components of [`Self::cables`]; `None` while the layout is rejected.
+    pub fn topology(&self) -> Option<&PowerTopology> {
+        self.topology.as_ref()?.as_ref().ok()
     }
 }
 
@@ -1066,7 +1094,7 @@ fn prepare_solar_commit(
     Ok(changes)
 }
 
-fn offset_terminal(
+pub(crate) fn offset_terminal(
     world: &World,
     device: EntityUid,
     terminal: StorageTerminal,
@@ -1077,7 +1105,7 @@ fn offset_terminal(
     Some(position)
 }
 
-fn installed<'w, C: Component, T>(
+pub(crate) fn installed<'w, C: Component, T>(
     world: &'w World,
     read: impl FnMut(EntityUid, &'w C) -> Option<T> + 'w,
 ) -> impl Iterator<Item = T> + 'w {
@@ -1105,7 +1133,7 @@ fn effective_cable_terminal(
     position(world, device, cable.layer)
 }
 
-fn metered_terminal(
+pub(crate) fn metered_terminal(
     world: &World,
     source: EntityUid,
     meter: &MeteredPowerSource,
@@ -1131,7 +1159,11 @@ fn socket_terminal(world: &World, device: EntityUid, cable: &PowerCable) -> Opti
         .then_some(terminal)
 }
 
-fn position(world: &World, device: EntityUid, layer: VoltageLayer) -> Option<CablePosition> {
+pub(crate) fn position(
+    world: &World,
+    device: EntityUid,
+    layer: VoltageLayer,
+) -> Option<CablePosition> {
     let transform = world.get::<Transform>(device)?;
     let grid = transform.grid_uid()?;
     let map = transform.map_uid()?;

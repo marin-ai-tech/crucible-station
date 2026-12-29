@@ -5,7 +5,7 @@ use crate::{
 };
 use crucible_access::{AccessReader, check_access};
 use crucible_ecs::{Component, EntityUid, System, SystemInit, World};
-use crucible_environment::{SelectiveGasTransfer, queue_selective_gas_transfer};
+use crucible_environment::{CellKey, SelectiveGasTransfer, queue_selective_gas_transfer};
 use crucible_ext::{ComponentSpec, RegisterContext};
 use crucible_interaction::{
     Hands, InteractionKind, InteractionRequest, active_hand_item, check_hand_interaction,
@@ -31,6 +31,26 @@ impl Component for GasScrubber {}
 impl GasScrubber {
     pub fn enabled(&self) -> bool {
         self.enabled
+    }
+
+    /// The cell the scrubber draws from.
+    pub fn inlet(&self) -> CellKey {
+        self.transfer.inlet
+    }
+
+    /// The cell the scrubber delivers its substance to.
+    pub fn outlet(&self) -> CellKey {
+        self.transfer.outlet
+    }
+
+    /// The substance the scrubber takes out.
+    pub fn substance(&self) -> &str {
+        &self.transfer.substance
+    }
+
+    /// Whether it is an inline filter with its own feeder rather than a room scrubber.
+    pub fn is_filter(&self) -> bool {
+        self.filter_feeder.is_some()
     }
 
     fn in_round(&self, world: &World) -> bool {
@@ -130,6 +150,33 @@ fn can_transfer(world: &World, request: &SelectiveGasTransfer) -> bool {
                     None => is_load_powered(world, request.device),
                 }
         })
+}
+
+/// Whether a scrubber of this round has the power it needs, enabled or not.
+pub fn scrubber_powered(world: &World, device: EntityUid) -> bool {
+    world.get::<GasScrubber>(device).is_some_and(|scrubber| {
+        scrubber.in_round(world)
+            && match scrubber.filter_feeder {
+                Some(feeder) => {
+                    installed_feeder(world, &scrubber.transfer, feeder)
+                        && is_load_powered_with_fixed_feeder(world, device, feeder)
+                }
+                None => is_load_powered(world, device),
+            }
+    })
+}
+
+/// Turns a scrubber of this round on or off for a controller that already checked the user,
+/// such as the air alarm window. False when the scrubber is not of this round.
+pub fn set_gas_scrubber(world: &mut World, device: EntityUid, enabled: bool) -> bool {
+    let round = current_round(world);
+    match world.get_mut::<GasScrubber>(device) {
+        Some(scrubber) if round == Some(scrubber.round) => {
+            scrubber.enabled = enabled;
+            true
+        }
+        _ => false,
+    }
 }
 
 fn capture(world: &World, actor: EntityUid, device: EntityUid) -> Option<GasScrubber> {

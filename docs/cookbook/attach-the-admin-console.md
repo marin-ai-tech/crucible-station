@@ -1,8 +1,13 @@
 # Attach the administrator console
 
-The Crucible administrator from a Core 0.2.x release can start the Station runner, show which package version is
+The Crucible administrator from a Core 0.3.x release can start the Station runner, show which package version is
 selected and display the Station panel. It binds to loopback, so you reach it through an SSH tunnel. This recipe
-writes the plugin slot configuration and starts the console against the signed runner.
+writes the plugin slot configuration and starts the console against the [test bench](run-a-session.md#the-test-bench).
+
+A session started this way stops after 300 seconds, like every listener of the bench. The console stops its server by
+writing `quit` to its standard input, and `station-server` reads typed commands only from a terminal. So
+`station-server` cannot be the managed server of the console in 0.88.0. For players, run `station-server` on its own;
+use the console to look at the package, the panel and short sessions.
 
 ## On this page
 
@@ -21,9 +26,10 @@ Station panel, and **Start engine** starts a session.
 
 ## Before you start
 
-- An unpacked Crucible Core 0.2.0 or 0.2.1 release. Its `crucible-admin` and
+- An unpacked Crucible Core 0.3.0 release. Its `crucible-admin` and
   `tools/plugin-preflight/admin_controller.py` come from Core, not from this repository.
-- Station installed in a store owned by the service account ([Install the package](install-the-package.md)).
+- Station installed in the store `$state/store`, owned by the service account. Use the
+  [installer script](install-the-package.md#the-installer-script) with `--store "$state/store"`.
 - A private incoming archive directory, separate from the store.
 - Shell variables with absolute paths: `host` (the extracted host directory), `core` (the unpacked Core release) and
   `state` (the private state directory).
@@ -44,7 +50,7 @@ Station panel, and **Start engine** starts a session.
          "store": "/srv/station/state/store",
          "inbox": "/srv/station/state/incoming",
          "trusted_key": "/srv/station/keys/station-package.pub.pem",
-         "core": "0.2.0",
+         "core": "0.3.0",
          "abi": 1,
          "os": "linux",
          "arch": "x86_64",
@@ -80,8 +86,10 @@ Station panel, and **Start engine** starts a session.
 
 ## Check the result
 
-- **Plugins** shows the selected identity `station--0.87.0--28ff6c4f…e145` as verified.
-- The Station panel shows the title "Station" and five fields: Package version, Profiles, Round, Phase and Players. The Profiles field is fixed text that also names engineering profiles; no engineering profile is playable in 0.87.0.
+- **Plugins** shows the selected identity `station--0.88.0--<sha256>` as verified.
+- The Station panel shows the title "Station" and five fields: Package version, Profiles, Round, Phase and Players.
+  The Profiles field is a fixed text, not a list of the 18 profiles. It also names engineering profiles; no separate
+  engineering profile exists, the engineering sites are part of the `shift` profile.
 - After **Start engine**, Round, Phase and Players show values the host reports.
 
 ## What can go wrong
@@ -89,6 +97,7 @@ Station panel, and **Start engine** starts a session.
 - **"The signed package contains an invalid admin panel."** The panel breaks a schema rule. The package itself is
   still verified. See [Admin panel](../extending/admin-panel.md).
 - **The configuration is refused.** A slot field is missing or extra, a path is relative, or `store` equals `inbox`.
+- **The session ends after five minutes.** This is the limit of the bench, not a fault of the console.
 - **The selection does not change while the host runs.** Select only while the host is stopped. The selection
   takes effect on the next start.
 - **The panel is missing.** The console showed the version as unverified, or the package has no panel.

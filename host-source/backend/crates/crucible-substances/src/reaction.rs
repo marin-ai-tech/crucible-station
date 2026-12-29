@@ -9,6 +9,104 @@ use crate::{Mixture, Quantity, Solution, SubstanceError};
 /// The maximum number of consecutive recipe applications per operation.
 pub const REACTION_LIMIT: usize = 64;
 
+/// One recipe as a reader sees it: the smallest whole ratio of inputs to products and the
+/// temperature window in kelvin. `maximum_temperature` is `f32::MAX` when there is no upper bound.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReactionRecipe {
+    pub id: String,
+    pub inputs: Mixture,
+    pub products: Mixture,
+    pub minimum_temperature: f32,
+    pub maximum_temperature: f32,
+}
+
+/// Every loaded recipe in the order the engine tries them.
+pub fn reaction_recipes(world: &World) -> Vec<ReactionRecipe> {
+    world
+        .resource::<Arc<Catalog>>()
+        .map(|catalog| {
+            catalog
+                .reactions
+                .iter()
+                .map(|recipe| ReactionRecipe {
+                    id: recipe.id.clone(),
+                    inputs: recipe.inputs.clone(),
+                    products: recipe.products.clone(),
+                    minimum_temperature: recipe.minimum_temperature,
+                    maximum_temperature: recipe.maximum_temperature,
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Puts `amount` of one substance into a vessel and runs the reactions it allows, like a
+/// transfer from an endless source at the vessel's own temperature.
+pub fn add_substance(
+    world: &mut World,
+    vessel: EntityUid,
+    substance: &str,
+    amount: Quantity,
+) -> Result<TransferOutcome, SubstanceError> {
+    let catalog = world
+        .resource::<Arc<Catalog>>()
+        .ok_or(SubstanceError::ModuleUnavailable)?;
+    let incoming = Mixture::try_from_parts([(substance, amount)])?;
+    catalog.check_contents(&incoming)?;
+    let mut target = solution(world, vessel)?.clone();
+    catalog.check_contents(target.contents())?;
+    if u64::from(target.volume().raw()) + u64::from(amount.raw())
+        > u64::from(target.capacity().raw())
+    {
+        return Err(SubstanceError::CapacityExceeded);
+    }
+    target.contents.add(&incoming)?;
+    let reactions = plan_reactions(catalog, &mut target)?;
+    write_solution(world, vessel, target);
+    notify(world, vessel, &reactions);
+    Ok(TransferOutcome {
+        moved: incoming,
+        reactions,
+    })
+}
+
+/// Moves exactly `amount` of one substance between vessels, as when a machine separates a part
+/// of a mixture. The rest of both compositions stays as it was.
+pub fn transfer_substance(
+    world: &mut World,
+    source: EntityUid,
+    destination: EntityUid,
+    substance: &str,
+    amount: Quantity,
+) -> Result<TransferOutcome, SubstanceError> {
+    if source == destination {
+        return Err(SubstanceError::SameVessel);
+    }
+    let catalog = world
+        .resource::<Arc<Catalog>>()
+        .ok_or(SubstanceError::ModuleUnavailable)?;
+    let mut origin = solution(world, source)?.clone();
+    let mut target = solution(world, destination)?.clone();
+    catalog.check_contents(origin.contents())?;
+    catalog.check_contents(target.contents())?;
+    let space = target.capacity().raw() - target.volume().raw();
+    let taken = amount
+        .raw()
+        .min(origin.contents().amount(substance).raw())
+        .min(space);
+    if taken == 0 {
+        return Ok(TransferOutcome::default());
+    }
+    let moved = Mixture::try_from_parts([(substance, Quantity::from_raw(taken))])?;
+    origin.contents.subtract(&moved);
+    target.contents.add(&moved)?;
+    let reactions = plan_reactions(catalog, &mut target)?;
+    write_solution(world, source, origin);
+    write_solution(world, destination, target);
+    notify(world, destination, &reactions);
+    Ok(TransferOutcome { moved, reactions })
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReactionApplication {
     pub id: String,
@@ -223,5 +321,80 @@ fn notify(world: &mut World, vessel: EntityUid, outcome: &ReactionOutcome) {
             outcome: outcome.clone(),
         };
         world.raise(vessel, &mut event);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crucible_ecs::ComponentRegistration;
+
+    use super::*;
+
+    fn world_with(reactions: Vec<Reaction>) -> (World, EntityUid, EntityUid) {
+        let mut builder = World::builder();
+        builder
+            .register_component(ComponentRegistration::new::<Solution>("Solution", "test"))
+            .unwrap();
+        let (mut world, _) = builder.build().unwrap();
+        let mut catalog = Catalog::default();
+        for id in ["A", "B", "C"] {
+            catalog.substances.insert(id.to_owned(), Default::default());
+        }
+        catalog.reactions = reactions;
+        world.insert_resource(Arc::new(catalog));
+        let empty = || Solution::new(Quantity::from_raw(1000), 293.0, Mixture::default()).unwrap();
+        let first = world.spawn();
+        world.add_component(first, empty()).unwrap();
+        let second = world.spawn();
+        world.add_component(second, empty()).unwrap();
+        (world, first, second)
+    }
+
+    fn mixture(parts: &[(&str, u32)]) -> Mixture {
+        Mixture::try_from_parts(parts.iter().map(|&(id, raw)| (id, Quantity::from_raw(raw))))
+            .unwrap()
+    }
+
+    #[test]
+    fn an_added_substance_reacts_and_the_book_lists_the_recipe() {
+        let (mut world, beaker, _) = world_with(vec![Reaction {
+            id: "AB".to_owned(),
+            priority: 0,
+            minimum_temperature: 0.0,
+            maximum_temperature: f32::MAX,
+            inputs: mixture(&[("A", 1), ("B", 1)]),
+            products: mixture(&[("C", 2)]),
+        }]);
+        add_substance(&mut world, beaker, "A", Quantity::from_raw(300)).unwrap();
+        let outcome = add_substance(&mut world, beaker, "B", Quantity::from_raw(200)).unwrap();
+        assert_eq!(outcome.reactions.applications.len(), 1);
+        let contents = world.get::<Solution>(beaker).unwrap().contents().clone();
+        assert_eq!(contents, mixture(&[("A", 100), ("C", 400)]));
+        assert_eq!(
+            add_substance(&mut world, beaker, "A", Quantity::from_raw(600)),
+            Err(SubstanceError::CapacityExceeded)
+        );
+        assert!(add_substance(&mut world, beaker, "Z", Quantity::from_raw(1)).is_err());
+        let book = reaction_recipes(&world);
+        assert_eq!(book.len(), 1);
+        assert_eq!(book[0].products, mixture(&[("C", 2)]));
+    }
+
+    #[test]
+    fn one_substance_moves_and_the_rest_stays() {
+        let (mut world, beaker, buffer) = world_with(Vec::new());
+        add_substance(&mut world, beaker, "A", Quantity::from_raw(300)).unwrap();
+        add_substance(&mut world, beaker, "B", Quantity::from_raw(200)).unwrap();
+        let moved =
+            transfer_substance(&mut world, beaker, buffer, "A", Quantity::from_raw(500)).unwrap();
+        assert_eq!(moved.moved, mixture(&[("A", 300)]));
+        assert_eq!(
+            world.get::<Solution>(beaker).unwrap().contents(),
+            &mixture(&[("B", 200)])
+        );
+        assert_eq!(
+            world.get::<Solution>(buffer).unwrap().contents(),
+            &mixture(&[("A", 300)])
+        );
     }
 }

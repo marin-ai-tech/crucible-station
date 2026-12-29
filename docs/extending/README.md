@@ -53,8 +53,8 @@ release key, and do not ask a host to trust bytes it was not signed for.
 - Read and change every data file in `plugin-source/`.
 - Build a package with the public builder and sign it with your own key, in development mode or with your own
   rights approval record.
-- Inspect and install that package into your own store with your own key. The installer does not consult the
-  runner's anchors.
+- Inspect and install that package into your own store with your own key. The installer script does not consult the
+  runner's anchors; `station-server install` does, so it accepts only the release key.
 - Show its panel in the Crucible administrator, if you configure the slot with your own key.
 - Build both host variants from `host-source/` and print their compatibility values.
 - Read the host modules, the profile logic and the scenario harness.
@@ -65,7 +65,7 @@ release key, and do not ask a host to trust bytes it was not signed for.
   tool that signs host policies is not part of the release.
 - **Run your own package on the shipped host without changing its anchors.** The shipped runner pins the release
   key and the released `station.so`. Replacing the anchor files in your own copy of a distribution is possible in
-  principle, but nobody has tried it with 0.87.0. Treat it as untested.
+  principle, but nobody has tried it with 0.88.0. Treat it as untested.
 - **Add a profile, a payload file or a scenario with data alone.** These lists are fixed in code.
 - **Change game rules with data alone.** Rules run in the host.
 

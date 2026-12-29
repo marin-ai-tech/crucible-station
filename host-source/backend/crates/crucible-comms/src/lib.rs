@@ -24,11 +24,14 @@ pub use ingress::{
     is_configured, is_current_address, is_current_event,
 };
 pub use radio::{
-    GridRadio, PoweredRadioRelay, RadioHeadset, RadioKey, RadioRelay, equipped_radio_channels,
-    register_radio_components,
+    GridRadio, PoweredRadioRelay, RadioHeadset, RadioKey, RadioRelay, RadioRouteView, RelayView,
+    equipped_radio_channels, register_radio_components,
 };
 
-pub use routing::{CHANNEL_KIND, ChannelDefinition, ChannelProvider, set_channel_provider};
+pub use routing::{
+    CHANNEL_KIND, ChannelDefinition, ChannelProvider, channel_ids, channel_permits, radio_route,
+    set_channel_provider,
+};
 
 pub const MODULE_ID: &str = "comms";
 pub const ACTION_SPEAK: &str = "speak";

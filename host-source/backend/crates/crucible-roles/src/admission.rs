@@ -81,12 +81,26 @@ pub fn admit(world: &mut World, request: &AdmissionRequest) -> Result<AdmissionR
     require_playing_phase(world)?;
 
     let participant = key(context);
+    let mut session = session;
     if state(world)?.minds.contains_key(&participant) {
-        let (_, mind) = assigned_mind(world, context)?;
+        let (uid, mind) = assigned_mind(world, context)?;
         if mind.hub == request.hub && request.selection.matches(mind.public_role.as_deref()) {
             return resume(world, context);
         }
-        return Err(RoleError::AlreadyAssigned);
+        // An observer admitted without a body may join the round later: the observer body goes
+        // only once the late join can be planned, so a refused join keeps the observer.
+        if !(matches!(request.selection, AdmissionSelection::LateJoin { .. })
+            && crate::observation::is_plain_observer(world, mind))
+        {
+            return Err(RoleError::AlreadyAssigned);
+        }
+        check_admission_phase(world, request.selection.kind())?;
+        build_plan(world, request)?;
+        if state(world)?.in_progress.contains(&participant) {
+            return Err(RoleError::InProgress);
+        }
+        crate::observation::release_observer(world, context, uid)?;
+        session = live_session(world, context)?;
     }
     check_admission_phase(world, request.selection.kind())?;
     if session.status != SessionStatus::Connected {

@@ -1,17 +1,19 @@
 # Acceptance scenarios
 
 An acceptance scenario is a scripted server run that plays one mechanic through ordinary player input on the
-installed package and records evidence. Station 0.87.0 accepts 74 scenarios in 13 areas, from arrival on the
+installed package and records evidence. Station 0.88.0 accepts 74 scenarios in 13 areas, from arrival on the
 station to antagonist modes. This page lists every scenario with its area, the preset it runs on and what it
-covers, the 11 scenarios that are not in 0.87.0, and how the 74 scenarios relate to the 599 checked outcomes.
+covers, the 11 scenarios that are not in 0.88.0, how the 74 scenarios relate to the 599 checked outcomes, and the
+joint checks that run many systems in one shift.
 
 ## On this page
 
 - [How scenarios work](#how-scenarios-work)
-- [Results for 0.87.0](#results-for-0870)
+- [Results for 0.88.0](#results-for-0880)
 - [Running a scenario](#running-a-scenario)
+- [Joint checks of the shift](#joint-checks-of-the-shift)
 - [The 74 scenarios](#the-74-scenarios)
-- [Scenarios not in 0.87.0](#scenarios-not-in-0870)
+- [Scenarios not in 0.88.0](#scenarios-not-in-0880)
 - [Terms](#terms)
 - [See also](#see-also)
 
@@ -22,8 +24,9 @@ covers, the 11 scenarios that are not in 0.87.0, and how the 74 scenarios relate
 - A scenario loads the signed package, starts a round on one preset and drives seated players through the same
   input path a game client uses. Where a scenario needs props or an injury that the map does not have, it stages
   them and says so in its evidence.
-- Many systems on the mechanics pages are switched on only by their scenario. The table shows the preset each
-  scenario runs on. Where no playable profile reaches the system, the mechanics pages mark it "Scenario only".
+- A scenario switches on only the systems it needs. The table shows the preset each scenario runs on. Most of these
+  systems are also in the `shift` profile, all together; [The shift](profiles-and-presets.md#the-shift) lists them and
+  the ones that are not there. A system that no profile reaches is one you can see only in its scenario.
 - The title names the feature as Space Station 14 players know it. The accepted Crucible scenario is often a
   narrower authored slice: one site, one recipe, one cocktail. Read a title as "the accepted scenario covers a
   slice of this", not as full parity.
@@ -32,9 +35,9 @@ The harness is part of the public host source: the scenario list in `apps/server
 `apps/server/src/bin/plugin_tick_lab/`, and the scenario code that the host includes from
 `apps/server/tests/station_cases/`. See [Scenarios](../extending/scenarios.md).
 
-## Results for 0.87.0
+## Results for 0.88.0
 
-- **74 of 74 scenarios passed** in the acceptance of the signed 0.87.0 bytes on the build host.
+- **74 of 74 scenarios passed** on the 0.88.0 build, on the build host.
 - **599 checked outcomes.** Scenarios record checks. Each check has an identifier, an expected result and an
   observed result. Across the 74 scenarios there are 599 of them, and all 599 passed with no differences between
   expected and observed results (`plugin-source/docs/release.md`).
@@ -45,12 +48,30 @@ The harness is part of the public host source: the scenario list in `apps/server
 
 ## Running a scenario
 
-The shipped runner accepts `--station-case CASE EVIDENCE_DIR`. `CASE` is one of the 74 IDs or the variant
-`L-69-blocked`, 75 IDs in all; `EVIDENCE_DIR` is an existing directory for the evidence files. Any other ID is refused with
-"unsupported installed Station case".
+Scenarios run on the [test bench](../glossary.md#test-bench), not through `station-server`. The shipped runner accepts
+`--station-case CASE EVIDENCE_DIR`. `CASE` is one of the 74 IDs, the variant `L-69-blocked`, or one of the joint checks
+`shift` and `shift-modes`, 77 values in all. `EVIDENCE_DIR` is an existing directory for the evidence files. Any other
+value is refused with "unsupported installed Station case".
 
 Running a scenario from a public download has not been tried. Treat it as unverified. See
-[Runner CLI](runner-cli.md) for the other flags.
+[Command-line reference](runner-cli.md#the-runner) for the other flags.
+
+## Joint checks of the shift
+
+A scenario checks one system alone. Three more ways to run the bench check the systems together, in the round that the
+`shift` profile gives to players:
+
+- **`--shift-sites`** runs one scenario among all sites of the shift. It works for the scenarios on the `StationGrand`
+  preset; for another preset the host refuses with `<preset> scenarios have no shift sites`. C-14, D-23, D-24 and H-50
+  also run on `StationGrand`, but their sites are not in the shift, so do not use the flag with them. The other 46
+  scenarios passed this way with 411 checks on a development build of 0.88.0.
+- **`shift`** plays one round in which ten crew members work in seven departments, waits for the automatic shuttle and
+  checks that the next round starts. It writes its observations to `shift.json`. Its time budget is 240 seconds.
+- **`shift-modes`** plays one round for each of the six antagonist modes with 20 players. Its time budget is
+  600 seconds.
+
+Scripted players on the server take part in these checks. They are not counted among the 74 scenarios and the
+599 outcomes, and they do not replace a session with live players.
 
 ## The 74 scenarios
 
@@ -143,7 +164,8 @@ It is not counted among the 74.
 No scenario runs the `StationZombie` preset of the `zombie` profile directly; L-68 runs the outbreak preset, which
 shares the zombie logic.
 
-## Scenarios not in 0.87.0
+<a id="scenarios-not-in-0870"></a>
+## Scenarios not in 0.88.0
 
 These 11 scenarios are open. They are not part of the package, and the shipped runner refuses their IDs. The
 release does not state a reason for each. Some have partial code in the private built-in Station only.
@@ -168,10 +190,12 @@ release does not state a reason for each. Some have partial code in the private 
 - [Evidence directory](../glossary.md#evidence-directory) — the directory a scenario run writes its evidence to.
 - [Preset](../glossary.md#preset) — the round definition a scenario runs on.
 - [Runner](../glossary.md#runner) — the shipped script that verifies and starts the host.
+- [Test bench](../glossary.md#test-bench) — the runner started directly.
+- [Shift](../glossary.md#shift) — the profile with every department in one round.
 
 ## See also
 
 - [Mechanics map](../mechanics/README.md)
 - [Scenarios](../extending/scenarios.md)
 - [Profiles and presets reference](profiles-and-presets.md)
-- [Runner CLI](runner-cli.md)
+- [Command-line reference](runner-cli.md)

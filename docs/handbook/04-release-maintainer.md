@@ -3,7 +3,7 @@
 Owen builds and signs the packages that Lantern Hall runs, and he follows how official Station releases are made so
 that his own builds are just as traceable. This chapter describes the Station release procedure as the maintainer
 publishes it: select, verify, review, approve and confirm. It shows how a package is built with a rights approval, how
-the hosts are built reproducibly, what the acceptance of 0.87.0 covered and how the assets reach GitHub. It also marks
+the hosts are built reproducibly, what the acceptance of 0.88.0 covered and how the assets reach GitHub. It also marks
 the steps that only the Station maintainer can do.
 
 ## On this page
@@ -61,7 +61,7 @@ python3 -B tools/station-release/build_plugin.py \
   --output "$STATION_OUTPUT"
 ```
 
-The defaults are version `0.87.0`, Core from `0.2.0` up to, but not including, `0.3.0`, and the compiler `cc`. The
+The defaults are version `0.88.0`, Core from `0.3.0` up to, but not including, `0.4.0`, and the compiler `cc`. The
 output directory must be new and outside the source tree.
 
 The approval record is a JSON file with these fields:
@@ -88,37 +88,58 @@ signs the exact manifest bytes and writes an uncompressed USTAR archive. It also
 
 *Owen · needs: the Rust toolchain pinned in `host-source/backend/rust-toolchain.toml`*
 
-The 0.87.0 hosts were built from the unpacked host source export with Rust 1.100.0 on Ubuntu 24.04. The build used
+The hosts are built from the unpacked host source export with the pinned toolchain, Rust 1.100.0. The build uses
 `cargo build --locked --offline --release` for each variant, with `CARGO_INCREMENTAL=0` and `--remap-path-prefix`
-flags that keep the builder's home directory out of the executables. Two builds of each variant from the same source
-directory and flags gave byte-identical executables. A build from a different source directory embeds that directory
-in two strings, so its hash differs.
+flags that keep the builder's home directory out of the executables. For release 0.88.0, two builds of each variant
+from the same source directory and flags gave byte-identical executables. A build from a different source directory
+embeds that directory in two strings, so its hash differs.
 
-The executables need glibc symbol versions up to 2.35. The release records these hashes:
+The release records the hashes in these places:
 
-| File | SHA-256 |
+| File | Where its SHA-256 is |
 | --- | --- |
-| `station-0.87.0.tar` | `28ff6c4f85d51704a445bea0a42e71f36c03a6c00aa00e33c84bc5df0266e145` |
-| `standard` `crucible-server` | `d8020b1f92658e5c5ce0ec8b34083779ef18b07885c4ef9fc13fc88d97dbc315` |
-| `campaign` `crucible-server` | `b3c1458ab47d30dc9bb445b50c9e575c891024b40d1fe25607cbb3247e5f611c` |
+| `station-0.88.0.tar` | `SHA256SUMS` of the release, `bound_package_sha256` in both `host-build.json` files |
+| `standard` and `campaign` `crucible-server` | `host_sha256` in the `host-build.json` and `SHA256SUMS` of that distribution |
 
 Each host distribution then gets `host-build.json` with the bound package SHA-256 and a signed `host-policy.json`
-that pins the executable. Both steps use maintainer tools that are not public; see [4.6](#s4-6).
+that pins the executable. It also gets the `station-server` command, `server.example.toml` and `build-client-zip`. The
+packing step stores all files private to their owner, with the four trust files at mode `0600`, so an operator can use
+the unpacked directory as it is. These steps use maintainer tools that are not public; see [4.6](#s4-6).
 
 <a id="s4-4"></a>
 ## 4.4 Acceptance of the signed bytes
 
 *Owen · needs: the installed signed package on the prebuilt hosts*
 
-The acceptance of the signed 0.87.0 bytes on the build host recorded:
+Recorded for 0.88.0 on the build host:
 
-- **Regression.** 74 of 74 server scenarios passed, with 599 of 599 checked outcomes and no differences.
+- **Regression.** 74 of 74 server scenarios passed on each of the two hosts, with 599 of 599 checked outcomes and no
+  differences.
+- **Shift.** The harness has two joint checks: `shift` plays one ordinary round in seven departments, and `shift-modes`
+  plays one round for each antagonist mode. In addition, 46 scenarios passed among all sites of the shift, with 411
+  checks. See
+  [joint checks of the shift](../reference/scenarios.md#joint-checks-of-the-shift).
+- **Full shift.** One shift of 3600 seconds ran with 30 connected players: four official clients without a window and
+  26 test clients that walk and talk, all on the same machine as the server. It ended with the evacuation, nobody was
+  disconnected and the next round started. None of these players did department work or boarded the shuttle.
+- **Tick times.** In the windows of 165 seconds that lie inside the shift, the mean was 5.7 to 5.9 ms, the highest p95
+  was 9.84 ms, the highest p99 was 10.94 ms and the longest tick was 13.23 ms. One tick has 33.3 ms. No ticks were
+  skipped there. The server skipped 111 ticks at the start of the first round and 110 at the change to the second. The
+  longest pause between two updates for a player was 1.6 seconds.
+- **Memory.** The server used 65 MiB early in the shift and 70 MiB at the end.
+- **Launcher files.** `/status`, `/info` and `/client.zip` answered an ordinary HTTP client, and four downloads at
+  the same time matched the published hash.
+
+Recorded for release 0.87.0, and not a result for 0.88.0:
+
 - **Two clients.** A round with two stock clients ran to tick 2700. Over four complete 20-second windows it missed no
   ticks. The highest window p95 tick time was 8.59 ms and the highest window p99 was 12.20 ms.
 - **Cold rollback.** The previous package selection was restored and both clients regained their roles and bodies.
 - **Clean environment.** The installer and a regression scenario ran with an empty environment and without a compiler.
 
-These results cover the exact Core version, package, client schema and platform in the release receipt. They do not
+Not checked so far: a login through the graphical SS14 launcher and a shift with live players.
+
+Each result covers the exact Core version, package, client schema and platform it was recorded with. It does not
 certify other combinations, and the tick times are one run under those conditions, not a capacity figure.
 
 <a id="s4-5"></a>
@@ -131,7 +152,7 @@ certify other combinations, and the tick times are one run under those condition
    conversion, because the checksums need byte-exact files.
 2. **Assets.** Pack the source tree and the two host distributions deterministically: sorted names, time 0, owner 0,
    gzip without a name or time. Copy the package. Write `SHA256SUMS` for the four archives in the fixed order.
-3. **Tag.** Create the protected annotated tag `v0.87.0` with two trailers, `Reviewed-Tree` and
+3. **Tag.** Create the protected annotated tag `v0.88.0` with two trailers, `Reviewed-Tree` and
    `Approved-Checksums-SHA256`, and push it.
 4. **Draft.** Create a draft prerelease with the five assets and run the `release.yml` workflow for the tag.
 5. **Workflow.** The workflow opens the draft as a prerelease only if the tag, the reviewed tree, the host source
@@ -139,7 +160,7 @@ certify other combinations, and the tick times are one run under those condition
    host policies. It uses the changelog section of the version as the release notes.
 6. **Confirm.** Compare the downloaded checksums and the public tag with the approved evidence.
 
-The workflow fixes the Core version at `0.2.0`. A release for another Core needs the same change in the workflow and in
+The workflow fixes the Core version at `0.3.0`. A release for another Core needs the same change in the workflow and in
 `HOST-SOURCE-MANIFEST.json`.
 
 <a id="s4-6"></a>

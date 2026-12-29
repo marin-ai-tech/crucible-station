@@ -65,11 +65,12 @@ the map is loaded with.
 | --- | --- | --- |
 | `dynamic` | `classic.yml` | `classic.yml` |
 | `arena` | `arena-layout.rs` | `grand.yml` |
-| All other 15 profiles | `grand.yml` | `grand.yml` |
+| All other 16 profiles | `grand.yml` | `grand.yml` |
 
 The runner seals the main map, the prototype document and every supporting grid present in the package into one
 bundle for the host. The host decides which supporting grids a profile uses, for example the evacuation shuttle
-for `evacuation` and the mothership for `xenoborgs`.
+for `evacuation` and the mothership for `xenoborgs`. The `shift` profile uses the shuttle, the freight grids and the
+salvage derelict in one round.
 
 ## Size limits
 
@@ -80,7 +81,7 @@ for `evacuation` and the mothership for `xenoborgs`.
 | Prototype document | 1 byte to 512 KiB | Runner (`MAX_GRAND_PROTOTYPES`) |
 | Whole bundle | At most 1,536 KiB + 8 bytes | Host loader (`host.c`) |
 
-The Grand bundle uses 801,528 bytes in 0.87.0, so 771,344 bytes are left for map and prototype growth together.
+The Grand bundle uses 808,234 bytes in 0.88.0, so 764,638 bytes are left for map and prototype growth together.
 
 ## The strict loader
 
@@ -103,6 +104,9 @@ A map edit changes the map's SHA-256. Three things notice:
 - **Round recovery.** A recovery witness and a checkpoint record the map hash. `checkpoint_store.py prepare`
   refuses a different map with `selected map does not match the checkpoint`.
 - **Scenario evidence** records the map hash and entity count in `config.json`.
+
+The sites of the shift stand on fixed cells of the Grand map. If you move walls or floors there, a site can fail to
+install.
 
 ## Editing a map
 

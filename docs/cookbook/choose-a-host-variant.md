@@ -19,39 +19,40 @@ You run the host variant that fits your use and you can prove which one it is.
 
 ## Before you start
 
-| Variant | Archive | Cargo features | Executable SHA-256 |
-| --- | --- | --- | --- |
-| standard | `crucible-station-host-standard-0.2.0-linux-x86_64.tar.gz` | `plugin-tick-lab` | `d8020b1f92658e5c5ce0ec8b34083779ef18b07885c4ef9fc13fc88d97dbc315` |
-| campaign | `crucible-station-host-campaign-0.2.0-linux-x86_64.tar.gz` | `plugin-tick-lab,campaign-testbed` | `b3c1458ab47d30dc9bb445b50c9e575c891024b40d1fe25607cbb3247e5f611c` |
+| Variant | Archive | Cargo features |
+| --- | --- | --- |
+| standard | `crucible-station-host-standard-0.3.0-linux-x86_64.tar.gz` | `plugin-tick-lab` |
+| campaign | `crucible-station-host-campaign-0.3.0-linux-x86_64.tar.gz` | `plugin-tick-lab,campaign-testbed` |
 
 The campaign feature adds the Testbed campaign extension. It does not add campaign carry-over to Station rounds.
-Both variants accept the same `station-0.87.0.tar`.
+Both variants accept the same `station-0.88.0.tar`, and both contain the same `station-server` command.
 
 ## Steps
 
 1. Pick **standard** for Station sessions. Pick **campaign** only if you also want the Testbed campaign extension
    in the same executable.
 2. Extract the archive. The directory inside carries the Station version, for example
-   `crucible-station-host-standard-0.87.0-linux-x86_64/`.
+   `crucible-station-host-standard-0.88.0-linux-x86_64/`.
 3. Read `host-build.json`. It records `variant`, `core_version`, `core_revision`, `abi`, `os`, `arch`,
    `schema_sha256`, `host_sha256` and `bound_package_sha256`.
-4. Compare the executable with the recorded hash:
+4. Compare the executable and the package with the recorded hashes:
 
    ```bash
-   sha256sum crucible-server
+   sha256sum crucible-server "$HOME/station/downloads/station-0.88.0.tar"
    ```
 
 ## Check the result
 
 - `variant` in `host-build.json` is the one you picked.
-- `sha256sum crucible-server` prints the `host_sha256` from `host-build.json` and the value in the table above.
-- `bound_package_sha256` is `28ff6c4f85d51704a445bea0a42e71f36c03a6c00aa00e33c84bc5df0266e145`.
+- The hash of `crucible-server` is the `host_sha256` from `host-build.json`.
+- The hash of the package is the `bound_package_sha256` from `host-build.json` and the value in the release's
+  `SHA256SUMS`.
 
 ## What can go wrong
 
 - **You mix files from the two variants.** Each `host-policy.json` lists only its own executable. Use the policy,
   the anchors and the executable from the same directory.
-- **You expect Station rounds to carry over.** Campaign carry-over is not a Station feature in 0.87.0.
+- **You expect Station rounds to carry over.** Campaign carry-over is not a Station feature in 0.88.0.
 
 ## Terms
 

@@ -131,6 +131,17 @@ pub struct History {
     db: Connection,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct DirectorCommand {
+    pub id: String,
+    pub requested_at_ms: i64,
+    pub kind: String,
+    pub rule: Option<String>,
+    pub status: String,
+    pub reason: Option<String>,
+    pub applied_tick: Option<u32>,
+}
+
 impl History {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
         let db = Connection::open(path)?;
@@ -154,6 +165,19 @@ impl History {
             CREATE TABLE IF NOT EXISTS engine_runtime_state (
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 json TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS director_runtime_state (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                json TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS director_commands (
+                id TEXT PRIMARY KEY,
+                requested_at_ms INTEGER NOT NULL,
+                kind TEXT NOT NULL,
+                rule TEXT,
+                status TEXT NOT NULL CHECK (status IN ('pending', 'applied', 'rejected')),
+                reason TEXT,
+                applied_tick INTEGER
             );",
         )?;
         db.execute(
@@ -255,6 +279,116 @@ impl History {
     pub fn replace_runtime_state(&mut self, json: &str) -> rusqlite::Result<()> {
         upsert_runtime_state(&self.db, json)
     }
+
+    pub fn director_state(&self) -> rusqlite::Result<Option<String>> {
+        self.db
+            .query_row(
+                "SELECT json FROM director_runtime_state WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+    }
+
+    pub fn replace_director_state(&mut self, json: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "INSERT INTO director_runtime_state (id, json) VALUES (1, ?1)
+             ON CONFLICT(id) DO UPDATE SET json = excluded.json",
+            [json],
+        )?;
+        Ok(())
+    }
+
+    pub fn submit_director_command(
+        &self,
+        id: &str,
+        kind: &str,
+        rule: Option<&str>,
+    ) -> rusqlite::Result<DirectorCommand> {
+        self.db.execute(
+            "INSERT OR IGNORE INTO director_commands (id, requested_at_ms, kind, rule, status)
+             VALUES (?1, ?2, ?3, ?4, 'pending')",
+            params![id, unix_time_ms(), kind, rule],
+        )?;
+        self.director_command(id)?
+            .ok_or(rusqlite::Error::QueryReturnedNoRows)
+    }
+
+    pub fn director_command(&self, id: &str) -> rusqlite::Result<Option<DirectorCommand>> {
+        self.db
+            .query_row(
+                "SELECT id, requested_at_ms, kind, rule, status, reason, applied_tick
+             FROM director_commands WHERE id = ?1",
+                [id],
+                command_from_row,
+            )
+            .optional()
+    }
+
+    pub fn director_commands(&self) -> rusqlite::Result<Vec<DirectorCommand>> {
+        self.db
+            .prepare(
+                "SELECT id, requested_at_ms, kind, rule, status, reason, applied_tick
+             FROM director_commands ORDER BY requested_at_ms DESC, rowid DESC LIMIT 30",
+            )?
+            .query_map([], command_from_row)?
+            .collect()
+    }
+
+    pub fn pending_director_commands(&self) -> rusqlite::Result<Vec<DirectorCommand>> {
+        self.db.prepare(
+            "SELECT id, requested_at_ms, kind, rule, status, reason, applied_tick
+             FROM director_commands WHERE status = 'pending' ORDER BY requested_at_ms, rowid LIMIT 30",
+        )?.query_map([], command_from_row)?.collect()
+    }
+
+    pub fn complete_director_command(
+        &self,
+        id: &str,
+        result: &Result<(), String>,
+        tick: u32,
+    ) -> rusqlite::Result<()> {
+        let (status, reason) = match result {
+            Ok(()) => ("applied", None),
+            Err(reason) => ("rejected", Some(reason.as_str())),
+        };
+        self.db.execute(
+            "UPDATE director_commands SET status = ?2, reason = ?3, applied_tick = ?4
+             WHERE id = ?1 AND status = 'pending'",
+            params![id, status, reason, tick],
+        )?;
+        Ok(())
+    }
+
+    pub fn reject_director_command(&self, id: &str, reason: &str) -> rusqlite::Result<()> {
+        self.db.execute(
+            "UPDATE director_commands SET status = 'rejected', reason = ?2
+             WHERE id = ?1 AND status = 'pending'",
+            params![id, reason],
+        )?;
+        Ok(())
+    }
+
+    pub fn reject_pending_director_commands(&self) -> rusqlite::Result<()> {
+        self.db.execute(
+            "UPDATE director_commands SET status = 'rejected', reason = 'inactive'
+             WHERE status = 'pending'",
+            [],
+        )?;
+        Ok(())
+    }
+}
+
+fn command_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<DirectorCommand> {
+    Ok(DirectorCommand {
+        id: row.get(0)?,
+        requested_at_ms: row.get(1)?,
+        kind: row.get(2)?,
+        rule: row.get(3)?,
+        status: row.get(4)?,
+        reason: row.get(5)?,
+        applied_tick: row.get(6)?,
+    })
 }
 
 fn upsert_runtime_state(db: &Connection, json: &str) -> rusqlite::Result<()> {

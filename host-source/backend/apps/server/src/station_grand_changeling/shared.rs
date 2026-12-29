@@ -21,7 +21,7 @@ use crucible_replication::{
     ButtonState, ClientEventReceived, InputCommandReceived, NeutralValue, PresentationName,
 };
 use crucible_roles::{AdmissionContext, Mind, PrivateRole, grant_private_role, is_authoritative};
-use crucible_rounds::{RoundObjectiveProvider, active_preset, register_objective_provider};
+use crucible_rounds::{RoundObjectiveProvider, register_objective_provider};
 use crucible_vitals::{VitalState, Vitals};
 
 use super::station_body_appearance::{Organ, VisualOrgan};
@@ -109,7 +109,7 @@ pub(crate) fn install(
 fn scene(world: &World) -> Option<&Scene> {
     let phase = world.resource::<CurrentRoundPhase>()?;
     let scene = world.resource::<Scene>()?;
-    (phase.round == scene.round && active_preset(world) == Some(PRESET)).then_some(scene)
+    (phase.round == scene.round && active_mode(world) == Some(PRESET)).then_some(scene)
 }
 
 fn lifelike(world: &World, grid: EntityUid, body: EntityUid, vital: VitalState) -> bool {
@@ -146,7 +146,7 @@ fn assign(world: &mut World, event: &RoundStarted) -> Option<()> {
             is_authoritative(world, &context, mind.body()).then_some((context, id, mind.body()))
         })
         .collect();
-    if crew.len() < CREW {
+    if crew.len() < least_crew(world, CREW) {
         return None;
     }
     crew.sort_by(|first, second| first.0.user.cmp(&second.0.user));

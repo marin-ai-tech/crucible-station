@@ -1348,6 +1348,8 @@ impl AgentGame {
     ) -> Result<(), String> {
         match message {
             ClientMessage::Hello { .. } => {}
+            // This server has no helper and asks it nothing.
+            ClientMessage::HelperReady { .. } | ClientMessage::HelperAnswer { .. } => {}
             ClientMessage::SeatPlan { seats, interval_ms } => {
                 self.accept_seat_plan(seats, interval_ms);
             }

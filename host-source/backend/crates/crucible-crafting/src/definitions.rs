@@ -11,7 +11,9 @@ use crucible_proto::{FieldDef, FieldType, KindDef, Node, Prototype, PrototypeSet
 
 use crate::action_menu::{ConstructionActionMenu, ConstructionActionSystem};
 use crate::construction::{self, ConstructionSystem};
-use crate::{ConstructionSite, CraftingMachine, ToolQualities, machine};
+use crate::{
+    ConstructionSite, CraftingMachine, TOOL_FLAME_COMPONENT, ToolFlame, ToolQualities, machine,
+};
 
 pub const MODULE_ID: &str = "crafting";
 pub const CRAFTING_MATERIAL_KIND: &str = "craftingMaterial";
@@ -88,6 +90,11 @@ impl CoreModule for CraftingModule {
             ComponentSpec::<ToolQualities>::new(TOOL_QUALITIES_COMPONENT)
                 .field("qualities", list(reference(TOOL_QUALITY_KIND)))
                 .from_prototype(ToolQualities::from_prototype),
+        )
+        .component(
+            ComponentSpec::<ToolFlame>::new(TOOL_FLAME_COMPONENT)
+                .field("lit", Bool)
+                .from_prototype(ToolFlame::from_prototype),
         )
         .component(
             ComponentSpec::<CraftingMachine>::new(CRAFTING_MACHINE_COMPONENT)

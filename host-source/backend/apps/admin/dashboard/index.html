@@ -14,6 +14,7 @@
       <nav class="sections" aria-label="Sections">
         <a href="#overview">Overview</a>
         <a href="#plugins">Plugins</a>
+        <a href="#director">Director</a>
         <a href="#metrics">Metrics</a>
         <a href="#mechanics">Mechanics</a>
         <a href="#logs">Logs</a>
@@ -57,6 +58,47 @@
       <p id="plugins-note" class="muted" role="status">Reading plugin inventory…</p>
       <p id="plugins-error" class="error" role="alert" hidden></p>
       <div id="plugin-inventory"></div>
+    </section>
+
+    <section id="director" class="panel" aria-labelledby="director-heading">
+      <div class="panel-heading">
+        <div><h2 id="director-heading">Director</h2>
+          <p id="director-note" class="muted" role="status">Reading director state…</p></div>
+      </div>
+      <p id="director-error" class="error" role="alert" hidden></p>
+      <p id="director-command-note" class="muted" role="status"></p>
+      <div id="director-detail" hidden>
+        <dl class="engine-info">
+          <div><dt>Preset</dt><dd id="director-preset">—</dd></div>
+          <div><dt>Round</dt><dd id="director-round">—</dd></div>
+          <div><dt>Total budget</dt><dd id="director-budget">—</dd></div>
+          <div><dt>Spent</dt><dd id="director-spent">—</dd></div>
+          <div><dt>Remaining</dt><dd id="director-remaining">—</dd></div>
+          <div><dt>Next decision tick</dt><dd id="director-next">—</dd></div>
+          <div><dt>Control</dt><dd id="director-paused">—</dd></div>
+        </dl>
+        <div class="actions">
+          <button id="director-pause" type="button">Pause</button>
+          <button id="director-resume" type="button">Resume</button>
+          <button id="director-skip" type="button">Skip next decision</button>
+        </div>
+        <h3 class="director-subheading">Command journal</h3>
+        <div class="table-scroll" tabindex="0" aria-label="Director command journal">
+          <table><thead><tr><th scope="col">Requested</th><th scope="col">Command</th><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">Reason</th><th scope="col">Tick</th></tr></thead>
+            <tbody id="director-commands"></tbody></table>
+        </div>
+        <h3>Event history</h3>
+        <p id="director-history-note" class="muted"></p>
+        <div class="table-scroll" tabindex="0" aria-label="Director event history">
+          <table><thead><tr><th scope="col">Tick</th><th scope="col">Event</th><th scope="col">Cost</th><th scope="col">Remaining</th><th scope="col">Outcome</th></tr></thead>
+            <tbody id="director-history"></tbody></table>
+        </div>
+        <h3 class="director-subheading">Next decision candidates</h3>
+        <div class="table-scroll" tabindex="0" aria-label="Director candidates">
+          <table><thead><tr><th scope="col">Event</th><th scope="col">Cost</th><th scope="col">Availability</th><th scope="col">Action</th></tr></thead>
+            <tbody id="director-candidates"></tbody></table>
+        </div>
+      </div>
     </section>
 
     <div id="metrics" class="heading">

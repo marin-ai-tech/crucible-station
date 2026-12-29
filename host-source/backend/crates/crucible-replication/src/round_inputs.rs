@@ -44,6 +44,10 @@ pub(crate) struct Entry {
     sub_tick: u16,
     sequence: u32,
     late: bool,
+    /// Render delay of the player's client when the input was dispatched
+    /// for lag compensation; absent for players without one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    view_delay_ms: Option<u16>,
     payload: Payload,
 }
 
@@ -93,6 +97,8 @@ pub(crate) struct Dispatch {
     pub origin: Option<(ConnectionId, InputControl)>,
     pub late: bool,
     pub track_held: bool,
+    /// Render delay of the player's client, when its adapter reported one.
+    pub view_delay_ms: Option<u16>,
 }
 
 impl RoundInputs {
@@ -221,6 +227,7 @@ impl Entry {
             sub_tick: dispatch.input.sub_tick,
             sequence: dispatch.input.sequence,
             late: dispatch.late,
+            view_delay_ms: dispatch.view_delay_ms,
             payload: Payload::from_input(&dispatch.input.payload),
         })
     }
@@ -274,6 +281,7 @@ impl Entry {
             origin,
             late: self.late,
             track_held: self.track_held,
+            view_delay_ms: self.view_delay_ms,
         })
     }
 }

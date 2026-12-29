@@ -22,7 +22,7 @@ use crucible_replication::{
     PrototypeOverride, send_network_event,
 };
 use crucible_roles::{AdmissionContext, Mind, is_authoritative};
-use crucible_rounds::{RoundRuleInvoked, active_preset, evacuation_snapshot};
+use crucible_rounds::{RoundRuleInvoked, evacuation_snapshot};
 use crucible_vitals::{VitalState, Vitals};
 
 use crucible_roles::bound_input_owner as bound_owner;
@@ -118,7 +118,7 @@ fn install_site(
 fn scoped(world: &World) -> Option<&Site> {
     let site = world.resource::<Site>()?;
     let phase = world.resource::<CurrentRoundPhase>()?;
-    (phase.round == site.round && active_preset(world).is_some_and(supports_preset)).then_some(site)
+    (phase.round == site.round && active_mode(world).is_some_and(supports_preset)).then_some(site)
 }
 
 fn current(world: &World) -> Option<&Site> {
@@ -234,11 +234,11 @@ fn launch(world: &mut World, round: u32, bypass: bool) -> Option<ZombieOutbreak>
     if round != site.round || site.outbreak.is_some() {
         return None;
     }
-    let minimum = if active_preset(world) == Some(MODE) {
+    let minimum = if active_mode(world) == Some(MODE) {
         if bypass {
             return None;
         }
-        20
+        least_crew(world, 20)
     } else if bypass {
         FORCED_OUTBREAK_SEATS
     } else {
@@ -320,14 +320,14 @@ fn launch(world: &mut World, round: u32, bypass: bool) -> Option<ZombieOutbreak>
 /// Trusted server-only entry point for the documented 30-seat event witness.
 /// It follows the same seeded mechanic and records the 40-seat threshold bypass.
 pub fn force_grand_zombie_outbreak(world: &mut World, round: u32) -> Option<ZombieOutbreak> {
-    if active_preset(world) != Some(EVENT_PRESET) {
+    if active_mode(world) != Some(EVENT_PRESET) {
         return None;
     }
     launch(world, round, true)
 }
 
 fn invoke(world: &mut World, event: &RoundRuleInvoked) {
-    let (prototype, name) = match active_preset(world) {
+    let (prototype, name) = match active_mode(world) {
         Some(MODE) => MODE_RULE,
         Some(EVENT_PRESET) => EVENT_RULE,
         _ => return,

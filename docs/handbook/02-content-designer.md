@@ -45,7 +45,7 @@ and the host.
 *Leo · needs: [2.1](#s2-1)*
 
 Each prototype document is a YAML list of records. Each record has a `type` (its kind) and an `id`. Both documents
-use 47 kinds. The Grand document has 611 records and the Classic document 615.
+use 47 kinds. The Grand document has 636 records and the Classic document 615.
 
 The kinds Leo uses most:
 
@@ -70,7 +70,7 @@ The kinds Leo uses most:
 Space Station 14 contributors and the original authors listed in the client's resource metadata (including tgstation,
 vgstation13 and CEV-Eris contributors), licensed CC BY-SA 3.0. This screenshot is licensed CC BY-SA 3.0.*
 
-*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.87.0 package. See
+*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.0 package. See
 [image credits](../IMAGE-CREDITS.md).*
 
 ### Pitfalls
@@ -91,7 +91,7 @@ same time. Each preset names one slot set and a fallback role in `mapRoles`.
 | Slot set | `limit` | Used by |
 | --- | --- | --- |
 | `StationSignedGreenshiftCrew` | 3 | `greenshift` |
-| `StationSignedGrandMedicalCrew` | 30 | The `StationGrand` profiles and most mode profiles |
+| `StationSignedGrandMedicalCrew` | 30 | `shift`, the other `StationGrand` profiles and most mode profiles |
 | `StationArenaDeathmatchRoles` | 15 | `arena`, Passenger only |
 | `StationGrandXenoborgRoles` | 30 | `xenoborgs` |
 | `StationEvacuationRoles` | none set | `dynamic` |
@@ -117,17 +117,21 @@ The [custom Greenshift limits example](../examples/custom-greenshift-limits.md) 
   mapRoles: {slotSet: StationSignedGreenshiftCrew, fallback: Passenger}
 ```
 
-All presets use the hub `station-roles` and `evacuationTicks: 1800`, except `StationDynamic` with 900. Two more
-presets, `StationArenaDeathmatch` and `StationGrandXenoborgs`, sit in the prototype documents.
+All presets use the hub `station-roles`. `evacuationTicks` is 1800 in most of them, 5400 in `StationGrand` and 900 in
+`StationDynamic`. The host runs 30 ticks in a second, so the shuttle of the `shift` profile is called three minutes
+before the round time runs out. Two more presets, `StationArenaDeathmatch` and `StationGrandXenoborgs`, sit in the
+prototype documents.
 
-The builder compiles this file into `station.so`, and the ABI allows at most **4,096 bytes**. Version 0.87.0 uses
+The builder compiles this file into `station.so`, and the ABI allows at most **4,096 bytes**. Version 0.88.0 uses
 4,057 bytes, so **39 bytes** are left. A longer value or a new rule name can push the file over the limit, and the
 build then fails.
 
 ### Pitfalls
 
-- Keep the preset IDs. The runner maps its 17 profile names to fixed preset IDs, and the host has install logic per
+- Keep the preset IDs. The runner maps its 18 profile names to fixed preset IDs, and the host has install logic per
   preset. A new preset ID is not playable without host and runner changes.
+- `StationGrand` is shared. The profiles `shift`, `mindshield`, `disposal`, `brig` and `guest-role` all use it, so a
+  change there reaches all five.
 
 <a id="s2-5"></a>
 ## 2.5 Maps
@@ -150,7 +154,7 @@ hashes, and a cold restore refuses a round whose map hash differs, so an edited 
 
 *Leo · needs: [2.1](#s2-1)*
 
-`admin-panel.json` uses the schema `admin.panel.v1`. The Crucible administrator renders it as text. The 0.87.0 panel
+`admin-panel.json` uses the schema `admin.panel.v1`. The Crucible administrator renders it as text. The 0.88.0 panel
 has the title "Station" and five fields: the package version, a literal list of profiles, the round number, the round
 phase and the player count.
 
@@ -174,21 +178,23 @@ of at most 60 characters and literal values of at most 128. A field's `source` i
      --source-commit "$SOURCE_COMMIT" \
      --schema-sha256 "$STATION_SCHEMA_SHA256" \
      --signing-key "$STATION_SIGNING_KEY" \
-     --version 0.87.1 \
+     --version 0.88.1 \
      --dev \
      --output "$STATION_OUTPUT"
    ```
 
-   The builder writes `station-0.87.1.tar`, `SHA256SUMS` and `build-receipt.json`. Without `--version` it would
-   reuse 0.87.0; give changed bytes a new version.
-3. He installs the result with the installer and `--trusted-key` set to his own public key.
+   The builder writes `station-0.88.1.tar`, `SHA256SUMS` and `build-receipt.json`. Without `--version` it would
+   reuse 0.88.0; give changed bytes a new version.
+3. He installs the result with the [installer script](../cookbook/install-the-package.md#the-installer-script) and
+   `--trusted-key` set to his own public key. `station-server install` accepts only the release key.
 
 ### Pitfalls
 
 - Every build input must be a regular file of at most 16 MiB, not a symbolic link. The builder refuses Cyrillic text
   in its inputs.
 - Versions have the form `major.minor.patch`, at most 32 characters.
-- The shipped runner does not serve this package. Its `trusted_fixture_anchor.json` pins the release package key
+- The shipped runner, and so `station-server`, does not serve this package. `trusted_fixture_anchor.json` pins the
+  release package key
   and the released `station.so`, so it stops with `untrusted fixture key`. Leo can build, inspect and install the
   package into his own store, and show its panel in the administrator console with his key.
 
@@ -198,7 +204,7 @@ of at most 60 characters and literal values of at most 128. A field's `source` i
 - **Your own key for every edit.** Any changed byte breaks the release signature. The release key stays with the
   maintainer.
 - **Rules run in the host.** Data can tune what the host already does. A new kind of behaviour needs host code.
-- **Fixed lists.** The payload files, the 17 profiles and the 22 modules are fixed by the builder, the runner and the
+- **Fixed lists.** The payload files, the 18 profiles and the 22 modules are fixed by the builder, the runner and the
   host.
 - **Tight preset budget.** 39 bytes are left in the preset document.
 

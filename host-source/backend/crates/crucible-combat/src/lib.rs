@@ -13,11 +13,16 @@ mod shield_action;
 use std::fmt;
 
 use crucible_damage::{DamageOutcome, DamageSpecifier};
-use crucible_ecs::{Component, EntityUid, Tick};
+use crucible_ecs::{Component, EntityUid, Tick, World};
 use crucible_map::{MapId, Vec2};
 use crucible_players::{ConnectionId, NetUserId};
 
 pub use guard::{GuardChanged, set_guard};
+
+/// Attacker for a synchronous combat damage operation, if one is active on `target`.
+pub fn applying_hit_actor(world: &World, target: EntityUid) -> Option<EntityUid> {
+    guard::applying_hit_actor(world, target)
+}
 pub use hit_status::{apply_melee_hit_status, register_melee_hit_status};
 pub use intents::submit;
 pub use melee_reaction::{
@@ -259,6 +264,16 @@ impl AmmoSupply {
 
     pub fn rounds(&self) -> u32 {
         self.rounds
+    }
+
+    /// Adds one round while fewer than `capacity` are left, as a cell that charges itself does.
+    /// False when it is full.
+    pub fn recharge(&mut self, capacity: u32) -> bool {
+        if self.rounds >= capacity {
+            return false;
+        }
+        self.rounds += 1;
+        true
     }
 }
 

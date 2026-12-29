@@ -1,8 +1,8 @@
 # Package reference
 
-## Contents of the Station 0.87.0 package
+## Contents of the Station 0.88.0 package
 
-`station-0.87.0.tar` is an uncompressed USTAR archive. It holds the signed manifest, its detached signature and the payload.
+`station-0.88.0.tar` is an uncompressed USTAR archive. It holds the signed manifest, its detached signature and the payload.
 
 | Entry | Purpose |
 | --- | --- |
@@ -18,8 +18,8 @@
 
 | Field | Value |
 | --- | --- |
-| Package version | `0.87.0` |
-| Crucible Core | `0.2.0` up to, but not including, `0.3.0` (the published releases 0.2.0 and 0.2.1 lie in this range) |
+| Package version | `0.88.0` |
+| Crucible Core | `0.3.0` up to, but not including, `0.4.0` |
 | Plugin ABI | `1` |
 | Platform | Linux, x86_64 |
 | Client schema SHA-256 | `8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0` |
@@ -27,11 +27,11 @@
 
 The package requires 22 host modules: access, ai, combat, comms, crafting, device-controls, device-fire-alarm, device-gas-alarm, device-network, device-pressure-alarm, device-timer, device-wiring, environment, light, pacman-fuel, power-cell-slot, power-grid, rounds, station-door-wiring, status, substances and transport.
 
-The prebuilt hosts report Core version 0.2.0, ABI 1, Linux, x86_64 and the schema value above (print it with `crucible-server --signed-station-compatibility`). They were built from the revision recorded in each `host-build.json`. Use the administrator of the same Core line, 0.2.0 or 0.2.1, and check the compatibility table of the release for the exact supported combinations.
+The prebuilt hosts report Core version 0.3.0, ABI 1, Linux, x86_64 and the schema value above (print it with `crucible-server --signed-station-compatibility`). They were built from the revision recorded in each `host-build.json`. Use the administrator of the same Core line. Each host distribution also contains the `station-server` command, the `build-client-zip` command and an example settings file.
 
 ## Verified gameplay scope
 
-The acceptance of the signed package ran 74 server regression scenarios with 599 checked outcomes and all of them passed. These are regression counts. Several scenarios jointly exercise the same mechanic.
+The regression suite covers 74 server scenarios with 599 checked outcomes. These are regression counts. Several scenarios jointly exercise the same mechanic.
 
 | Area | Examples |
 | --- | --- |
@@ -40,6 +40,6 @@ The acceptance of the signed package ran 74 server regression scenarios with 599
 | Medical and chemistry | Treatment, gas-assisted cryotherapy, chemicals, patient recovery and cloning |
 | Cargo and science | Freight routing, logistics machines, materials, fabrication, research and artifacts |
 | Service and communication | Food, botany, bar, radio networks, PDAs and private messages |
-| Round profiles | Greenshift, supported antagonist profiles, evacuation and round results |
+| Rounds | The ordinary shift with six antagonist modes, single-purpose profiles, evacuation and round results |
 
-The two-client acceptance checks the installed package's network play, round outcome and recovery. Other combinations of host, core and client are outside the checked scope.
+Checks with stock clients cover network play, the end of a round and the return to the lobby. Other combinations of host, core and client are outside the checked scope.

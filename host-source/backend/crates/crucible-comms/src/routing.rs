@@ -5,6 +5,7 @@ use crucible_ext::{Prototypes, RegisterContext};
 use crucible_proto::{FieldDef, FieldType, KindDef, Node, Prototype, PrototypeSet};
 
 use crate::ingress::eligible_recipients;
+use crate::radio::RadioRouteView;
 use crate::{CommsAddress, CommsReject};
 
 /// Kind of a channel prototype with separate send and receive rules.
@@ -53,6 +54,13 @@ pub trait ChannelProvider: Send + Sync + 'static {
         sender: EntityUid,
         recipient: EntityUid,
     ) -> bool;
+
+    /// The department radio route this provider applies, for readers ([`radio_route`]); `None`
+    /// for a provider that is not such a route.
+    fn radio_route(&self, world: &World) -> Option<RadioRouteView> {
+        let _ = world;
+        None
+    }
 }
 
 struct ChannelRoutes(Box<dyn ChannelProvider>);
@@ -60,6 +68,33 @@ struct ChannelRoutes(Box<dyn ChannelProvider>);
 /// Installs an extension provider. Reconfiguring replaces the previous provider.
 pub fn set_channel_provider(world: &mut World, provider: impl ChannelProvider) {
     world.insert_resource(ChannelRoutes(Box::new(provider)));
+}
+
+/// Reader: the IDs of every channel of the catalogue, in ID order; empty without communication
+/// data.
+pub fn channel_ids(world: &World) -> Vec<String> {
+    world
+        .resource::<ChannelCatalog>()
+        .map(|catalog| catalog.0.keys().cloned().collect())
+        .unwrap_or_default()
+}
+
+/// Reader: the department radio route of the active provider ([`ChannelProvider::radio_route`]),
+/// with the current state of its relay requirement; `None` without one.
+pub fn radio_route(world: &World) -> Option<RadioRouteView> {
+    world.resource::<ChannelRoutes>()?.0.radio_route(world)
+}
+
+/// Reader: whether the active provider lets `body` transmit and receive on `channel` (the same
+/// checks as a radio line, without the route between two bodies); `None` for an unknown channel or
+/// without a provider.
+pub fn channel_permits(world: &World, channel: &str, body: EntityUid) -> Option<(bool, bool)> {
+    let channel = world.resource::<ChannelCatalog>()?.0.get(channel)?;
+    let provider = &world.resource::<ChannelRoutes>()?.0;
+    Some((
+        provider.can_transmit(world, channel, body),
+        provider.can_receive(world, channel, body),
+    ))
 }
 
 pub(crate) fn register(ctx: &mut RegisterContext<'_>) {
@@ -190,6 +225,96 @@ mod tests {
         let yaml = format!("- type: {CHANNEL_KIND}\n  id: {id}\n  transmit: tx\n  receive: rx\n");
         loader.add_source(root, "channels.yml", &yaml);
         loader.finish(None).into_result().unwrap().0
+    }
+
+    struct Foreign;
+
+    impl ChannelProvider for Foreign {
+        fn can_transmit(&self, _: &World, channel: &ChannelDefinition, _: EntityUid) -> bool {
+            channel.transmit_policy() == "tx"
+        }
+
+        fn can_receive(&self, _: &World, _: &ChannelDefinition, _: EntityUid) -> bool {
+            false
+        }
+
+        fn route_available(
+            &self,
+            _: &World,
+            _: &ChannelDefinition,
+            _: EntityUid,
+            _: EntityUid,
+        ) -> bool {
+            true
+        }
+    }
+
+    #[test]
+    fn readers_report_the_catalogue_the_permits_and_only_a_department_route() {
+        let (mut world, _) = crucible_ecs::World::builder().build().unwrap();
+        let body = world.spawn();
+        assert!(channel_ids(&world).is_empty());
+        assert_eq!(radio_route(&world), None);
+        world.insert_resource(ChannelCatalog::read(&load("Engineering")).unwrap());
+        assert_eq!(channel_ids(&world), ["Engineering"]);
+        assert_eq!(channel_permits(&world, "Engineering", body), None);
+        set_channel_provider(&mut world, Foreign);
+        assert_eq!(
+            channel_permits(&world, "Engineering", body),
+            Some((true, false))
+        );
+        assert_eq!(channel_permits(&world, "Medical", body), None);
+        // A provider that is not a department route reports none.
+        assert_eq!(radio_route(&world), None);
+        let grid = world.spawn();
+        set_channel_provider(
+            &mut world,
+            crate::GridRadio {
+                round: 3,
+                grid,
+                headset_slot: "ears",
+                transmit_policies: &["tx"],
+                receive_policies: &["rx"],
+                relay: None,
+            },
+        );
+        assert_eq!(
+            radio_route(&world),
+            Some(RadioRouteView {
+                round: 3,
+                grid,
+                headset_slot: "ears",
+                relay: None,
+            })
+        );
+        // Without a worn headset the route opens nothing.
+        assert_eq!(
+            channel_permits(&world, "Engineering", body),
+            Some((false, false))
+        );
+        // A channel that needs a powered relay on a grid without one has no link and no place.
+        set_channel_provider(
+            &mut world,
+            crate::GridRadio {
+                round: 3,
+                grid,
+                headset_slot: "ears",
+                transmit_policies: &["tx"],
+                receive_policies: &["rx"],
+                relay: Some(crate::PoweredRadioRelay {
+                    channel: "Engineering",
+                    is_powered: |_, _| true,
+                }),
+            },
+        );
+        assert_eq!(
+            radio_route(&world).and_then(|route| route.relay),
+            Some(crate::RelayView {
+                channel: "Engineering".to_owned(),
+                powered: false,
+                relay: None,
+            })
+        );
     }
 
     #[test]

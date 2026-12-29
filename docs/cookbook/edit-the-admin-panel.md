@@ -23,7 +23,7 @@ self-signed package in the console has not been tried.
 ## Before you start
 
 - The `plugin-source/` tree and a disposable signing key.
-- A Crucible Core 0.2.x administrator and a plugin slot you control ([Attach the admin
+- A Crucible Core 0.3.x administrator and a plugin slot you control ([Attach the admin
   console](attach-the-admin-console.md)).
 
 ## Steps

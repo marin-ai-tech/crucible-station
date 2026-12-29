@@ -345,6 +345,11 @@ pub fn install(
             doses: 0,
             launched_at: None,
             formed_at: None,
+            level: 1,
+            mass: 0,
+            field_milli: 0,
+            emitter_base: [None; 2],
+            bank_caps: None,
         })
     })();
     match result {

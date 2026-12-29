@@ -30,6 +30,7 @@ body { margin: 0; background: var(--background); color: var(--text); }
 .sections { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .sections a { color: var(--muted); text-decoration: none; font-size: .87rem; }
 .sections a:hover { color: var(--text); text-decoration: underline; }
+.sections a:focus-visible { outline: 2px solid var(--mean); outline-offset: 3px; }
 .status { color: var(--muted); font-size: .85rem; }
 .status[data-state="live"] { color: var(--mean); }
 .status[data-state="error"] { color: var(--danger); }
@@ -90,6 +91,8 @@ button.primary:not(:disabled):hover { background: #1b5146; }
 .plugin-entry code { overflow-wrap: anywhere; }
 .plugin-panel { background: var(--background); padding: 12px; border-radius: 8px; margin-top: 12px; }
 .plugin-panel dl { display: flex; flex-wrap: wrap; gap: 14px 25px; margin-top: 10px; }
+.director-subheading { margin-top: 18px; }
+#director th, #director td { text-align: left; }
 .engine-info {
   display: flex;
   flex-wrap: wrap;

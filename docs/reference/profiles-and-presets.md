@@ -1,9 +1,9 @@
 # Profiles and presets
 
-The Station 0.87.0 package defines 23 round presets. The runner offers 17 profiles, and those profiles select 14
+The Station 0.88.0 package defines 23 round presets. The server offers 18 profiles, and those profiles select 14
 of the presets. The other 9 presets run only in acceptance scenarios. This page lists every preset with its
 rules, slot set and map, which profile or scenario reaches it, and what the host installs for it. It also lists
-the 10 slot sets and the 25 roles.
+what the `shift` profile contains, the 10 slot sets and the 25 roles.
 
 ## On this page
 
@@ -11,18 +11,21 @@ the 10 slot sets and the 25 roles.
 - [Preset fields](#preset-fields)
 - [All 23 presets](#all-23-presets)
 - [Profile to preset](#profile-to-preset)
+- [The shift](#the-shift)
+- [Antagonist modes in the shift](#antagonist-modes-in-the-shift)
 - [Slot sets](#slot-sets)
 - [Roles and departments](#roles-and-departments)
-- [Presets that are not in 0.87.0](#presets-that-are-not-in-0870)
+- [Presets that are not in 0.88.0](#presets-that-are-not-in-0880)
 - [Terms](#terms)
 - [See also](#see-also)
 
 ## Profiles and presets in brief
 
 - A **preset** is a round definition in the package: hub, rules, evacuation countdown and slot set.
-- A **profile** is a fixed runner name. You pass it with `--station-profile`. Each profile maps to one preset.
-- Several profiles can share a preset. `mindshield`, `disposal`, `brig` and `guest-role` all use `StationGrand`
-  and differ only in the feature the host switches on.
+- A **profile** is a fixed mode name. You set it as `game.mode` in `server.toml`, or pass it to the test bench with
+  `--station-profile`. Each profile maps to one preset.
+- Several profiles can share a preset. `shift`, `mindshield`, `disposal`, `brig` and `guest-role` all use
+  `StationGrand` and differ only in what the host switches on.
 - You cannot add a profile with data. The list is fixed in the runner (`LISTENER_PROFILES`) and in the host
   (`SignedStationProfile`). See [Presets and profiles](../extending/presets-and-profiles.md).
 
@@ -35,12 +38,12 @@ into `station.so`. That file uses 4,057 of its 4,096 bytes. Two presets, `Statio
 [`grand-prototypes.yml`](../../plugin-source/content/station-plugin/package/grand-prototypes.yml) and
 [`classic-prototypes.yml`](../../plugin-source/content/station-plugin/package/classic-prototypes.yml)).
 
-| Field | Meaning | Values in 0.87.0 |
+| Field | Meaning | Values in 0.88.0 |
 | --- | --- | --- |
 | `id` | Preset ID. The host must know it. | 23 IDs below |
 | `hub` | Role hub | `station-roles` for every preset |
 | `rules` | Rule prototypes the round runs, in order | Empty for most; see the table |
-| `evacuationTicks` | Evacuation countdown | 1800; `StationDynamic` 900 |
+| `evacuationTicks` | Evacuation countdown, at 30 ticks in a second | 1800; `StationGrand` 5400 (three minutes); `StationDynamic` 900 |
 | `mapRoles` | `{slotSet, fallback}` | Fallback `Passenger` everywhere |
 | `ramping` | Schedule for repeated rule events | Only `StationGrandBreachRecovery` |
 
@@ -53,7 +56,7 @@ armory, the construction yard, security records and forensics.
 | # | Preset | Rules | Evac. ticks | Slot set (limit) | Map | Reached by | What the host installs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `StationGrandGreenshift` | none | 1800 | `StationSignedGreenshiftCrew` (3) | Grand | Profile `greenshift`; H-52, K-61, K-62 | Base station; console commands |
-| 2 | `StationGrand` | none | 1800 | `StationSignedGrandMedicalCrew` (30) | Grand | Profiles `mindshield`, `disposal`, `brig`, `guest-role`; most scenarios | StationGrand sites, plus the profile's feature |
+| 2 | `StationGrand` | none | 5400 | `StationSignedGrandMedicalCrew` (30) | Grand; `shift` also loads the shuttle, the freight grids and the derelict | Profiles `shift`, `mindshield`, `disposal`, `brig`, `guest-role`; most scenarios | StationGrand sites, plus the profile's features |
 | 3 | `StationGrandEvacuation` | none | 1800 | `StationSignedGrandMedicalCrew` (30) | Grand, shuttle | Profile `evacuation`; L-69 | Evacuation shuttle |
 | 4 | `StationZombie` | `StationZombieModeRule` | 1800 | `StationSignedGrandMedicalCrew` (30) | Grand, shuttle | Profile `zombie` | Zombie logic, shuttle |
 | 5 | `StationGrandZombieOutbreak` | `StationGrandZombieOutbreakRule` | 1800 | `StationSignedGrandMedicalCrew` (30) | Grand, shuttle | Profile `outbreak`; L-68 | Zombie logic, shuttle |
@@ -82,14 +85,17 @@ Notes:
   `minimumIntervalTicks` 600.
 - Presets 6, 9, 10, 11 and 23 do not bind the communications console on the Grand map; the host installs the
   mode's own site instead. `thief` and `changeling` keep the console.
-- Some systems on preset 2 (`StationGrand`), such as research, salvage and mail, are selected only by a
-  scenario. See [Mechanics](../mechanics/README.md).
+- Some systems on preset 2 (`StationGrand`), such as research, salvage and mail, are switched on by the `shift` profile
+  or by their scenario, not by the preset alone. See [Mechanics](../mechanics/README.md).
+- "Scenario C-15 only" and the like speak about the preset. The shift has its own contained engine, solar and PACMAN
+  sites and does not use the presets 12, 15 and 16 for them.
 
 ## Profile to preset
 
 | Profile | Preset | Extra selection |
 | --- | --- | --- |
-| `greenshift` | `StationGrandGreenshift` | Default when no profile is given |
+| `shift` | `StationGrand` | The sites of every department, the shuttle and the antagonist mode. Default of `station-server`. Needs the shuttle map |
+| `greenshift` | `StationGrandGreenshift` | Default of the test bench |
 | `mindshield` | `StationGrand` | Mindshield site |
 | `disposal` | `StationGrand` | Disposal route |
 | `brig` | `StationGrand` | Brig timer |
@@ -110,12 +116,65 @@ Notes:
 The host checks each profile's required prototypes before the round. `greenshift`, `dynamic` and `changeling`
 have no extra prototype check.
 
+## The shift
+
+The `shift` profile puts the sites of every department into one round on the Grand map:
+
+| Area | What is there |
+| --- | --- |
+| Engineering | Solar array, contained engine, PACMAN backup, construction yard |
+| Atmospherics | Panic exhaust |
+| Medical | Resuscitation supplies, cloning, crew monitor, chemistry laboratory |
+| Science | Research, xenoarchaeology, anomaly |
+| Cargo | Bounties with the freight carrier, salvage, mail |
+| Security | Armory, brig timer, security records, forensics |
+| Service | Kitchen with its order route, butchery, hydroponics, bar, janitorial, disposal |
+| Whole station | PDAs, communications console, guest role, evacuation shuttle |
+
+The shuttle is called `evacuationTicks` before the round time runs out, that is three minutes. The captain can call it
+earlier from the communications console.
+
+Some systems are not in the shift:
+
+- The AME, the gas pipeline, the plasma leak, the fire response site and the radiation clinic. Their sites need the
+  same cells or the same supply office as a site that is there.
+- The mindshield implant site and the new cable branch. In a revolution shift the command and security jobs are
+  protected without implants.
+- Station AI and cyborgs, which need another slot set, and the cryogenic capsule, which has no place on the Grand map.
+
+## Antagonist modes in the shift
+
+When a round of the `shift` profile is prepared, the server may add one antagonist mode. The round keeps the
+`StationGrand` preset, its sites and its shuttle. The setting `game.antagonists` controls the choice:
+
+| Value | What happens |
+| --- | --- |
+| `random` | The server makes an equal choice between a calm shift and every mode that fits the crew. This is the default |
+| `none` | Every shift is calm |
+| A mode name | Every shift has that mode, if it fits the crew. Otherwise the shift is calm |
+
+| Mode | Ready players at least | Needs a volunteer |
+| --- | --- | --- |
+| `thief` | 5 | Yes |
+| `changeling` | 8 | Yes |
+| `revenant` | 8 | No; an observer takes the role |
+| `revolution` | 10 | Yes; the first volunteer whose job is not protected leads it |
+| `dragon` | 10 | No; an observer takes the role |
+| `zombie` | 15 | No |
+
+A player volunteers in the lobby with the console command `roleconsent true`. In a `zombie` shift the outbreak begins
+after a sixth of the round time, but at most five minutes into the round.
+
+The server log names the chosen mode; the players are not told. The test bench has no such setting, so its shifts are
+calm. Wizard, xenoborgs, dynamic and Deathmatch stay separate profiles. The modes in the shift are covered by the
+server-side check [`shift-modes`](scenarios.md#joint-checks-of-the-shift); they have not been tried with live players.
+
 ## Slot sets
 
 | Slot set | Limit | Roles offered | Used by |
 | --- | --- | --- | --- |
 | `StationSignedGreenshiftCrew` | 3 | 16: the 14 core roles below, Atmospheric Technician, Passenger | `StationGrandGreenshift` |
-| `StationSignedGrandMedicalCrew` | 30 | 23: all station roles except Station AI and Xenoborg Collector; 2 slots each for Station Engineer, Medical Doctor, Cargo Technician, Security Officer | `StationGrand` and 9 other presets |
+| `StationSignedGrandMedicalCrew` | 30 | 23: all station roles except Station AI and Xenoborg Collector; 2 slots each for Station Engineer, Medical Doctor, Cargo Technician, Security Officer | `StationGrand`, so also the shift, and 9 other presets |
 | `StationGrandXenoborgRoles` | 30 | As above plus Xenoborg Collector (2) | `StationGrandXenoborgs` |
 | `StationSignedGrandCrew` | 2 | The 14 core roles and Passenger | Solar, PACMAN, breach and plasma presets |
 | `StationSignedGrandEngineCrew` | 2 | As `StationSignedGrandCrew`, with 2 Station Engineers | `StationGrandSingularity` |
@@ -146,7 +205,7 @@ Bartender and Botanist. Passenger has no capacity line. Every slot set names `St
 
 The Classic prototype file uses the same role IDs.
 
-## Presets that are not in 0.87.0
+## Presets that are not in 0.88.0
 
 StationClassic, StationExpanded, an early playtest preset, and the secret, survival, sandbox and meteor-trial modes
 exist only in the private built-in Station. They are not in the package and no profile reaches them. "Classic"
@@ -155,12 +214,15 @@ ships only as the Classic map under `dynamic`.
 ## Terms
 
 - [Preset](../glossary.md#preset) — a round definition in the package.
-- [Profile](../glossary.md#profile) — a fixed runner name that selects a preset.
+- [Profile](../glossary.md#profile) — a fixed mode name that selects a preset.
+- [Shift](../glossary.md#shift) — the default profile of `station-server`.
+- [Antagonist mode](../glossary.md#antagonist-mode) — the threat of one shift.
 - [Slot set](../glossary.md#slot-set) — the roles a preset offers and the player limit.
 - [Supporting grid](../glossary.md#supporting-grid) — a small map loaded next to the main map.
 
 ## See also
 
+- [Modes](../game/modes.md) — the same modes, written for players.
 - [Rounds and profiles](../mechanics/rounds-and-profiles.md)
 - [Presets and profiles](../extending/presets-and-profiles.md)
 - [Limits](limits.md)

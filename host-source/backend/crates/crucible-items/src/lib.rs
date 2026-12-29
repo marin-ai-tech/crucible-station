@@ -8,7 +8,8 @@ mod storage;
 pub use inventory::{
     EquipmentLocation, Inventory, InventoryError, Item, ItemLocation, StorageContainer,
     StorageLocation, TransferDestination, equipment_location, equipped_item, has_inventory_slot,
-    inventory_slots, item_location, move_to_slot, relay_equipment_event, transfer, unequip,
+    inventory_contents, inventory_slots, item_location, move_to_slot, relay_equipment_event,
+    slot_accepts, transfer, unequip,
 };
 pub use prototypes::{INVENTORY_TEMPLATE_KIND, ItemsModule, SLOT_CATEGORY_KIND};
 pub use stack::{

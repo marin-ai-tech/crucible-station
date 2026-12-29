@@ -4,7 +4,7 @@ use crate::{
     CablePosition, MeteredPowerSource, PowerCable, attach_metered_source, detach_metered_source,
     metered_source_connected,
 };
-use crucible_access::check_access;
+use crucible_access::{check_access, check_worn_access};
 use crucible_ecs::{EntityUid, System, SystemInit, World};
 use crucible_ext::RegisterContext;
 use crucible_interaction::{
@@ -187,6 +187,58 @@ fn operate(
         }
     }
     Some(())
+}
+
+/// Switches a portable generator on or off the way `Use` with an empty hand does, for a controller
+/// that bound the user itself, such as the engine console window. False when the actor may not
+/// switch it from where they stand.
+pub fn switch_portable_source(
+    world: &mut World,
+    actor: EntityUid,
+    source: EntityUid,
+    control: PortableSourceControl,
+) -> bool {
+    let Some(operation) = capture(world, actor, source, control) else {
+        return false;
+    };
+    if operation.action != Action::Switch
+        || check_hand_interaction(world, operation.request).is_err()
+        || !check_access(world, actor, source)
+        || capture(world, actor, source, control).as_ref() != Some(&operation)
+    {
+        return false;
+    }
+    let Some(meter) = world.get_mut::<MeteredPowerSource>(source) else {
+        return false;
+    };
+    meter.set_enabled(!operation.meter.enabled());
+    world.dirty::<MeteredPowerSource>(source);
+    true
+}
+
+/// Whether the actor could switch the portable generator now, without doing it.
+pub fn may_switch_portable_source(
+    world: &World,
+    actor: EntityUid,
+    source: EntityUid,
+    control: PortableSourceControl,
+) -> bool {
+    capture(world, actor, source, control).is_some_and(|operation| {
+        operation.action == Action::Switch && check_worn_access(world, actor, source)
+    })
+}
+
+/// Whether `entity` is one of the configured portable generators.
+pub fn is_portable_source(
+    world: &World,
+    entity: EntityUid,
+    control: PortableSourceControl,
+) -> bool {
+    !world.terminating_or_deleted(entity)
+        && world
+            .entity_meta(entity)
+            .and_then(|meta| meta.prototype())
+            .is_some_and(|id| control.source_prototypes.contains(&id))
 }
 
 struct PortableGeneratorSystem(PortableSourceControl);

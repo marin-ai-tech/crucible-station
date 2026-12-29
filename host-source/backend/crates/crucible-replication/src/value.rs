@@ -2,8 +2,8 @@
 //! Protocol adapters encode these values for the wire.
 //!
 //! Struct fields retain names and values independently of network IDs and wire field order.
-//! Robust maps names to C# type fields using its exported schema. CWP uses the
-//! field descriptors in its handshake table.
+//! Robust maps names to C# type fields using its exported schema. Another protocol can use
+//! field descriptors that it exchanges during its handshake.
 
 use std::borrow::Cow;
 use std::sync::Arc;

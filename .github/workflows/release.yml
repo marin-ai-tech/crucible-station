@@ -42,7 +42,7 @@ jobs:
           fi
 
           version="${TAG#v}"
-          core_version="0.2.0"
+          core_version="0.3.0"
           tag_ref="refs/tags/$TAG"
           test "$(git cat-file -t "$tag_ref")" = tag
           tag_object="$(git rev-parse --verify "$tag_ref")"

@@ -75,6 +75,59 @@ fn operate(
     Some(())
 }
 
+/// Switches an authored metered source of `prototype` on or off the way `Use` with an empty hand
+/// does, for a controller that bound the user itself, such as the engine console window. False
+/// when the actor may not switch it from where they stand.
+pub fn switch_metered_source(
+    world: &mut World,
+    actor: EntityUid,
+    target: EntityUid,
+    prototype: &str,
+    range: f32,
+) -> bool {
+    let request = InteractionRequest {
+        actor,
+        target,
+        kind: InteractionKind::Hand,
+        range,
+    };
+    let Some(meter) = source_at_control(world, request, prototype) else {
+        return false;
+    };
+    if check_hand_interaction(world, request).is_err()
+        || source_at_control(world, request, prototype) != Some(meter)
+    {
+        return false;
+    }
+    let Some(source) = world.get_mut::<MeteredPowerSource>(target) else {
+        return false;
+    };
+    source.set_enabled(!meter.enabled());
+    world.dirty::<MeteredPowerSource>(target);
+    true
+}
+
+/// Whether the actor could switch the metered source now, without doing it.
+pub fn may_switch_metered_source(
+    world: &World,
+    actor: EntityUid,
+    target: EntityUid,
+    prototype: &str,
+    range: f32,
+) -> bool {
+    source_at_control(
+        world,
+        InteractionRequest {
+            actor,
+            target,
+            kind: InteractionKind::Hand,
+            range,
+        },
+        prototype,
+    )
+    .is_some()
+}
+
 #[derive(Clone, Copy)]
 struct SourceControl {
     prototype: &'static str,

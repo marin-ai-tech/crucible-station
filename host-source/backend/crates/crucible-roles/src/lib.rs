@@ -39,8 +39,9 @@ pub use map_spawn::{
     register_map_spawn_points,
 };
 pub use observation::{
+    ReviveOffer, ReviveOfferError, ReviveOffers, admit_observer, admitted_observer,
     begin_temporary_observation, claim_guest_body, claim_observer_guest_body,
-    observed_body_is_current, replace_observed_body, return_from_observation,
+    observed_body_is_current, observer_available, replace_observed_body, return_from_observation,
     temporary_observation_is_reserved, temporary_observed_body, temporary_observer_for_body,
 };
 pub use prototypes::{
@@ -195,6 +196,10 @@ impl RoleSpawnPoint {
             kind,
             role,
         }
+    }
+
+    pub fn kind(&self) -> SpawnKind {
+        self.kind
     }
 }
 

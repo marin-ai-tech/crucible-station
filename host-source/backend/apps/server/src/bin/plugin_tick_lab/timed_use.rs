@@ -275,7 +275,11 @@ fn commit(world: &mut World, job: TimedUseJob) -> bool {
     }
 }
 
-pub(super) fn feedback(world: &mut World, actor: EntityUid, message: &'static str) {
+pub(super) fn feedback(
+    world: &mut World,
+    actor: EntityUid,
+    message: impl Into<std::sync::Arc<str>>,
+) {
     let Some(user) = world
         .resource::<Players>()
         .and_then(|players| players.user_of(actor))

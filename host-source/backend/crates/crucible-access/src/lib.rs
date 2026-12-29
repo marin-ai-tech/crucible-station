@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use crucible_ecs::{Component, EntityUid, World};
 use crucible_ext::{CoreModule, Prototypes, RegisterContext};
-use crucible_items::equipped_item;
+use crucible_items::{equipped_item, inventory_contents};
 use crucible_proto::PrototypeSet;
 use crucible_replication::ReplicationState;
 
@@ -23,8 +23,9 @@ pub use door::{
     open_door_from_rule, request_door, set_door_locked, unbind_door_transition_participant,
 };
 pub use door_service::{
-    DoorService, DoorServiceAction, door_service_action, door_service_allowed, door_welded,
-    finish_door_service, open_powered_door_from_rule, register_door_service,
+    DoorService, DoorServiceAction, UNLIT_WELDER_FEEDBACK, door_service_action,
+    door_service_allowed, door_service_tool_ready, door_welded, finish_door_service,
+    open_powered_door_from_rule, register_door_service,
 };
 pub use powered_door::{
     POWERED_DOOR_USE_RANGE, PoweredDoor, PoweredDoorObservation, apply_door_power,
@@ -259,12 +260,26 @@ fn access_with_tags(
     let Some(reader) = world.get::<AccessReader>(reader) else {
         return false;
     };
-    for slot in &reader.slots {
-        // equipped_item checks the owner, the item location and the current slot category.
-        if let Some(credential) =
-            equipped_item(world, actor, slot).and_then(|item| world.get::<AccessCredential>(item))
-        {
+    let mut read = |item| {
+        if let Some(credential) = world.get::<AccessCredential>(item) {
             tags.extend(credential.tags.iter().cloned());
+        }
+    };
+    match reader.slots.as_slice() {
+        [] => {}
+        [slot] => {
+            if let Some(item) = equipped_item(world, actor, slot) {
+                read(item);
+            }
+        }
+        allowed => {
+            for (slot, item) in inventory_contents(world, actor) {
+                if let Some(item) = item
+                    && allowed.iter().any(|name| name == slot)
+                {
+                    read(item);
+                }
+            }
         }
     }
     reader.alternatives.iter().any(|rule| rule.is_subset(&tags))

@@ -2,6 +2,7 @@ use crucible_ecs::{Component, EntityUid, World};
 use crucible_ext::{ComponentData, FieldError};
 use crucible_map::{MapId, Transform, Vec2};
 
+use crate::lag_compensation::SeenReach;
 use crate::{HandsError, InteractionRequest};
 
 /// An obstacle to interaction. The radius is measured from the entity's world position.
@@ -76,22 +77,39 @@ pub(crate) fn distance_squared(a: Vec2, b: Vec2) -> f64 {
 }
 
 /// Checks the map, the allowed range and the marked obstacles without raising events.
+///
+/// While the actor's player input is dispatched, a target out of range now still counts where
+/// the player saw it, under the rules of [`crate::lag_compensation`].
 pub fn check_reach(world: &World, request: InteractionRequest) -> Result<(), InteractionReject> {
     if !request.range.is_finite() || request.range < 0.0 {
         return Err(InteractionReject::InvalidRange);
     }
     let origin = position(world, request.actor)?;
-    let target = position(world, request.target)?;
+    let mut target = position(world, request.target)?;
     if let Some(used) = request.used()
         && world.terminating_or_deleted(used)
     {
         return Err(InteractionReject::Unavailable(used));
     }
-    if origin.map != target.map {
-        return Err(InteractionReject::DifferentMap);
-    }
-    if distance_squared(origin.point, target.point) > f64::from(request.range).powi(2) {
-        return Err(InteractionReject::OutOfRange);
+    let current = origin.map == target.map
+        && distance_squared(origin.point, target.point) <= f64::from(request.range).powi(2);
+    if !current {
+        let used = request.used().unwrap_or(request.target);
+        let ignore = [request.actor, request.target, used];
+        match crate::lag_compensation::seen_within(
+            world,
+            request.actor,
+            request.target,
+            request.range,
+            &ignore,
+        ) {
+            Ok(seen) => target.point = seen,
+            Err(SeenReach::Blocked) => return Err(InteractionReject::Blocked),
+            Err(SeenReach::NotSeen) if origin.map != target.map => {
+                return Err(InteractionReject::DifferentMap);
+            }
+            Err(SeenReach::NotSeen) => return Err(InteractionReject::OutOfRange),
+        }
     }
 
     let mut blockers = world.query::<(InteractionBlocker, Transform)>();

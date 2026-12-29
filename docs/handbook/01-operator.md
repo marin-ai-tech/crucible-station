@@ -1,15 +1,15 @@
 # 1. The operator
 
-Nora runs the Lantern Hall Station server. She verifies each release, installs the signed package, starts rounds with
-the right profile, keeps player data between sessions, recovers a round after a restart and moves the server to a new
-package without losing the old one. She uses only the prebuilt hosts and the signed package, so she needs no
-compiler.
+Nora runs the Lantern Hall Station server. She verifies each release, installs the signed package, runs shifts for the
+players, keeps their profiles between sessions and moves the server to a new release without losing the old one. When
+she needs to study a round, she records and restores it on the test bench. She uses only the prebuilt hosts and the
+signed package, so she needs no compiler.
 
 ## On this page
 
 - [1.1 Prepare the server](#s1-1)
 - [1.2 Verify and install](#s1-2)
-- [1.3 Run a round and choose a profile](#s1-3)
+- [1.3 Run the server and choose a mode](#s1-3)
 - [1.4 Player profiles and tick history](#s1-4)
 - [1.5 Recover a round with a rollback witness](#s1-5)
 - [1.6 Update and roll back](#s1-6)
@@ -20,11 +20,11 @@ compiler.
 
 ```mermaid
 flowchart LR
-    V[Verify assets] --> I[Install into store]
-    I --> R[Run a profile]
-    R --> W[Witness and checkpoints]
-    W --> U[Stage an update]
-    U -->|refused| B[Roll back]
+    V[Verify assets] --> I[station-server install]
+    I --> C[station-server check]
+    C --> R[station-server run]
+    R --> U[New release in its own directory]
+    U -->|refused| B[Start the old directory again]
     U -->|ready| R
 ```
 
@@ -33,9 +33,15 @@ flowchart LR
 
 *Nora · needs: a Linux x86-64 host with glibc 2.35 or newer, Python 3.12, OpenSSL 3 with Ed25519*
 
-Nora creates a service account and an operator-owned directory for the host distribution. She keeps the store, the
-player profiles, the tick history and the checkpoints in writable storage owned by that account. The store and its
-owner are trusted, so the store directory must be private (mode 0700).
+Nora creates a service account and a directory for host distributions that this account owns. Each release gets its
+own directory there. By default the package store, the player profiles and the settings live inside it:
+
+| Path in the host directory | What it is |
+| --- | --- |
+| `station-server` | The command that installs, checks, runs and stops the server |
+| `server.toml` | Her settings, copied from `server.example.toml` |
+| `store/` | Installed packages and the selection, mode `0700` |
+| `data/` | Player profiles, the tick history if it is on, and the lock file, mode `0700` |
 
 She chooses a host variant:
 
@@ -48,7 +54,7 @@ Both variants accept the same package.
 
 ### You are done when
 
-- The service account owns a private directory for the store, the data and the checkpoints.
+- The service account owns a directory for the host distributions.
 - You know which host variant you run.
 
 <a id="s1-2"></a>
@@ -56,56 +62,53 @@ Both variants accept the same package.
 
 *Nora · needs: [1.1](#s1-1), the five release assets*
 
-1. Nora verifies the checksums, the two signatures, the key fingerprints and the trust anchors, exactly as in the
-   [quickstart](../02-quickstart.md#1-download-and-verify). The package key fingerprint starts with
+1. Nora verifies the checksums, the signatures, the key fingerprints and the trust anchors as in
+   [Verify a release download](../cookbook/verify-a-release.md). The package key fingerprint starts with
    `e2ed517e4dbe8b35` and the host policy key fingerprint with `ef25e973af010ff4`.
-2. She extracts the host distribution into the operator-owned directory and prints its compatibility values:
+2. She extracts the host distribution into her directory. The archive keeps the file modes that the server needs.
+3. She creates the settings, installs the package and checks the result:
 
-   ```sh
-   ./crucible-server --signed-station-compatibility
+   ```bash
+   cp server.example.toml server.toml
+   ./station-server install "$HOME/station/downloads/station-0.88.0.tar"
+   ./station-server check
    ```
-
-3. She installs the package with the command from the [quickstart](../02-quickstart.md#3-install-the-package), with
-   all 22 modules, the verified package key in `--trusted-key` and the schema value the host printed.
 
 ### You are done when
 
-- The installer finished without a `REJECTED` or `UNCERTAIN` message.
-- The store holds the selected `station` package.
+- `install` printed `installed and selected: station--0.88.0--<sha256>; no native code loaded`.
+- `check` ended with `The server can start`.
 
 ### Pitfalls
 
 - The two `.pem` files in the host distribution have the words "test" and "fixture" in their names. They are the
   release trust anchors anyway. Compare them with `keys/` before you rely on them.
-- The runner reads the four trust files (`trusted_test_anchor.json`, `trusted_test_public.pem`,
-  `trusted_fixture_anchor.json`, `trusted_fixture_public.pem`) only if the server account owns them and their mode
-  is `0600`. The archive stores them as `0644`. Restrict them as in the
-  [quickstart](../02-quickstart.md#2-check-the-trust-anchors), or the runner stops with `unsafe or oversized file`.
-- The installer exits with `REJECTED` when a check fails and with `UNCERTAIN` when it cannot tell whether a change to
-  the store completed. After `UNCERTAIN`, read the store state before you retry.
+- The server reads its four trust files only if the server account owns them and their mode is `0600`. Unpack the
+  archive as that account. If you copy the files in a way that loses the modes, the server stops with
+  `unsafe or oversized file`.
+- After `state changed but durability could not be confirmed`, read `store/state.json` before you retry.
 
 <a id="s1-3"></a>
-## 1.3 Run a round and choose a profile
+## 1.3 Run the server and choose a mode
 
 *Nora · needs: [1.2](#s1-2)*
 
-Nora starts the signed runner from the host directory. The profile name selects the preset, the map and the slot set.
+Nora starts the server from the host directory:
 
 ```bash
-python3 -I tools/plugin-signed-callback-lab/runner.py \
-  --crucible-tick-host --serve-grand --station-profile greenshift \
-  --installed-store "$HOME/station/store" \
-  --profiles "$HOME/station/data/profiles.sqlite" \
-  --metrics-db "$HOME/station/data/ticks.sqlite" \
-  ./crucible-server ./host-policy.json ./host-policy.sig
+./station-server run
 ```
 
-The runner accepts exactly these 17 profile names. Without `--station-profile` it uses `greenshift`.
+It prints `Station is ready: …` and runs rounds one after another: lobby, round, results, next lobby. There is no
+time limit. She stops it with `quit`, with Ctrl+C or from another terminal with `./station-server stop`.
 
-| Profile | What the round is | Map |
+The setting `game.mode` in `server.toml` selects the preset, the map and the slot set. The default is `shift`.
+
+| Mode | What the round is | Map |
 | --- | --- | --- |
-| `greenshift` | The default crew round, at most 3 crew slots at a time | Grand |
-| `mindshield`, `disposal`, `brig`, `guest-role` | The full `StationGrand` round with up to 30 crew slots; each also turns on its own feature | Grand |
+| `shift` | The ordinary game: the sites of every department in one round, up to 30 crew slots, the evacuation shuttle and, in some rounds, an antagonist | Grand with the shuttle, the freight grids and the derelict |
+| `greenshift` | A small crew round, at most 3 crew slots at a time | Grand |
+| `mindshield`, `disposal`, `brig`, `guest-role` | A `StationGrand` round with up to 30 crew slots; each turns on one extra feature | Grand |
 | `evacuation` | The evacuation round with its shuttle | Grand and the shuttle |
 | `zombie`, `outbreak` | Zombie mode and the zombie outbreak event | Grand and the shuttle |
 | `revolution` | Revolution | Grand |
@@ -114,12 +117,18 @@ The runner accepts exactly these 17 profile names. Without `--station-profile` i
 | `dynamic` | Dynamic mode with incident and covert rules | Classic |
 | `arena` | Deathmatch, up to 15 players | Arena layout |
 
-For a demo, Nora shortens the lobby and the round with `--lobby-duration SECONDS` and `--round-duration SECONDS`.
+In the `shift` mode `game.antagonists` decides about the threat: `random` (the default) picks a calm shift or a mode
+that fits the number of ready players, `none` keeps every shift calm, and a mode name asks for that mode in every
+round. The log line `the shift mode is chosen` tells Nora which one it was; the players are not told. The modes and
+their minimum crews are in [Profiles and presets](../reference/profiles-and-presets.md#antagonist-modes-in-the-shift).
 
-When the runner prints a line that starts with `signed-station-listening:`, the listener is up on the loopback address
-of the host. Nora gives the players a network path to it. She stops the server with `quit` on standard input. From
-the runner source: the runner also stops the listener after 300 seconds, or at once when standard input closes, so a
-session lasts at most five minutes.
+The length of the lobby and of the round are `game.lobby_seconds` and `game.round_seconds`. In a shift the shuttle is
+called three minutes before the round time runs out, unless the captain calls it earlier.
+
+By default the server listens on `127.0.0.1:1212`, so only programs on the same machine can join. Opening it to
+players, the client archive for the SS14 launcher and a system service are covered in
+[Host a server](../host-a-server.md). Read there about accounts first: the server does not check them, so anyone who
+can reach it can join under any name.
 
 ![The Round End Summary window titled "Station Evacuation": the captain evacuated and the passenger stayed on the station, in a room with a comms console.](../assets/station-rounds-playtest.png)
 
@@ -127,77 +136,80 @@ session lasts at most five minutes.
 Space Station 14 contributors and the original authors listed in the client's resource metadata (including tgstation,
 vgstation13 and CEV-Eris contributors), licensed CC BY-SA 3.0. This screenshot is licensed CC BY-SA 3.0.*
 
-*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.87.0 package. See
+*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.0 package. See
 [image credits](../IMAGE-CREDITS.md).*
 
 ### You are done when
 
-- The runner printed `signed-station-listening:` and two clients joined.
-- The players picked roles in the lobby and the round started.
+- The server printed `Station is ready:` and a client joined.
+- The players picked roles in the lobby, the round started, and after the results a new lobby opened.
 
 ### Pitfalls
 
-- Nine presets in the package, such as the engine and cargo presets, are not profiles. They run only in the scenario
-  harness. See [profiles and presets](../reference/profiles-and-presets.md).
-- The player limit comes from the slot set of the profile, not from a runner flag.
+- Nine presets in the package, such as the engine and cargo presets, are not modes. They run only in the scenario
+  harness. The shift has its own engine, solar and generator sites. See
+  [profiles and presets](../reference/profiles-and-presets.md).
+- The number of crew slots comes from the slot set of the mode. `server.max_players` limits connections, not slots.
+- The runner that starts with `--serve-grand` is a [test bench](../glossary.md#test-bench). It stops after 300
+  seconds. Do not use it for players.
 
 <a id="s1-4"></a>
 ## 1.4 Player profiles and tick history
 
 *Nora · needs: [1.3](#s1-3)*
 
-- `--profiles` names a SQLite file with player profiles. Keep the same file between sessions so that players keep
-  their profiles. Despite the name, it has nothing to do with runner profiles such as `greenshift`.
-- `--metrics-db` names a SQLite file with the tick history. The admin console reads it for status.
+- `data/profiles.sqlite` holds the player profiles. The server creates and keeps it. Despite the name, it has nothing
+  to do with runner profiles such as `greenshift`.
+- `data/ticks.sqlite` holds the tick history. The server writes it only with `tick_history = true` in the `[log]`
+  section.
 
-Both files belong in writable storage owned by the service account.
+Two servers cannot share one data directory. Nora stops the server before she copies `data/` for a backup. The recipe
+is [Keep session data](../cookbook/keep-session-data.md).
 
 <a id="s1-5"></a>
 ## 1.5 Recover a round with a rollback witness
 
-*Nora · needs: [1.3](#s1-3)*
+*Nora · needs: [1.2](#s1-2)*
 
-A rollback witness lets a round survive a stop of the host.
+A rollback witness is a record of a round from which the host can rebuild it after a stop. Only the test bench can
+write and replay one. `station-server` keeps player profiles over a restart, but not the round: after a restart it
+opens a new lobby.
 
-1. Nora starts the runner with `--rollback-witness "$HOME/station/checkpoints/round.json"`. She uses a fresh witness
-   path for each session.
-2. She lets an active round complete at least one tick before she shuts down with `quit`. The runner records the
+1. Nora starts the runner with `--serve-grand` and `--rollback-witness bench/round-1.json`. She uses a fresh witness
+   path for each session. The bench stops 300 seconds after its listener opened.
+2. She lets an active round complete at least one tick before she shuts down with `quit`. The host records the
    authoritative observations of the round when it stops.
-3. To restore, she starts the matching host and package against the preserved state. Recovery needs the same host,
-   the same package and the preserved state; the restore refuses a round whose map hash differs.
-4. She checks that both clients regain their roles and bodies and can send new input.
+3. To restore, she starts the same host, package and profile with `--replay-admissions` and the witness. The replay
+   refuses a round whose state, map hash or seed differs.
+4. She checks that the clients regain their roles and bodies and can send new input.
 
 The host distribution also has `tools/plugin-preflight/checkpoint_store.py`. Its `capture` command stores a checkpoint
-and its `prepare` command makes a writable copy of one for a `candidate` or a `restore`. The runner option
-`--replay-admissions` replays accepted admissions before the listener opens; its help text calls it a lab feature.
-Check `--help` of each script for the exact flags before you use them.
+and its `prepare` command makes a writable copy of one for a `candidate` or a `restore`. The exact commands are in
+[Recover a round](../cookbook/recover-a-round.md).
 
 <a id="s1-6"></a>
 ## 1.6 Update and roll back
 
-*Nora · needs: [1.2](#s1-2), [1.5](#s1-5)*
+*Nora · needs: [1.2](#s1-2), [1.4](#s1-4)*
 
-The installer has three commands: `stage`, `install` and `rollback`. `stage` and `install` need `--archive`;
-`rollback` must not have it. All three need the same store, key, ID and compatibility flags as the install in
-[1.2](#s1-2).
+Each release has hosts that accept only its own package, so Nora updates the whole host directory:
 
-1. **Stage.** While the current server runs, Nora stages the signed candidate with `stage`. The installer stages
-   packages without loading their native code.
-2. **Stop.** At the maintenance window she stops gracefully with `quit`. She keeps the selected package identity, the
-   round witness and the closed profile database.
-3. **Prepare.** She gives the candidate its own writable copy of the checkpoint and of the player profiles.
-4. **Select and start.** She selects the verified candidate and confirms readiness with the selected Core and package
-   hashes.
-5. **If startup is refused,** she stops that process, restores the exact previous selection (the installer's
-   `rollback` command is for this) and prepares a fresh restore copy from the preserved checkpoint. She starts the previous host and package against that
-   state and checks that both clients regain their roles and bodies.
+1. **Prepare.** While the old server runs, she unpacks the new distribution next to it, copies `server.toml` there,
+   runs `./station-server install` with the new package and then `./station-server check`.
+2. **Stop.** At the maintenance window she runs `./station-server stop` in the old directory.
+3. **Copy the data.** The new server gets its own copy of `data/`. The old one stays untouched.
+4. **Start.** She runs `./station-server run` in the new directory and waits for `Station is ready:`.
+5. **If the new version is refused,** she stops it and starts the old directory again. Its package, settings and
+   profiles are as they were.
 
-A new selection takes effect on the next start. The loader verifies the package again at that start.
+A round never moves to another release. The commands are in
+[Update and roll back](../cookbook/update-and-roll-back.md), together with the installer's own `stage`, `install` and
+`rollback` commands for several versions in one store.
 
 <a id="s1-7"></a>
 ## 1.7 Use the admin console
 
-*Nora · needs: a Crucible Core 0.2.x administrator release, [1.2](#s1-2)*
+*Nora · needs: a Crucible Core 0.3.x administrator release, [1.2](#s1-2)*
 
 The Crucible administrator binds to loopback and starts a preconfigured executable with fixed arguments. Nora
 connects from her workstation through an SSH tunnel. She configures the `station` slot in `plugins.json` as the Core
@@ -206,7 +218,7 @@ allowlist and the compatibility fields printed by the host. The store and the in
 owned by the service account.
 
 With `host`, `core` and `state` set to the host directory, the unpacked Core release and the state directory, she
-runs the console against the signed runner:
+runs the console against the test bench:
 
 ```bash
 crucible-admin --server /usr/bin/python3 --workdir "$host" \
@@ -219,32 +231,39 @@ crucible-admin --server /usr/bin/python3 --workdir "$host" \
   "$host/crucible-server" "$host/host-policy.json" "$host/host-policy.sig"
 ```
 
+A server started this way is a bench session and stops after 300 seconds. The console stops its server by writing
+`quit` to standard input. `station-server` reads typed commands only from a terminal, so it is not a server for the
+console to manage; Nora runs it on its own.
+
 The **Plugins** section shows the selected version, the package the host reports and the verified Station panel. The
-panel shows the package version, a fixed line of text about profiles, the round number, the round phase and the player count. The profiles line is broader than 0.87.0: it mentions engineering profiles, but no runner profile selects an engineering preset. See [Admin panel](../extending/admin-panel.md#the-shipped-panel). To switch
-packages, Nora selects a prepared package while the host is stopped and uses **Start engine** to apply it at launch.
+panel shows the package version, a fixed line of text about profiles, the round number, the round phase and the
+player count. The profiles line is a fixed text and does not list all 18 profiles. See
+[Admin panel](../extending/admin-panel.md#the-shipped-panel). To switch packages, Nora selects a prepared package
+while the host is stopped and uses **Start engine** to apply it at launch.
 
 <a id="s1-8"></a>
 ## 1.8 What the operator cannot change
 
 - **The host executable.** The signed host policy pins the shipped `crucible-server`. A different executable, including
   one you rebuilt, is refused.
-- **The profile list.** The runner accepts only the 17 names above. A new profile needs a changed runner and host.
-- **The platform.** Linux x86-64 and Crucible Core 0.2.0 up to, but not including, 0.3.0 only.
+- **The mode list.** The server accepts only the 18 names above. A new one needs a changed runner and host.
+- **The platform.** Linux x86-64 and Crucible Core 0.3.0 up to, but not including, 0.4.0 only.
 - **Isolation.** The native library runs with the privileges of the host. Install only packages whose signer you trust.
 
 ## Terms
 
 - [Host distribution](../glossary.md#host-distribution) and [host policy](../glossary.md#host-policy)
-- [Installer](../glossary.md#installer) and [store](../glossary.md#store)
-- [Runner](../glossary.md#runner), [profile](../glossary.md#profile) and [slot set](../glossary.md#slot-set)
+- [Station server command](../glossary.md#station-server) and [store](../glossary.md#store)
+- [Shift](../glossary.md#shift), [profile](../glossary.md#profile) and [slot set](../glossary.md#slot-set)
 - [Player profile database](../glossary.md#player-profile-database) and [tick history](../glossary.md#tick-history)
-- [Rollback witness](../glossary.md#rollback-witness)
+- [Test bench](../glossary.md#test-bench) and [rollback witness](../glossary.md#rollback-witness)
 - [Admin panel](../glossary.md#admin-panel) and [administrator console](../glossary.md#administrator-console)
 
 ## See also
 
 - [Quickstart](../02-quickstart.md) — the first install, step by step.
+- [Host a server](../host-a-server.md) — settings, network, launcher and system service.
+- [Modes](../game/modes.md) — what each mode means for the players.
 - [Rounds and profiles](../mechanics/rounds-and-profiles.md) — what each profile turns on.
 - [A first field session](../examples/first-field-session.md) — a full session with recovery.
-- [Runner and installer options](../reference/runner-cli.md) — every flag.
-- [Operator guide](../../plugin-source/docs/operator-guide.md) — the guide shipped with the plugin source.
+- [Command-line reference](../reference/runner-cli.md) — every command and flag.

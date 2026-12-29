@@ -1,9 +1,9 @@
 # Cargo and salvage
 
 This page covers supply orders, freight trade, bounties, salvage and mail. The supply route itself is a shared
-host system from the `transport` module. In playable profiles only one route is on: the kitchen pantry order in
-the StationGrand profiles. Every other cargo flow on this page is installed only by its acceptance scenario,
-either through a scenario-only preset or through a selection that no runner profile makes.
+host system from the `transport` module. The kitchen pantry order is on in every
+StationGrand profile. The ordinary shift adds bounties, salvage and mail. Department orders and freight trade are
+installed only by their acceptance scenarios, which use presets of their own.
 
 ## On this page
 
@@ -76,7 +76,7 @@ the dispatch console and gets paid.
 **Rules that matter.** The account starts at 100. The accepted contract pays 85. Dispatch uses the same carrier
 and trading grids as freight.
 
-**Profiles.** Scenario only. The bounty site runs on the `StationGrand` preset, but only the scenario selects it.
+**Profiles.** `shift`.
 
 **Tested by.** G-42 (print, pack, send, pay).
 
@@ -91,11 +91,11 @@ mines ore with a pick, and smelts it into ingots.
 - The recipe `GrandSalvageIngot` turns 2 `GrandSalvageOre` into one ingot in 18 ticks.
 - EVA uses the `GrandSalvageEva` environment profile (same limits as the station profile, effect every 20 ticks).
 
-**Profiles.** Scenario only. The salvage site runs on the `StationGrand` preset, but only the scenario selects it.
+**Profiles.** `shift`.
 
 **Tested by.** G-43 (magnet, ore, smelting).
 
-**Limits.** The salvage expedition board (G-45) is not in 0.87.0.
+**Limits.** The salvage expedition board (G-45) is not in 0.88.0.
 
 ## Mail
 
@@ -105,13 +105,13 @@ only the addressee's ID card opens it.
 **Rules that matter.** An inbound parcel takes 30 ticks to arrive. The courier works within 1.75 of the
 teleporter.
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`.
 
 **Tested by.** G-44 (mail teleporter, courier, ID-locked parcel).
 
 ## Terms
 
-- [Supporting grid](../glossary.md#supporting-grid) — a small map loaded next to the main map, such as the freight carrier.
+- [Supporting grid](../glossary.md#supporting-grid) — a small map next to the main map, such as the freight carrier.
 - [Slot set](../glossary.md#slot-set) — the roles a preset offers and the player limit.
 - [Acceptance scenario](../glossary.md#acceptance-scenario) — a scripted server run with an ID such as G-40.
 

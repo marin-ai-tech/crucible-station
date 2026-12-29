@@ -38,12 +38,12 @@ Source `plugin-source/content/station-plugin/package/admin-panel.json`, payload 
 
 The shipped file is indented across more lines; the content is the same.
 
-The **Profiles** line is fixed literal text, and it is broader than what 0.87.0 offers. No runner profile selects an
-engineering preset: the engine and power presets (`StationGrandSingularity`, `StationGrandAme`, `StationGrandSolar`,
-`StationGrandPacman`, `StationGrandExtended`) run only in acceptance scenarios. "Classic" means the `dynamic`
-profile, the only one on the Classic map. The console shows the text as written; it does not list the 17 profiles
-or the one that is running. Correcting the text changes the package bytes, so it needs a new package version and
-signature.
+The **Profiles** line is fixed literal text, and it does not name the `shift` profile. There is no separate engineering
+profile: the engine and power presets (`StationGrandSingularity`, `StationGrandAme`, `StationGrandSolar`,
+`StationGrandPacman`, `StationGrandExtended`) run only in acceptance scenarios, and the shift has its own engine, solar
+and generator sites. "Classic" means the `dynamic` profile, the only one on the Classic map. The console shows the text
+as written; it does not list the 18 profiles or the one that is running. Correcting the text changes the package bytes,
+so it needs a new package version and signature.
 
 ## Schema `admin.panel.v1`
 
@@ -82,7 +82,7 @@ The console maps the `host.*` fields to status snapshots that carry the same pac
 
 - The panel file may be at most 8 KiB.
 - The panel is optional. A package without `payload/admin/panel.json` shows no panel.
-- The checks above are made by `tools/plugin-preflight/admin_controller.py`, which ships with Crucible Core 0.2.x,
+- The checks above are made by `tools/plugin-preflight/admin_controller.py`, which ships with Crucible Core 0.3.x,
   not with this repository.
 
 ## What the console shows on an error
@@ -102,7 +102,7 @@ shows one of these messages instead of the panel:
 4. Stage the package into the slot's store and look at the **Plugins** section.
 
 Showing a panel needs only the console and the store. It does not start the host, so the runner's pinned anchors do
-not apply. This path has not been tried with a self-signed 0.87.0 package; treat it as untested.
+not apply. This path has not been tried with a self-signed 0.88.0 package; treat it as untested.
 
 ## Terms
 

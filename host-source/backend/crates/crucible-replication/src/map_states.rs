@@ -39,11 +39,35 @@ fn register_map_states_with(
     registry: &ComponentRegistry,
     grid: StateSerializer<MapGrid>,
 ) -> Result<(), ReplicationError> {
-    replicated.register_networked::<Transform>(registry, transform_state)?;
+    replicated.register_standard_transform(registry)?;
     // Send the complete map state to keep its ID, pause flag, and lighting state together.
     replicated.register::<Map>(registry, map_state)?;
     replicated.register_networked::<MapGrid>(registry, grid)?;
     Ok(())
+}
+
+/// All inputs to a complete standard transform record, including the mapped
+/// parent, which can disappear independently of the local transform.
+#[derive(PartialEq, Eq)]
+pub(crate) struct FullTransform {
+    parent: Option<crucible_ecs::NetEntity>,
+    position: [u32; 2],
+    rotation: u64,
+    anchored: bool,
+    teleports: u32,
+}
+
+impl FullTransform {
+    pub(crate) fn read(ctx: &StateContext<'_>, t: &Transform) -> Self {
+        let p = t.local_position();
+        Self {
+            parent: t.parent().and_then(|parent| ctx.net(parent)),
+            position: [p.x.to_bits(), p.y.to_bits()],
+            rotation: t.local_rotation().to_bits(),
+            anchored: t.anchored(),
+            teleports: t.teleport_count(),
+        }
+    }
 }
 
 /// `Transform` fields: `parent` (entity), `local_position` (`Vec2`), `local_rotation`
@@ -128,7 +152,7 @@ pub fn grid_state(ctx: &StateContext<'_>, g: &MapGrid, selection: FieldSelection
     w.finish()
 }
 
-/// Neutral metadata field, outside the networked field mask and the CWP schema.
+/// Neutral metadata field, outside the networked field mask and the wire schemas.
 pub const MAP_GRID_EPOCH_FIELD: &str = "grid_epoch";
 
 /// Names selected by the neutral MapGrid field mask, in bit order.

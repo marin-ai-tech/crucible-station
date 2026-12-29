@@ -9,6 +9,11 @@
 //! late input during the current tick.
 //! Resending an already accepted sequence does not apply the input again.
 //! Events from an ordered transport without numbers leave the acknowledgment unchanged.
+//! An adapter that delivers one player's input over lanes that may overtake each other (for
+//! example movement on an unreliable lane and actions on a reliable one) takes every sequence
+//! at most once itself and switches the player to reordered input ([`InputBuffer::allow_reordering`]): an
+//! older sequence that arrives after a newer one was processed is then applied late instead of
+//! being refused.
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::Arc;
@@ -39,7 +44,7 @@ pub struct NetCoordinates {
 /// Command for an action such as movement or interaction.
 ///
 /// Actions use names such as `"MoveUp"` and `"Use"`. The adapter handles numeric
-/// IDs such as Robust's `KeyFunctionId` or CWP message IDs.
+/// IDs such as Robust's `KeyFunctionId` or its own protocol's message IDs.
 #[derive(Clone, PartialEq, Debug)]
 pub struct InputCommand {
     /// Input action name.
@@ -134,6 +139,8 @@ struct UserInputs {
     queue: BTreeMap<(Tick, u32), QueuedInput>,
     ordered: VecDeque<QueuedInput>,
     last_processed: u32,
+    /// The adapter deduplicates; a sequence below `last_processed` is still new.
+    reordered: bool,
 }
 
 struct QueuedInput {
@@ -147,7 +154,7 @@ struct QueuedInput {
 
 impl UserInputs {
     fn is_duplicate(&self, sequence: u32) -> bool {
-        sequence <= self.last_processed
+        (!self.reordered && sequence <= self.last_processed)
             || self.queue.keys().any(|&(_, pending)| pending == sequence)
             || self
                 .ordered
@@ -177,6 +184,15 @@ impl InputBuffer {
             *inputs = UserInputs::default();
         }
         inputs.connection = Some(connection);
+    }
+
+    /// Lets the player's input arrive out of sequence order: a sequence at or below the last
+    /// processed one is queued (and applied late) unless it is still buffered. The adapter must
+    /// then take every sequence at most once itself. The acknowledgement stays the highest
+    /// processed sequence. Binding the player to another connection
+    /// (`Replication::set_input_connection`) clears it with the rest of the player's input state.
+    pub fn allow_reordering(&mut self, user: &NetUserId) {
+        self.users.entry(user.clone()).or_default().reordered = true;
     }
 
     /// Accepts player input. A sequence already processed or buffered leaves the buffer unchanged

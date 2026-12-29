@@ -262,6 +262,7 @@ fn step(world: &mut World, uid: EntityUid, frame_time: f32) {
         let damage = world.has::<Damageable>(contact.entity).then(|| {
             apply_hit(
                 world,
+                projectile.shooter,
                 contact.entity,
                 AttackKind::Shot,
                 -projectile.velocity,

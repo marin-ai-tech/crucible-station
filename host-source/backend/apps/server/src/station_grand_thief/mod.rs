@@ -1,6 +1,7 @@
 //! Grand's collection recovery role from the installed Station package.
 
 use super::station_classic_dynamic::{consented_connection, hidden_role_permitted};
+use super::station_grand_antagonists::{active_mode, least_crew, thief_cells};
 use super::timed_use::feedback;
 
 include!("shared.rs");

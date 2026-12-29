@@ -709,6 +709,11 @@ pub fn sample_entity(world: &World, entity: EntityUid) -> GasSample {
     entity_cell(world, entity).map_or_else(|| ambient_sample(world), |key| sample(world, key))
 }
 
+/// Ticks between environment steps; a breathing tank gives one breath per step. Read-only.
+pub fn step_interval_ticks(world: &World) -> Option<u32> {
+    Some(world.resource::<Environment>()?.interval_ticks)
+}
+
 pub fn last_balance(world: &World) -> Option<&StepBalance> {
     world.resource::<Environment>()?.last_balance.as_ref()
 }

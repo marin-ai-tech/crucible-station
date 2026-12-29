@@ -20,11 +20,12 @@ package signed with your own key.
 
 | Source file in `plugin-source/` | Payload path | Records | Entities | Used with |
 | --- | --- | --- | --- | --- |
-| `content/station-plugin/package/grand-prototypes.yml` | `payload/prototypes/grand.yml` | 611 | 379 | The Grand map and the arena layout |
+| `content/station-plugin/package/grand-prototypes.yml` | `payload/prototypes/grand.yml` | 636 | 402 | The Grand map and the arena layout |
 | `content/station-plugin/package/classic-prototypes.yml` | `payload/prototypes/classic.yml` | 615 | 381 | The Classic map (`dynamic` profile) |
 
 Both documents use the same 47 kinds. The Classic document has one more `inventoryTemplate` (14) and one more
-`environmentProfile` (5). The role IDs are identical in both. If you change a role, change it in both documents
+`environmentProfile` (5). The Grand document has one more `backupPowerSite` and one more `containedEngineLayout`,
+which the `shift` profile uses. The role IDs are identical in both. If you change a role, change it in both documents
 unless you only want it on one map.
 
 The host loads the preset document from `station.so` and the matching prototype document together. That is why two
@@ -47,7 +48,7 @@ Counts are for the Grand document.
 | Combat | `combatMelee` (7), `combatShot` (1), `combatProjectile` (1), `combatGuard` (1), `combatAmmo` (1) |
 | AI | `aiFaction` (2), `aiTask` (1) |
 | Rounds and cargo | `roundPreset` (2), `supplyOrder` (3) |
-| Fixture sites and layouts | `solarPowerSite`, `pressureBreachSite`, `plasmaResponseSite`, `panicExhaustSite`, `meteredSourceSite`, `gasPipelineSite`, `fireResponseSite`, `backupPowerSite`, `containedEngineLayout`, `stationDoorWireLayout` (1 each) |
+| Fixture sites and layouts | `solarPowerSite`, `pressureBreachSite`, `plasmaResponseSite`, `panicExhaustSite`, `meteredSourceSite`, `gasPipelineSite`, `fireResponseSite`, `stationDoorWireLayout` (1 each), `backupPowerSite`, `containedEngineLayout` (2 each) |
 
 To list the IDs of one kind, search the document for its `type:` line, for example `- type: accessTag`. The
 [mechanics pages](../mechanics/README.md) name the IDs each system uses.
@@ -108,6 +109,7 @@ when the shuttle grid is missing.
 | Profile | Checks required prototypes |
 | --- | --- |
 | `greenshift`, `dynamic`, `changeling` | No profile-specific check |
+| `shift` | Yes, in `station_grand_shift.rs`: the checks for the shuttle, disposal, the brig, the guest role and the antagonist modes |
 | All other profiles | Yes, in `missing_prototype` of the profile's module |
 
 To see the exact IDs, read the `missing_prototype` function in the module directory under
@@ -140,7 +142,7 @@ licence in your approval record.
 - [Prototype](../glossary.md#prototype) — one typed record in a prototype document.
 - [Composed prototypes](../glossary.md#composed-prototypes) — the two documents built from Station and SS14 records.
 - [Slot set](../glossary.md#slot-set) — the roles a preset offers and its player limit.
-- [Profile](../glossary.md#profile) — a runner name that selects a preset and a map.
+- [Profile](../glossary.md#profile) — a mode name that selects a preset and a map.
 
 ## See also
 

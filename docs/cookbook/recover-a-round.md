@@ -5,6 +5,9 @@ inventories, doors, admissions and inputs. On the next start, the host can repla
 and check that it reaches the same state. This recipe records a witness, restores from it and, optionally, pairs it
 with the installed package in the store.
 
+Only the [test bench](run-a-session.md#the-test-bench) can record and replay a witness, and it stops 300 seconds after
+its listener opened. `station-server` has no such option: it keeps player profiles over a restart, but not the round.
+
 ## On this page
 
 - [Goal](#goal)
@@ -19,14 +22,16 @@ with the installed package in the store.
 
 After a stop and a cold start, both clients regain their roles and bodies and can act again.
 
-**Status:** the release acceptance recorded a cold rollback in which both clients regained their roles and bodies.
-The exact command sequence below is assembled from the runner, the host and `checkpoint_store.py` sources and the
-operator guide. It has not been run as written.
+**Status:** run on a development build of 0.88.0 with two automated clients: the round was recorded, replayed in a
+cold start, both clients came back into it, and the checkpoint was captured. The commands were those of
+[A first field session](../examples/first-field-session.md), which add a tick history and a shorter lobby.
 
 ## Before you start
 
-- A working session setup ([Run a session](run-a-session.md)).
-- A private directory for witnesses, for example `$HOME/station/checkpoints` with mode `0700`.
+- The package is installed ([Install the package](install-the-package.md)), and you run the commands from the
+  extracted host directory.
+- A private directory for the files of the bench: `mkdir -p -m 0700 bench`. Do not use the `data/` directory of your
+  server.
 - The same host, the same package and the same profile for the restore. The witness records the preset, the tick
   rate, the seed and the map hash, and the replay refuses any difference.
 
@@ -38,9 +43,8 @@ operator guide. It has not been run as written.
    ```bash
    python3 -I tools/plugin-signed-callback-lab/runner.py \
      --crucible-tick-host --serve-grand --station-profile greenshift \
-     --installed-store "$HOME/station/store" \
-     --profiles "$HOME/station/data/profiles.sqlite" \
-     --rollback-witness "$HOME/station/checkpoints/round-1.json" \
+     --installed-store store --profiles bench/profiles.sqlite \
+     --rollback-witness bench/round-1.json \
      ./crucible-server ./host-policy.json ./host-policy.sig
    ```
 
@@ -55,9 +59,8 @@ operator guide. It has not been run as written.
    ```bash
    python3 -I tools/plugin-signed-callback-lab/runner.py \
      --crucible-tick-host --serve-grand --station-profile greenshift \
-     --installed-store "$HOME/station/store" \
-     --profiles "$HOME/station/data/profiles.sqlite" \
-     --replay-admissions "$HOME/station/checkpoints/round-1.json" \
+     --installed-store store --profiles bench/profiles.sqlite \
+     --replay-admissions bench/round-1.json \
      ./crucible-server ./host-policy.json ./host-policy.sig
    ```
 
@@ -72,9 +75,9 @@ operator guide. It has not been run as written.
 
    ```bash
    python3 -E -s -B tools/plugin-preflight/checkpoint_store.py capture \
-     --store "$HOME/station/store" --package "$PACKAGE" \
+     --store store --package "$PACKAGE" \
      --core-revision "$CORE_REVISION" --host-sha256 "$HOST_SHA256" --map-sha256 "$MAP_SHA256" \
-     --state-file "$HOME/station/checkpoints/round-1.json" --round "$ROUND" --tick "$TICK"
+     --state-file bench/round-1.json --round "$ROUND" --tick "$TICK"
    ```
 
    It prints a JSON record with the checkpoint ID in `checkpoint`. Later, `prepare --checkpoint <id> --purpose
@@ -105,11 +108,12 @@ operator guide. It has not been run as written.
 ## Terms
 
 - [Rollback witness](../glossary.md#rollback-witness) — the file that records a round at shutdown.
+- [Test bench](../glossary.md#test-bench) — the runner started directly, with a time limit.
 - [Store](../glossary.md#store) — the directory that also holds checkpoints and restore copies.
 - [Round](../glossary.md#round) — one game from lobby to results.
 
 ## See also
 
-- [Update and roll back](update-and-roll-back.md) — use a witness across a package change.
+- [Update and roll back](update-and-roll-back.md) — move between releases and keep the player profiles.
 - [A first field session](../examples/first-field-session.md) — recovery as part of a full session.
-- [Runner and installer options](../reference/runner-cli.md) — the checkpoint tool's options.
+- [Command-line reference](../reference/runner-cli.md#the-checkpoint-tool) — the checkpoint tool's options.

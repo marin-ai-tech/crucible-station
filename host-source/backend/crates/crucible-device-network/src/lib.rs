@@ -16,10 +16,14 @@ pub use binary_receiver::{
     install_binary_receiver,
 };
 pub use controls::{BinaryDeviceSwitch, DeviceControlsModule, activate_binary_switch};
-pub use door_close_sink::{DeviceDoorCloseModule, DeviceDoorCloseSink, install_door_close_sink};
+pub use door_close_sink::{
+    CloseCause, CloseSource, DeviceDoorCloseModule, DeviceDoorCloseSink, close_cause,
+    has_live_close_input, install_door_close_sink,
+};
 pub use ecs_bridge::{
-    BridgeError, DeviceDelivery, DeviceNetworkModule, DeviceSignal, connect_ports,
-    disconnect_ports, enqueue_signal, register_port, route_signal, unregister_port,
+    BridgeError, DeviceDelivery, DeviceNetworkModule, DeviceNetworkView, DeviceSignal,
+    NetworkLinkView, connect_ports, device_network_view, disconnect_ports, enqueue_signal,
+    register_port, route_signal, unregister_port,
 };
 pub use fire_alarm::{
     DeviceFireAlarm, DeviceFireAlarmModule, FIRE_ALARM_OUTPUT, install_fire_alarm,
@@ -31,12 +35,13 @@ pub use presence_sensor::{
 };
 pub use pressure_alarm::{
     DevicePressureAlarm, DevicePressureAlarmModule, PRESSURE_ALARM_OUTPUT, install_pressure_alarm,
+    pressure_alarm_latched,
 };
 pub use timer::{
     DeviceTimer, DeviceTimerDefinition, DeviceTimerModule, DeviceTimerOutcome, TimerResult,
     activate_device_timer, install_device_timer,
 };
-pub use wiring::DeviceWiringModule;
+pub use wiring::{DeviceWiringModule, is_wiring_tool, wire_from_window, wiring_ports};
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;

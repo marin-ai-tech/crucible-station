@@ -2,9 +2,9 @@
 
 This page covers the power grid, the generators that feed it, lighting, construction and device links. The grid
 itself runs in every round: the package declares the `power-grid`, `power-cell-slot` and `pacman-fuel` modules,
-and the host applies power to doors, machines and lights. The four generator sites and the breaker event are
-different. Each belongs to its own preset, and those presets are reachable only through the acceptance scenario
-harness, not through a runner profile.
+and the host applies power to doors, machines and lights. The contained engine, the solar array and the
+backup generator are part of the ordinary shift. The AME and the breaker event belong to presets of their own, which
+are reachable only through the acceptance scenario harness.
 
 ## On this page
 
@@ -83,7 +83,8 @@ the Grand engineering deck. The engine burns `Plasma` as fuel and uses `Nitrogen
 **Configuration.** `containedEngineLayout` (part prototypes, cells, `fuelGas`, `coolantGas`) and the preset
 `StationGrandSingularity`, which uses the `StationSignedGrandEngineCrew` slot set (limit 2).
 
-**Profiles.** Scenario only. No runner profile selects `StationGrandSingularity`.
+**Profiles.** `shift`, with a copy of the layout named `StationGrand`. The preset `StationGrandSingularity` is used only
+by the scenario.
 
 **Tested by.** C-15.
 
@@ -119,7 +120,7 @@ discharges.
 **Configuration.** `solarPowerSite` (equipment list with cells) and the preset `StationGrandSolar` (slot set
 `StationSignedGrandCrew`, limit 2).
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`. The preset `StationGrandSolar` is used only by the scenario.
 
 **Tested by.** C-17, including an isolation step on the array's new HV cable.
 
@@ -138,7 +139,8 @@ power a named branch.
 **Configuration.** `backupPowerSite` and the preset `StationGrandPacman` (slot set `StationSignedGrandCrew`,
 limit 2).
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`, with a copy of the site named `StationGrand`. The preset `StationGrandPacman` is used only by the
+scenario.
 
 **Tested by.** C-18.
 

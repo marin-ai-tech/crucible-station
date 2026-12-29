@@ -30,7 +30,7 @@ been tried; the shipped runner refuses packages signed with another key (see bel
   | Slot set | `limit` | Used by |
   | --- | --- | --- |
   | `StationSignedGreenshiftCrew` | 3 | `greenshift` |
-  | `StationSignedGrandMedicalCrew` | 30 | StationGrand profiles and most antagonist profiles |
+  | `StationSignedGrandMedicalCrew` | 30 | `shift`, the other StationGrand profiles and most antagonist profiles |
   | `StationArenaDeathmatchRoles` | 15 | `arena` |
   | `StationGrandXenoborgRoles` | 30 | `xenoborgs` |
   | `StationEvacuationRoles` | no `limit` line | `dynamic` |
@@ -67,7 +67,7 @@ been tried; the shipped runner refuses packages signed with another key (see bel
 - The build succeeds and the inspector prints `PASS`.
 - Extract `payload/prototypes/grand.yml` from your archive and confirm the two new values.
 - `payload/lib/station.so` is unchanged in content, because prototype documents are not compiled into it. Built
-  with the same compiler as the release (GCC 13.3.0), its SHA-256 can match the released library.
+  with the same compiler as the release, its SHA-256 can match the released library.
 
 ## What can go wrong
 
@@ -82,7 +82,7 @@ been tried; the shipped runner refuses packages signed with another key (see bel
 
 - [Slot set](../glossary.md#slot-set) — the roles a preset offers and its player limit.
 - [Prototype](../glossary.md#prototype) — one record such as `roleSlotSet`.
-- [Greenshift](../glossary.md#greenshift) — the default profile.
+- [Greenshift](../glossary.md#greenshift) — the small profile that this recipe changes.
 
 ## See also
 

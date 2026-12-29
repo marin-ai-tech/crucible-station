@@ -30,6 +30,11 @@ impl GasVessel {
             pressure_limit_milli_kpa,
         })
     }
+
+    /// The pressure a fill stops at, in milli-kPa.
+    pub fn pressure_limit_milli_kpa(&self) -> u32 {
+        self.pressure_limit_milli_kpa
+    }
 }
 
 pub fn sample_gas_vessel(world: &World, entity: EntityUid) -> Option<GasSample> {

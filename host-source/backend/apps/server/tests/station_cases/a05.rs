@@ -378,6 +378,12 @@ fn stage_deck(
     let gear = GEAR.map(|(prototype, slot)| {
         let item = run.server.runtime_mut().spawn(prototype).unwrap();
         let world = run.server.runtime_mut().world_mut();
+        // The job comes with duty shoes; the kit replaces them with magnetic boots.
+        if slot == "shoes"
+            && let Some(shoes) = equipped_item(world, body, slot)
+        {
+            world.delete(shoes);
+        }
         assert_eq!(equipped_item(world, body, slot), None);
         move_to_slot(world, item, None, body, slot).unwrap();
         if world.has::<Transform>(item) {

@@ -507,6 +507,62 @@ pub(crate) fn has_only_link(
     })
 }
 
+/// One directed link of the device network between two live owners.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NetworkLinkView {
+    pub source: EntityUid,
+    pub output: String,
+    pub target: EntityUid,
+    pub input: String,
+}
+
+/// A read-only view of the device network: every entity that owns a port, with its ports and
+/// their directions, and every directed link, in a stable order.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DeviceNetworkView {
+    /// The topology revision the view was read at; any change of ports or links changes it.
+    pub revision: u64,
+    pub devices: Vec<(EntityUid, Vec<(String, Direction)>)>,
+    pub links: Vec<NetworkLinkView>,
+}
+
+/// The device network as it is now; `None` when the module is not enabled. Read-only: a setting
+/// shows it, for example as an overlay of the station's devices or of a dungeon's mechanisms.
+pub fn device_network_view(world: &World) -> Option<DeviceNetworkView> {
+    let state = world.resource::<NetworkState>()?;
+    let mut devices: BTreeMap<EntityUid, Vec<(String, Direction)>> = BTreeMap::new();
+    for (endpoint, direction) in &state.graph.ports {
+        if let Some(&owner) = state.owners.get(&endpoint.device())
+            && !world.terminating_or_deleted(owner)
+        {
+            devices
+                .entry(owner)
+                .or_default()
+                .push((endpoint.port().to_owned(), *direction));
+        }
+    }
+    let links = state
+        .graph
+        .links
+        .iter()
+        .filter_map(|(source, target)| {
+            let from = *state.owners.get(&source.device())?;
+            let to = *state.owners.get(&target.device())?;
+            (devices.contains_key(&from) && devices.contains_key(&to)).then(|| NetworkLinkView {
+                source: from,
+                output: source.port().to_owned(),
+                target: to,
+                input: target.port().to_owned(),
+            })
+        })
+        .collect();
+    Some(DeviceNetworkView {
+        revision: state.revision,
+        devices: devices.into_iter().collect(),
+        links,
+    })
+}
+
 /// Signal delivered as a directed ECS event at the input phase of a later tick.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DeviceSignal {
@@ -655,6 +711,46 @@ mod tests {
             .add_system(ReceiverSystem)
             .add_system(RequeueSystem);
         builder.build().unwrap().0
+    }
+
+    #[test]
+    fn network_view_lists_live_owners_ports_and_links() {
+        let mut world = world();
+        assert_eq!(
+            device_network_view(&world).map(|view| view.devices.len()),
+            Some(0)
+        );
+        let source = world.spawn();
+        let target = world.spawn();
+        let gone = world.spawn();
+        register_port(&mut world, source, "out", Direction::Output).unwrap();
+        register_port(&mut world, target, "close", Direction::Input).unwrap();
+        register_port(&mut world, gone, "in", Direction::Input).unwrap();
+        connect_ports(&mut world, source, "out", target, "close").unwrap();
+        connect_ports(&mut world, source, "out", gone, "in").unwrap();
+        world.delete(gone);
+        let view = device_network_view(&world).unwrap();
+        assert_eq!(
+            view.devices,
+            vec![
+                (source, vec![("out".to_owned(), Direction::Output)]),
+                (target, vec![("close".to_owned(), Direction::Input)]),
+            ]
+        );
+        assert_eq!(
+            view.links,
+            vec![NetworkLinkView {
+                source,
+                output: "out".into(),
+                target,
+                input: "close".into(),
+            }]
+        );
+        let revision = view.revision;
+        disconnect_ports(&mut world, source, "out", target, "close").unwrap();
+        let view = device_network_view(&world).unwrap();
+        assert!(view.links.is_empty());
+        assert!(view.revision > revision);
     }
 
     #[test]

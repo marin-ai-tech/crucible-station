@@ -22,6 +22,7 @@ const FIELDS: [&str; 5] = ["room", "feed", "exhaust", "reservoir", "witness"];
 pub(crate) const RATE: u64 = 2 * QUANTA_PER_UNIT;
 const CAP_MILLI_KPA: u32 = 101_300;
 
+#[derive(Clone, Copy)]
 pub(crate) struct Site {
     pub(crate) alarm: EntityUid,
     pub(crate) exhaust: EntityUid,
@@ -86,6 +87,14 @@ fn positions(world: &World, grid: EntityUid) -> Result<[Vector2i; 5], String> {
 fn air(oxygen: f64, nitrogen: f64) -> GasMixture {
     GasMixture::try_from_moles([("Oxygen", oxygen), ("Nitrogen", nitrogen)])
         .expect("authored exhaust site air")
+}
+
+/// Uses the exhaust of the running shift, or installs one.
+pub(crate) fn prepared(world: &mut World, grid: EntityUid) -> Result<Site, String> {
+    match world.resource::<Site>() {
+        Some(site) => Ok(*site),
+        None => install(world, grid),
+    }
 }
 
 pub(crate) fn install(world: &mut World, grid: EntityUid) -> Result<Site, String> {

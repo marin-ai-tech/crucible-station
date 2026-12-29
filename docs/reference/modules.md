@@ -1,6 +1,6 @@
 # Modules
 
-The Station 0.87.0 package declares 22 host modules. A module is a game system compiled into the host, such as
+The Station 0.88.0 package declares 22 host modules. A module is a game system compiled into the host, such as
 the power grid or radio. The package manifest lists the modules the package needs, the installer checks them
 with one `--module` flag each, and the host's Station extension requires them at start. Both public host
 variants, standard and campaign, contain all 22. This page lists each module, the crate that holds it, and the
@@ -18,7 +18,7 @@ mechanics that use it.
 
 - The builder lists the modules in `MODULES` in `tools/station-release/build_plugin.py`, in alphabetical order.
   The list goes into the package manifest.
-- The installer must receive the same 22 names as `--module` flags.
+- The installer must receive the same 22 names as `--module` flags. `station-server install` passes them for you.
 - The host's Station extension requires them in its manifest in a fixed order. Power allocation comes before
   device delivery and player input, so `power-grid` is first. See `launch_station` in
   [`station_package_runtime.rs`](../../host-source/backend/apps/server/src/station_package_runtime.rs).

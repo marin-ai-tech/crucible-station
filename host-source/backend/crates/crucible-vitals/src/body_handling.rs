@@ -25,6 +25,9 @@ const USE_RANGE: f32 = 1.5;
 const TOW_RANGE: f32 = 2.0;
 const TOW_DISTANCE: f32 = 0.7;
 const TOW_SPEED: f32 = 2.75;
+// Allow the wheeled frame to maintain walking speed after floor friction.
+// Running, obstructions and the standard 2 m handle limit still separate it.
+const STRETCHER_TOW_SPEED: f32 = 3.25;
 const SEAT_RANGE: f32 = 0.75;
 const SEAT_RELEASE_RANGE: f32 = 0.9;
 
@@ -35,6 +38,10 @@ impl Component for Towable {}
 #[derive(Default)]
 struct Strap;
 impl Component for Strap {}
+
+#[derive(Default)]
+struct Stretcher;
+impl Component for Stretcher {}
 
 #[derive(Clone, PartialEq, Eq)]
 struct Control {
@@ -67,8 +74,23 @@ struct Reservation {
 type OnMedicalRelease = fn(&mut World, EntityUid);
 
 struct Handling {
+    // An attendant can grip the other end without taking the driver's
+    // reservation. Only the driver integrates the frame, never both players.
+    helpers: BTreeMap<EntityUid, (EntityUid, Control)>,
     reservations: BTreeMap<EntityUid, Reservation>,
     on_medical_release: OnMedicalRelease,
+}
+
+/// Authoritative associations only. Clients still need visibility of both ends.
+pub fn stretcher_grips(
+    world: &World,
+) -> impl Iterator<Item = (EntityUid, EntityUid, Option<EntityUid>)> + '_ {
+    world.resource::<Handling>().into_iter().flat_map(move |h| {
+        h.reservations
+            .iter()
+            .filter(move |&(&bed, hold)| hold.hold == Hold::Tow && world.has::<Stretcher>(bed))
+            .map(move |(&bed, hold)| (bed, hold.actor, h.helpers.get(&bed).map(|helper| helper.0)))
+    })
 }
 
 /// Returns the current towing actor for a body.
@@ -101,6 +123,13 @@ pub fn handoff_towed_body(
                 && control(world, body) == hold.body_control
         });
     if !valid
+        || world.has::<Stretcher>(body)
+            && world
+                .resource::<Handling>()
+                .unwrap()
+                .reservations
+                .values()
+                .any(|r| r.hold == Hold::Buckle { strap: body })
         || !towable(world, body)
         || !within_reach(world, actor, body, TOW_RANGE)
         || set_parent_with(world, body, receiver, MapVec2::ZERO, 0.0).is_err()
@@ -245,6 +274,7 @@ fn set_velocity(world: &mut World, body: EntityUid, desired: Vec2) {
 
 fn release(world: &mut World, body: EntityUid) {
     let handling = world.resource_mut::<Handling>().unwrap();
+    handling.helpers.remove(&body);
     let Some(reservation) = handling.reservations.remove(&body) else {
         return;
     };
@@ -268,17 +298,44 @@ fn toggle_tow(world: &mut World, actor: EntityUid, target: EntityUid, owner: Con
         release(world, target);
         return;
     }
+    let state = world.resource::<Handling>().unwrap();
+    if let Some((&bed, _)) = state.helpers.iter().find(|(_, h)| h.0 == actor) {
+        if bed == target {
+            world
+                .resource_mut::<Handling>()
+                .unwrap()
+                .helpers
+                .remove(&bed);
+        }
+        return;
+    }
     if actor == target || !towable(world, target) || !within_reach(world, actor, target, USE_RANGE)
     {
         return;
     }
     let held = &world.resource::<Handling>().unwrap().reservations;
     if held.contains_key(&actor)
-        || held.contains_key(&target)
+        || world
+            .resource::<Handling>()
+            .unwrap()
+            .helpers
+            .values()
+            .any(|h| h.0 == target)
         || held
             .values()
             .any(|r| r.hold == Hold::Tow && (r.actor == actor || r.actor == target))
     {
+        return;
+    }
+    if let Some(reservation) = held.get(&target) {
+        if reservation.hold == Hold::Tow && world.has::<Stretcher>(target) {
+            world
+                .resource_mut::<Handling>()
+                .unwrap()
+                .helpers
+                .entry(target)
+                .or_insert((actor, owner));
+        }
         return;
     }
     let body_control = control(world, target);
@@ -479,6 +536,16 @@ fn receive(world: &mut World, actor: EntityUid, input: &InputCommandReceived) {
     if !can_act(world, actor) {
         return;
     }
+    if function == "Use"
+        && world
+            .resource::<Handling>()
+            .unwrap()
+            .helpers
+            .values()
+            .any(|h| h.0 == actor)
+    {
+        return;
+    }
     match function {
         "TryPullObject" => toggle_tow(world, actor, target, owner),
         "Use" if world.has::<PatientStorage>(target) => {
@@ -487,6 +554,29 @@ fn receive(world: &mut World, actor: EntityUid, input: &InputCommandReceived) {
         "Use" => use_strap(world, actor, target, owner),
         _ => {}
     }
+}
+
+// Keep the patient in grid space. Parenting a player to the stretcher would
+// delete the player with the frame and change the client's movement reference.
+// Only the frame is pulled and integrated by physics. Never bridge a gap, a
+// change of grid, a blocked interaction or an expired reservation.
+fn follow_stretcher(world: &mut World, body: EntityUid, strap: EntityUid) -> bool {
+    if !movable(world, strap) || !world.has::<Towable>(strap) {
+        return false;
+    }
+    let frame = world.get::<Transform>(strap).unwrap();
+    let patient = world.get::<Transform>(body).unwrap();
+    if patient.parent() != frame.parent() {
+        return false;
+    }
+    let point = frame.world_position();
+    if patient.world_position() != point
+        && crucible_map::set_world_position(world, body, point).is_err()
+    {
+        return false;
+    }
+    set_velocity(world, body, Vec2::ZERO);
+    true
 }
 
 fn update_hold(world: &mut World, body: EntityUid, reservation: &Reservation) {
@@ -522,7 +612,12 @@ fn update_hold(world: &mut World, body: EntityUid, reservation: &Reservation) {
             let distance = offset.length();
             let correction = (distance - TOW_DISTANCE).max(0.0);
             let desired = if correction > 0.0 {
-                offset * ((correction * 4.0).min(TOW_SPEED) / distance)
+                let speed = if world.has::<Stretcher>(body) {
+                    STRETCHER_TOW_SPEED
+                } else {
+                    TOW_SPEED
+                };
+                offset * ((correction * 4.0).min(speed) / distance)
             } else {
                 Vec2::ZERO
             };
@@ -532,7 +627,12 @@ fn update_hold(world: &mut World, body: EntityUid, reservation: &Reservation) {
         Hold::Buckle { strap }
             if seatable(world, body)
                 && world.has::<Strap>(strap)
-                && within_reach(world, body, strap, SEAT_RELEASE_RANGE) => {}
+                && within_reach(world, body, strap, SEAT_RELEASE_RANGE) =>
+        {
+            if world.has::<Stretcher>(strap) && !follow_stretcher(world, body, strap) {
+                release(world, body);
+            }
+        }
         _ => release(world, body),
     }
 }
@@ -543,6 +643,7 @@ impl System for BodyHandlingSystem {
     fn initialize(&mut self, init: &mut SystemInit<'_>) {
         init.insert_resource(Handling {
             reservations: BTreeMap::new(),
+            helpers: BTreeMap::new(),
             on_medical_release: self.0,
         });
         init.subscribe::<PlayerControlled, InputCommandReceived, _>(|world, actor, input| {
@@ -561,6 +662,11 @@ impl System for BodyHandlingSystem {
             }
         });
         init.subscribe::<PlayerControlled, PlayerDetached, _>(|world, actor, _| {
+            world
+                .resource_mut::<Handling>()
+                .unwrap()
+                .helpers
+                .retain(|_, h| h.0 != actor);
             let held: Vec<_> = world
                 .resource::<Handling>()
                 .unwrap()
@@ -596,6 +702,28 @@ impl System for BodyHandlingSystem {
         }
         for (body, reservation) in held.reservations.clone() {
             update_hold(world, body, &reservation);
+            let helper = world
+                .resource::<Handling>()
+                .unwrap()
+                .helpers
+                .get(&body)
+                .cloned();
+            if let Some((actor, owner)) = helper
+                && (control(world, actor).as_ref() != Some(&owner)
+                    || !can_act(world, actor)
+                    || !within_reach(world, actor, body, TOW_RANGE)
+                    || world
+                        .resource::<Handling>()
+                        .unwrap()
+                        .reservations
+                        .contains_key(&actor))
+            {
+                world
+                    .resource_mut::<Handling>()
+                    .unwrap()
+                    .helpers
+                    .remove(&body);
+            }
         }
     }
 }
@@ -604,5 +732,6 @@ impl System for BodyHandlingSystem {
 pub fn register(ctx: &mut RegisterContext<'_>, on_medical_release: OnMedicalRelease) {
     ctx.component(ComponentSpec::<Towable>::new("StationTowable").from_default())
         .component(ComponentSpec::<Strap>::new("StationStrap").from_default())
+        .component(ComponentSpec::<Stretcher>::new("StationStretcher").from_default())
         .system(BodyHandlingSystem(on_medical_release));
 }

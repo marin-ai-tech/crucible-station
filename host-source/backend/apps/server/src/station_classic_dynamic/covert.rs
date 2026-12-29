@@ -190,7 +190,7 @@ impl System for AssignmentSystem {
     }
 
     fn update(&mut self, world: &mut World, _: f32) {
-        if selected_preset(world).is_some_and(consent_available) {
+        if selected_preset(world).is_some_and(consent_available) && volunteers_wanted(world) {
             if world.resource::<LobbyRoleConsentAvailable>().is_none() {
                 world.insert_resource(LobbyRoleConsentAvailable);
             }

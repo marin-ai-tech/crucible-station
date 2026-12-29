@@ -18,7 +18,7 @@ use crucible_roles::{
     AdmissionContext, Mind, PrivateRole, bound_input_owner, grant_private_role, is_authoritative,
 };
 use crucible_rounds::{
-    RoundObjectiveProvider, active_preset, evacuation_snapshot, record_objective,
+    RoundObjectiveProvider, evacuation_snapshot, record_objective,
     register_objective_provider,
 };
 use crucible_vitals::{VitalState, Vitals};
@@ -29,16 +29,17 @@ pub(crate) const PRESET: &str = "StationGrandThief";
 const ROLE: &str = "station-grand-collection-thief";
 const CREW: usize = 20;
 const RANGE: f32 = 1.5;
-const EXHIBIT: Vec2 = Vec2::new(18.5, 28.5);
+const EXHIBIT: Vector2i = Vector2i::new(18, 28);
 const EXTRACT: Vector2i = Vector2i::new(14, 28);
 const SLOT: &str = "collection";
 const MEDAL: &str = "CrucibleStationHistoryMedal";
 const BEACON: &str = "CrucibleThiefExtractionBeacon";
-const BRIEFING: &str = "You are a thief. Drop your beacon on the corridor floor at 14, 28. Take the original founding medal from the display at 18, 28 and use your beacon with the medal in hand.";
 const GOAL: &str = "Recover the station's original founding medal through your extraction beacon.";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Exhibit {
+    /// The display and the place for the beacon.
+    cells: [Vector2i; 2],
     round: u32,
     map: EntityUid,
     grid: EntityUid,
@@ -67,13 +68,26 @@ struct Scene {
     recovery: Recovery,
 }
 
+fn center(cell: Vector2i) -> Vec2 {
+    Vec2::new(cell.x as f32 + 0.5, cell.y as f32 + 0.5)
+}
+
+fn briefing(cells: [Vector2i; 2]) -> String {
+    let [display, extract] = cells;
+    format!(
+        "You are a thief. Drop your beacon on the corridor floor at {}, {}. Take the original founding medal from the display at {}, {} and use your beacon with the medal in hand.",
+        extract.x, extract.y, display.x, display.y
+    )
+}
+
 pub(crate) fn install(
     world: &mut World,
     map: EntityUid,
     grid: EntityUid,
     round: u32,
 ) -> Result<(), String> {
-    if [MapGrid::tile_indices(EXHIBIT), EXTRACT]
+    let cells = thief_cells(world).unwrap_or([EXHIBIT, EXTRACT]);
+    if cells
         .iter()
         .any(|&cell| get_tile(world, grid, cell).is_none_or(|tile| tile.is_empty()))
     {
@@ -84,7 +98,8 @@ pub(crate) fn install(
         .map_err(|error| error.to_string())?;
     let mut created = vec![case];
     let result = (|| {
-        place(world, case, Some(grid), EXHIBIT, 0.0).map_err(|error| error.to_string())?;
+        place(world, case, Some(grid), center(cells[0]), 0.0)
+            .map_err(|error| error.to_string())?;
         anchor(world, case).map_err(|error| error.to_string())?;
         let medal = world
             .spawn_prototype(MEDAL)
@@ -94,6 +109,7 @@ pub(crate) fn install(
         move_to_slot(world, medal, None, case, SLOT).map_err(|error| error.to_string())?;
         register_objective_provider(world, round, ROLE, ThiefOutcome).map_err(str::to_owned)?;
         Ok(Exhibit {
+            cells,
             round,
             map,
             grid,
@@ -124,7 +140,7 @@ pub(crate) fn install(
 fn scene(world: &World) -> Option<&Scene> {
     let phase = world.resource::<CurrentRoundPhase>()?;
     let state = world.resource::<Scene>()?;
-    (phase.round == state.exhibit.round && active_preset(world) == Some(PRESET)).then_some(state)
+    (phase.round == state.exhibit.round && active_mode(world) == Some(PRESET)).then_some(state)
 }
 
 fn living_on_grid(world: &World, body: EntityUid, grid: EntityUid) -> bool {
@@ -157,7 +173,7 @@ fn choose(world: &World, scene: Exhibit) -> Option<(EntityUid, EntityUid, Admiss
                 .then(|| (mind.user().clone(), (uid, mind.body(), context)))
         })
         .collect();
-    if eligible.len() < CREW {
+    if eligible.len() < least_crew(world, CREW) {
         return None;
     }
     eligible
@@ -179,9 +195,10 @@ fn assign(world: &mut World, start: &RoundStarted) -> Option<()> {
     let (mind, actor, context) = choose(world, scene)?;
     let hand = world.get::<Hands>(actor)?.active_slot().to_owned();
     let beacon = world.spawn_prototype(BEACON).ok()?;
+    let briefing = briefing(scene.cells);
     let assignment = PrivateRole {
         id: ROLE.into(),
-        briefing: BRIEFING.into(),
+        briefing: briefing.clone(),
         objectives: vec![GOAL.into()],
     };
     if place(world, beacon, Some(actor), Vec2::ZERO, 0.0).is_err()
@@ -197,7 +214,7 @@ fn assign(world: &mut World, start: &RoundStarted) -> Option<()> {
         mind,
         beacon,
     });
-    feedback(world, actor, BRIEFING);
+    feedback(world, actor, briefing);
     Some(())
 }
 
@@ -255,7 +272,7 @@ fn authorize(
             if target == exhibit.case
                 && held.is_none()
                 && pose.anchored()
-                && pose.local_position() == EXHIBIT =>
+                && pose.local_position() == center(exhibit.cells[0]) =>
         {
             (stored(exhibit.case), hand, Recovery::Stolen)
         }
@@ -264,8 +281,9 @@ fn authorize(
                 && held == Some(exhibit.medal)
                 && item_location(world, target).is_none()
                 && !pose.anchored()
-                && MapGrid::tile_indices(pose.local_position()) == EXTRACT
-                && get_tile(world, exhibit.grid, EXTRACT).is_some_and(|tile| !tile.is_empty()) =>
+                && MapGrid::tile_indices(pose.local_position()) == exhibit.cells[1]
+                && get_tile(world, exhibit.grid, exhibit.cells[1])
+                    .is_some_and(|tile| !tile.is_empty()) =>
         {
             (hand, stored(thief.beacon), Recovery::Extracted)
         }

@@ -44,7 +44,7 @@
   - type: Sprite
     sprite: Structures/Wallmounts/Lighting/light-tube.rsi
   - type: LightEmitter
-    radius: 4
+    radius: 8
     intensity: 200
     enabled: true
   - type: ExternalLightPower
@@ -1018,8 +1018,12 @@
   body: MobHuman
   equipment:
     back: ClothingBackpack
-    ears: ClothingHeadsetGrey
+    ears: ClothingHeadsetCargo
     id: CargoIDCard
+    jumpsuit: CrucibleGrandCargoUniform
+    shoes: CrucibleGrandDutyShoes
+  equipmentContents:
+    ears: {key_slots: EncryptionKeyCommon, department_key: EncryptionKeyCargo}
 
 - type: roleDepartment
   id: Cargo
@@ -1064,8 +1068,12 @@
   body: MobHuman
   equipment:
     back: ClothingBackpack
-    ears: ClothingHeadsetGrey
+    ears: ClothingHeadsetAltCommand
     id: CaptainIDCard
+    jumpsuit: CrucibleGrandCaptainUniform
+    shoes: CrucibleGrandDutyShoes
+  equipmentContents:
+    ears: {key_slots: EncryptionKeyCommon, department_key: EncryptionKeyCommand}
 
 - type: entity
   id: CaptainIDCard
@@ -1119,6 +1127,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetEngineering
     id: SeniorEngineerIDCard
+    jumpsuit: CrucibleGrandEngineeringUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -1132,6 +1142,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetEngineering
     id: AtmosIDCard
+    jumpsuit: CrucibleGrandAtmosUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -1164,6 +1176,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetGrey
     id: PassengerIDCard
+    jumpsuit: CrucibleGrandPassengerUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears: {key_slots: EncryptionKeyCommon}
 
@@ -1360,6 +1374,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetMedical
     id: MedicalIDCard
+    jumpsuit: CrucibleGrandDoctorUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -1482,6 +1498,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetAltCommand
     id: CMOIDCard
+    jumpsuit: CrucibleGrandChiefMedicalUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -1534,6 +1552,7 @@
     ears: ClothingHeadsetMedical
     id: MedicalInternIDCard
     jumpsuit: CrucibleGrandMedicalUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -1548,6 +1567,7 @@
     ears: ClothingHeadsetMedical
     id: ParamedicIDCard
     jumpsuit: CrucibleGrandMedicalUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -1587,6 +1607,125 @@
     width: 1
     height: 1
     categories: [Handheld, Wearable]
+
+- type: entity
+  id: CrucibleGrandWorkwear
+  abstract: true
+  components:
+  - type: Item
+    width: 1
+    height: 1
+    categories: [Wearable]
+
+- type: entity
+  id: CrucibleGrandCaptainUniform
+  parent: CrucibleGrandWorkwear
+  name: captain's uniform
+
+- type: entity
+  id: CrucibleGrandPersonnelUniform
+  parent: CrucibleGrandWorkwear
+  name: head of personnel's uniform
+
+- type: entity
+  id: CrucibleGrandChiefEngineerUniform
+  parent: CrucibleGrandWorkwear
+  name: chief engineer's uniform
+
+- type: entity
+  id: CrucibleGrandChiefMedicalUniform
+  parent: CrucibleGrandWorkwear
+  name: chief medical officer's uniform
+
+- type: entity
+  id: CrucibleGrandResearchUniform
+  parent: CrucibleGrandWorkwear
+  name: research director's uniform
+
+- type: entity
+  id: CrucibleGrandQuartermasterUniform
+  parent: CrucibleGrandWorkwear
+  name: quartermaster's uniform
+
+- type: entity
+  id: CrucibleGrandCargoUniform
+  parent: CrucibleGrandWorkwear
+  name: cargo technician's uniform
+
+- type: entity
+  id: CrucibleGrandSalvageUniform
+  parent: CrucibleGrandWorkwear
+  name: salvage specialist's uniform
+
+- type: entity
+  id: CrucibleGrandEngineeringUniform
+  parent: CrucibleGrandWorkwear
+  name: engineer's uniform
+
+- type: entity
+  id: CrucibleGrandAtmosUniform
+  parent: CrucibleGrandWorkwear
+  name: atmospheric technician's uniform
+
+- type: entity
+  id: CrucibleGrandAssistantUniform
+  parent: CrucibleGrandWorkwear
+  name: technical assistant's uniform
+
+- type: entity
+  id: CrucibleGrandDoctorUniform
+  parent: CrucibleGrandWorkwear
+  name: doctor's uniform
+
+- type: entity
+  id: CrucibleGrandChemistUniform
+  parent: CrucibleGrandWorkwear
+  name: chemist's uniform
+
+- type: entity
+  id: CrucibleGrandWardenUniform
+  parent: CrucibleGrandWorkwear
+  name: warden's uniform
+
+- type: entity
+  id: CrucibleGrandDetectiveUniform
+  parent: CrucibleGrandWorkwear
+  name: detective's uniform
+
+- type: entity
+  id: CrucibleGrandSecurityUniform
+  parent: CrucibleGrandWorkwear
+  name: security officer's uniform
+
+- type: entity
+  id: CrucibleGrandChefUniform
+  parent: CrucibleGrandWorkwear
+  name: chef's uniform
+
+- type: entity
+  id: CrucibleGrandBartenderUniform
+  parent: CrucibleGrandWorkwear
+  name: bartender's uniform
+
+- type: entity
+  id: CrucibleGrandBotanistUniform
+  parent: CrucibleGrandWorkwear
+  name: botanist's uniform
+
+- type: entity
+  id: CrucibleGrandJanitorUniform
+  parent: CrucibleGrandWorkwear
+  name: janitor's uniform
+
+- type: entity
+  id: CrucibleGrandPassengerUniform
+  parent: CrucibleGrandWorkwear
+  name: grey jumpsuit
+
+- type: entity
+  id: CrucibleGrandDutyShoes
+  parent: CrucibleGrandWorkwear
+  name: black shoes
 
 - type: entity
   id: CrucibleGrandMedicalUniform
@@ -2660,6 +2799,10 @@
     back: ClothingBackpack
     ears: ClothingHeadsetService
     id: BartenderIDCard
+    jumpsuit: CrucibleGrandBartenderUniform
+    shoes: CrucibleGrandDutyShoes
+  equipmentContents:
+    ears: {key_slots: EncryptionKeyCommon, department_key: EncryptionKeyService}
 
 - type: entity
   id: BartenderIDCard
@@ -3328,6 +3471,10 @@
     back: ClothingBackpack
     ears: ClothingHeadsetService
     id: JanitorIDCard
+    jumpsuit: CrucibleGrandJanitorUniform
+    shoes: CrucibleGrandDutyShoes
+  equipmentContents:
+    ears: {key_slots: EncryptionKeyCommon, department_key: EncryptionKeyService}
 
 
 - type: entity
@@ -3351,7 +3498,12 @@
   id: TechnicalAssistant
   department: Engineering
   body: MobHuman
-  equipment: {back: ClothingBackpack, ears: ClothingHeadsetEngineering, id: TechnicalAssistantIDCard}
+  equipment:
+    back: ClothingBackpack
+    ears: ClothingHeadsetEngineering
+    id: TechnicalAssistantIDCard
+    jumpsuit: CrucibleGrandAssistantUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears: {key_slots: EncryptionKeyCommon, department_key: EncryptionKeyEngineering}
 
@@ -3764,6 +3916,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetSecurity
     id: WardenIDCard
+    jumpsuit: CrucibleGrandWardenUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -3777,6 +3931,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetSecurity
     id: DetectiveIDCard
+    jumpsuit: CrucibleGrandDetectiveUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -3877,6 +4033,7 @@
     back: ClothingBackpack
     ears: ClothingHeadsetCargo
     id: SalvageIDCard
+    jumpsuit: CrucibleGrandSalvageUniform
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -3948,6 +4105,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetAltCommand
     id: RDIDCard
+    jumpsuit: CrucibleGrandResearchUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -4090,6 +4249,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetService
     id: ChefIDCard
+    jumpsuit: CrucibleGrandChefUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -4103,6 +4264,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetService
     id: BotanistIDCard
+    jumpsuit: CrucibleGrandBotanistUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -4305,6 +4468,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetAltCommand
     id: CEIDCard
+    jumpsuit: CrucibleGrandChiefEngineerUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -4339,6 +4504,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetSecurity
     id: SecurityIDCard
+    jumpsuit: CrucibleGrandSecurityUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -4410,6 +4577,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetAltCommand
     id: HoPIDCard
+    jumpsuit: CrucibleGrandPersonnelUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -4939,6 +5108,25 @@
   fuelGas: Plasma
   coolantGas: Nitrogen
 
+# The ordinary shift keeps the same engine room.
+- type: containedEngineLayout
+  id: StationGrand
+  accelerator: {prototype: CrucibleGrandEngineAccelerator, cell: [51, 29]}
+  westEmitter: {prototype: CrucibleGrandEngineEmitter, cell: [52, 31]}
+  eastEmitter: {prototype: CrucibleGrandEngineEmitter, cell: [56, 31]}
+  chamber: {prototype: CrucibleGrandEngineChamber, cell: [54, 31]}
+  leftCollector: {prototype: CrucibleGrandEngineCollector, cell: [54, 30]}
+  rightCollector: {prototype: CrucibleGrandEngineCollector, cell: [54, 33]}
+  fuelFeed: {prototype: CrucibleGrandEnginePlasmaFeed, cell: [53, 33]}
+  coolantFeed: {prototype: CrucibleGrandEngineCoolantFeed, cell: [55, 33]}
+  storage: {prototype: CrucibleGrandEngineSmes, cell: [54, 34]}
+  lamp: {prototype: CrucibleGrandEngineReserveLamp, cell: [56, 34]}
+  field: CrucibleGrandEngineField
+  pulse: CrucibleGrandEnginePulse
+  core: CrucibleGrandEngineCore
+  fuelGas: Plasma
+  coolantGas: Nitrogen
+
 - type: roleSlotSet
   id: StationSignedGrandEngineCrew
   observer: StationRoleObserver
@@ -5146,6 +5334,8 @@
     back: ClothingBackpack
     ears: ClothingHeadsetAltCommand
     id: QuartermasterIDCard
+    jumpsuit: CrucibleGrandQuartermasterUniform
+    shoes: CrucibleGrandDutyShoes
   equipmentContents:
     ears:
       key_slots: EncryptionKeyCommon
@@ -5496,6 +5686,26 @@
   - {prototype: PacmanBranchLampLV, cell: [18, 26]}
   - {prototype: CruciblePortablePlasmaPacman, cell: [17, 25], loose: true}
   - {prototype: Screwdriver, cell: [15, 28], loose: true}
+  - {prototype: Wrench, cell: [16, 25], loose: true}
+  - {prototype: CruciblePlasmaSheet, cell: [18, 25], loose: true}
+
+# The ordinary shift leaves the construction yard cells free.
+- type: backupPowerSite
+  id: StationGrand
+  incomingMediumCable: [17, 27]
+  equipment:
+  - {prototype: PacmanBranchAPC, cell: [17, 27]}
+  - {prototype: PacmanBranchLamp, cell: [18, 26]}
+  - {prototype: PacmanBranchBackupHVRelay, cell: [17, 25]}
+  - {prototype: PacmanBranchBackupMVRelay, cell: [17, 26]}
+  - {prototype: CruciblePacmanHvSocket, cell: [17, 25]}
+  - {prototype: PacmanBranchDockMV, cell: [17, 25]}
+  - {prototype: PacmanBranchBackupMV, cell: [17, 26]}
+  - {prototype: PacmanBranchAPCLV, cell: [17, 27]}
+  - {prototype: PacmanBranchJunctionLV, cell: [17, 26]}
+  - {prototype: PacmanBranchLampLV, cell: [18, 26]}
+  - {prototype: CruciblePortablePlasmaPacman, cell: [17, 25], loose: true}
+  - {prototype: Screwdriver, cell: [15, 25], loose: true}
   - {prototype: Wrench, cell: [16, 25], loose: true}
   - {prototype: CruciblePlasmaSheet, cell: [18, 25], loose: true}
 
@@ -6040,6 +6250,10 @@
     back: ClothingBackpack
     ears: ClothingHeadsetMedical
     id: ChemistIDCard
+    jumpsuit: CrucibleGrandChemistUniform
+    shoes: CrucibleGrandDutyShoes
+  equipmentContents:
+    ears: {key_slots: EncryptionKeyCommon, department_key: EncryptionKeyMedical}
 
 - type: entity
   id: ChemistIDCard

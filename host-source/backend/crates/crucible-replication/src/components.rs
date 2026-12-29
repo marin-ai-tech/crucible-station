@@ -80,6 +80,7 @@ pub(crate) struct ReplicatedEntry {
     last_modified: fn(&World, EntityUid) -> Option<Tick>,
     changed_fields: Option<fn(&World, EntityUid, Tick) -> FieldMask>,
     serialize: ErasedSerializer,
+    pub(crate) standard_transform: bool,
 }
 
 impl ReplicatedEntry {
@@ -161,6 +162,21 @@ impl ReplicatedComponents {
         ReplicatedComponents::default()
     }
 
+    pub(crate) fn register_standard_transform(
+        &mut self,
+        registry: &ComponentRegistry,
+    ) -> Result<(), ReplicationError> {
+        self.register_networked::<crucible_map::Transform>(
+            registry,
+            crate::map_states::transform_state,
+        )?;
+        self.entries
+            .last_mut()
+            .expect("just registered")
+            .standard_transform = true;
+        Ok(())
+    }
+
     /// Sets a serializer for a component without per-field deltas. Any change includes
     /// the whole component ([`FieldSelection::All`]).
     pub fn register<C: Component>(
@@ -210,6 +226,7 @@ impl ReplicatedComponents {
             last_modified: |world, uid| world.component_last_modified::<C>(uid),
             changed_fields,
             serialize: erase_serializer(serialize),
+            standard_transform: false,
         });
         self.by_type.insert(TypeId::of::<C>(), index);
         Ok(())
@@ -223,6 +240,7 @@ impl ReplicatedComponents {
             return false;
         };
         self.entries[usize::from(index)].serialize = erase_serializer(serialize);
+        self.entries[usize::from(index)].standard_transform = false;
         true
     }
 

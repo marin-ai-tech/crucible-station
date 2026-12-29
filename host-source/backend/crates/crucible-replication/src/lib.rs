@@ -63,6 +63,7 @@ mod components;
 mod events;
 mod frame;
 mod input;
+mod input_view;
 mod map_states;
 mod module;
 mod prototype_override;
@@ -78,6 +79,7 @@ pub use input::{
     ButtonState, ClientEvent, DueInput, InputAssignment, InputBuffer, InputCommand, InputControl,
     InputPayload, InputReceipt, NetCoordinates, PlayerInput,
 };
+pub use input_view::{InputView, ViewDelays, active_input_view, with_input_view};
 pub use map_states::{
     MAP_GRID_EPOCH_FIELD, MAP_GRID_FIELDS, enable_map_grid_epochs, grid_state, map_state,
     register_map_states, register_map_states_with_grid_epochs, transform_state,

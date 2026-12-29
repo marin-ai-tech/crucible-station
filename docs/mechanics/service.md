@@ -1,9 +1,9 @@
 # Service
 
 This page covers the service department: hydroponics, the kitchen, butchery, the bar, janitorial work and
-disposal. The greenhouse, kitchen route and bar are installed in the four StationGrand profiles. Spill cleaning
-runs in every Grand profile. Disposal has its own `disposal` profile. Butchery is installed only by its
-acceptance scenario. Each site is a small authored slice with original items, not the full Space Station 14
+disposal. The greenhouse, kitchen route and bar are installed in the five StationGrand profiles. Spill cleaning
+runs in every Grand profile. Disposal runs in `shift` and in its own `disposal` profile. Butchery is part of the ordinary
+shift. Each site is a small authored slice with original items, not the full Space Station 14
 service content.
 
 ## On this page
@@ -28,7 +28,7 @@ seeds. A prism charge makes the plant produce a mutated variant.
   mutated crop is the prism lumen pod.
 - A crop grows in 30 ticks. The player works within a range of 2.0.
 - The mutated variant is available only when the prism charge prototype exists in the package. It does in
-  0.87.0.
+  0.88.0.
 
 **Configuration.** The tray, feed, water, fruit and prism charge entity prototypes in
 [`grand-prototypes.yml`](../../plugin-source/content/station-plugin/package/grand-prototypes.yml).
@@ -63,7 +63,7 @@ is selected, because they share equipment.
 **Rules that matter.** The carcass `CrucibleLumenGrazerCarcass` gives `CrucibleLumenGrazerPortion`. The Chef works
 within 1.5 and must not move more than 0.2 during the step.
 
-**Profiles.** Scenario only.
+**Profiles.** `shift`.
 
 **Tested by.** F-37.
 
@@ -97,11 +97,11 @@ bucket and empties it into a floor drain.
 - The player works within 1.5.
 
 **Profiles.** All Grand profiles. The host installs spills whenever the puddle prototype exists, which it does in
-0.87.0.
+0.88.0.
 
 **Tested by.** J-59.
 
-**Limits.** The private built-in Station also has an AI-crew cleaning task. It is not part of 0.87.0.
+**Limits.** The private built-in Station also has an AI-crew cleaning task. It is not part of 0.88.0.
 
 ## Disposal
 
@@ -112,7 +112,7 @@ and a router to a reclaim point.
 Each pipe segment takes 8 ticks. The player works within 2.0. The scenario uses a training body, not a crew
 member.
 
-**Profiles.** `disposal`.
+**Profiles.** `shift` and `disposal`.
 
 **Tested by.** J-60.
 

@@ -90,9 +90,10 @@ cc -std=c11 -Wall -Wextra -Werror -O2 -fno-builtin -fPIC -shared -nostdlib \
   -Wl,--build-id=none -Wl,-z,noexecstack -o station.so station.c
 ```
 
-The library links no C library. The released `station.so` is 17,960 bytes with SHA-256
-`ec5ad7c1b28dc878deb0d4eeceb8d97edcdfe7919e076a33c515041298a45804`. The maintainer's build records (not published) name GCC 13.3.0 on
-Ubuntu 24.04. Another compiler or version gives different bytes.
+The library links no C library. The size and SHA-256 of the released `station.so` are in `manifest.json` of the
+package, and the host distribution pins the hash as `fixture_sha256` in `trusted_fixture_anchor.json`. The library of
+0.88.0 differs from the one of 0.87.0, because the evacuation time of `StationGrand` is compiled into it. In 0.87.0 the
+file had 17,960 bytes, built with GCC 13.3.0. Another compiler or version gives different bytes.
 
 ## What the host checks
 

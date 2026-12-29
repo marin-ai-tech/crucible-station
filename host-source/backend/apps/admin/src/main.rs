@@ -345,7 +345,7 @@ fn run(config: Config) -> Result<(), String> {
         History::open(&config.metrics_db)
             .map_err(|error| format!("could not initialize metrics history: {error}"))?,
     );
-    let history = History::open_readonly(&config.metrics_db)
+    let history = History::open(&config.metrics_db)
         .map_err(|error| format!("could not open metrics history: {error}"))?;
     let bind = config.bind;
     let server = Arc::new(Mutex::new(ServerProcess {

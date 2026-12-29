@@ -212,6 +212,20 @@ impl<'a> Shift<'a> {
         );
     }
 
+    /// Goes around the phase knot site that the ordinary shift keeps on the straight way.
+    fn walk_to_bar(&mut self) {
+        for (x, goal) in [
+            (true, 79.5),
+            (false, 43.5),
+            (true, 77.0),
+            (false, 47.5),
+            (true, 79.5),
+            (false, 53.5),
+        ] {
+            self.walk(GUEST, x, goal);
+        }
+    }
+
     fn dock(&mut self) {
         assert_eq!(self.position(MIXER), Vec2::new(79.5, 55.5));
         self.press(MIXER, "Use", Some(self.bar.glass));
@@ -325,8 +339,7 @@ pub(crate) fn run(
 
     // This route uses ordinary public room centerlines. It avoids the Brig airlocks.
     shift.walk(GUEST, false, 29.5);
-    shift.walk(GUEST, true, 79.5);
-    shift.walk(GUEST, false, 53.5);
+    shift.walk_to_bar();
     shift.press(GUEST, "Use", Some(outlets[0]));
     assert_eq!(shift.quantities(), [100, 100, 0]);
     shift.observe(
@@ -504,8 +517,7 @@ pub(crate) fn reject_moved_and_redocked_glass(server: &mut TestServer) {
 
     shift.walk(MIXER, true, 78.5);
     shift.walk(GUEST, false, 29.5);
-    shift.walk(GUEST, true, 79.5);
-    shift.walk(GUEST, false, 53.5);
+    shift.walk_to_bar();
     shift.press(GUEST, "Use", Some(glass));
     assert_eq!(
         active_hand_item(shift.world(), shift.actors[GUEST]),

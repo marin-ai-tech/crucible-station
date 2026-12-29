@@ -611,9 +611,12 @@ fn build_body(world: &World, uid: EntityUid, physics: &Physics, t: &Transform) -
 
 /// Synchronizes components into physics bodies.
 fn sync_in(world: &mut World) {
-    let mut seen = HashSet::new();
-    let uids: Vec<EntityUid> = world.query::<(Physics, Transform)>().into_snapshot();
-    for uid in uids {
+    let mut uids: Vec<EntityUid> = world.query::<(Physics, Transform)>().into_snapshot();
+    // Compact the unique, live map members in the query buffer. We only need
+    // a membership set when a previously tracked entity has disappeared.
+    let mut live = 0;
+    for i in 0..uids.len() {
+        let uid = uids[i];
         if world.terminating_or_deleted(uid) {
             continue;
         }
@@ -626,7 +629,8 @@ fn sync_in(world: &mut World) {
             continue;
         };
         let (position, rotation) = (t.world_position(), t.world_rotation());
-        seen.insert(uid);
+        uids[live] = uid;
+        live += 1;
 
         let fixtures_tick = world
             .component_last_modified::<Fixtures>(uid)
@@ -699,6 +703,17 @@ fn sync_in(world: &mut World) {
         let tr = existing.expect("body is already tracked when no rebuild is needed");
         let s = state(world);
         let m = s.maps.get_mut(&map_uid).expect("body map exists");
+        if physics.body_type == BodyType::Static
+            && tr.position == position
+            && tr.rotation == rotation
+            && tr.physics == physics
+        {
+            // A floor edit or mover change need not touch Physics or Transform.
+            let b = m.world.body_mut(tr.body);
+            b.ground = ground;
+            b.mover = mover;
+            continue;
+        }
         if tr.physics.can_collide != physics.can_collide {
             m.world.set_can_collide(tr.body, physics.can_collide);
             m.drain_notes(&mut s.pending);
@@ -730,21 +745,23 @@ fn sync_in(world: &mut World) {
             t.physics = physics;
         }
     }
-    let gone: Vec<EntityUid> = world
-        .resource::<PhysicsState>()
-        .map(|s| {
-            s.tracked
-                .keys()
-                .copied()
-                .filter(|u| !seen.contains(u))
-                .collect()
-        })
-        .unwrap_or_default();
-    if !gone.is_empty() {
-        let s = state(world);
-        for uid in gone {
-            s.remove(uid);
-        }
+    let Some(s) = world.resource_mut::<PhysicsState>() else {
+        return;
+    };
+    // Every member of the compacted prefix has a body by this point, even
+    // after a rebuild or map transition. Equal cardinality implies equal sets.
+    if live == s.tracked.len() {
+        return;
+    }
+    let seen: HashSet<_> = uids.into_iter().take(live).collect();
+    let gone: Vec<_> = s
+        .tracked
+        .keys()
+        .copied()
+        .filter(|u| !seen.contains(u))
+        .collect();
+    for uid in gone {
+        s.remove(uid);
     }
 }
 
@@ -785,7 +802,8 @@ fn sync_out(world: &mut World) {
     }
     // Writes are order-independent. Map events such as OverVoid are raised
     // in entity order.
-    updates.sort_by_key(|u| u.0);
+    // There is exactly one update per entity, so stability is immaterial.
+    updates.sort_unstable_by_key(|u| u.0);
     for (uid, position, angle, velocity, angular, awake, input) in updates {
         if world.terminating_or_deleted(uid) {
             continue;
@@ -794,6 +812,22 @@ fn sync_out(world: &mut World) {
             continue;
         };
         let (old_position, old_rotation) = (t.world_position(), t.world_rotation());
+        // Compare the current pose in dispatch order: an earlier parent update
+        // or an OverVoid handler may already have moved this body. An unchanged
+        // static needs no mutable component access (which invalidates the ECS
+        // change journal), mover write-back or second tracked-state copy.
+        if input.is_none()
+            && to_physics(old_position) == position
+            && old_rotation as f32 == angle
+            && world.get::<Physics>(uid).is_some_and(|p| {
+                p.body_type == BodyType::Static
+                    && p.linear_velocity == velocity
+                    && p.angular_velocity == angular
+                    && p.awake == awake
+            })
+        {
+            continue;
+        }
         let parent_rotation = old_rotation - t.local_rotation();
         if to_physics(old_position) != position {
             let _ = set_world_position(world, uid, to_map(position));

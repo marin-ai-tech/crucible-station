@@ -1,6 +1,6 @@
 # Scenarios
 
-Station 0.87.0 was accepted with 74 server scenarios. Each scenario starts the installed package in the host, drives
+Station 0.88.0 has 74 server scenarios. Each scenario starts the installed package in the host, drives
 the world through a fixed script without network clients, checks the outcomes and writes evidence files. The
 harness is part of the public host source, and the shipped runner can start one scenario at a time. This page
 explains how the harness works, what the evidence looks like and what adding a scenario takes.
@@ -9,6 +9,7 @@ explains how the harness works, what the evidence looks like and what adding a s
 
 - [What a scenario is](#what-a-scenario-is)
 - [Running one scenario](#running-one-scenario)
+- [Running in the shift](#running-in-the-shift)
 - [Evidence files](#evidence-files)
 - [Which preset a scenario uses](#which-preset-a-scenario-uses)
 - [Where the harness lives](#where-the-harness-lives)
@@ -22,10 +23,11 @@ A scenario is one scripted check of a player-visible mechanic, such as "HoP chan
 (B-08). Its ID has a letter for the area and a number, for example `B-08`. In public text we say "scenario"; the
 code says "case".
 
-- 74 scenario IDs are accepted in 0.87.0, from A-01 to M-85. The full list is in
+- 74 scenario IDs are accepted in 0.88.0, from A-01 to M-85. The full list is in
   [Scenarios reference](../reference/scenarios.md).
 - The runner also accepts `L-69-blocked`, a variant of L-69 with the same preset.
-- The release acceptance ran all 74 with 599 checked outcomes, all passing.
+- It also accepts two joint checks, `shift` and `shift-modes`, which are not scenarios of one mechanic.
+- All 74 scenarios passed on the 0.88.0 build, with 599 checked outcomes.
 
 Many scenario titles name a full feature. The accepted scenario often covers a narrower authored slice: one fixture
 site, one recipe or one cocktail. Read a scenario as "the accepted scenario covers …", not as full parity with
@@ -37,22 +39,44 @@ The runner option is `--station-case CASE EVIDENCE_DIR`. It needs the tick host,
 empty evidence directory:
 
 ```bash
-mkdir -m 0700 "$HOME/station/evidence-b07"
+mkdir -m 0700 evidence-b07
 python3 -I tools/plugin-signed-callback-lab/runner.py \
-  --crucible-tick-host --installed-store "$HOME/station/store" \
-  --station-case B-07 "$HOME/station/evidence-b07" \
+  --crucible-tick-host --installed-store store \
+  --station-case B-07 evidence-b07 \
   ./crucible-server ./host-policy.json ./host-policy.sig
 ```
 
 You cannot combine `--station-case` with `--serve-grand`, `--profiles`, `--metrics-db` or the duration options.
 
-Each scenario has a fixed time budget in the runner, from 15 seconds (the default) up to 240 seconds (L-68). On
-success the runner prints `signed-station-case-observed: B-07` and exits with 0. On failure it prints
+Each scenario has a fixed time budget in the runner, from 15 seconds (the default) up to 240 seconds (L-68). The joint
+check `shift` has 240 seconds and `shift-modes` 600.
+
+On success the runner prints `signed-station-case-observed: B-07` and exits with 0. On failure it prints
 `synthetic callback refused: installed Station did not complete B-07`, followed by host diagnostics if there are
 any.
 
-**Status:** running a scenario from a public download with the shipped host and package has not been tried. The
-commands above follow the runner's argument parser. See [Run one scenario](../cookbook/run-one-scenario.md).
+**Status:** the commands were run from an unpacked host archive of a development build of 0.88.0. See [Run one scenario](../cookbook/run-one-scenario.md).
+
+## Running in the shift
+
+A scenario normally switches on only its own systems. Add `--shift-sites` to run it among all sites of the `shift`
+profile. This finds conflicts that a lone scenario cannot show, for example two sites on the same cell:
+
+```bash
+mkdir -m 0700 evidence-b07-shift
+python3 -I tools/plugin-signed-callback-lab/runner.py \
+  --crucible-tick-host --installed-store store \
+  --station-case B-07 evidence-b07-shift --shift-sites \
+  ./crucible-server ./host-policy.json ./host-policy.sig
+```
+
+The flag needs a scenario on the `StationGrand` preset. For another preset the host prints
+`<preset> scenarios have no shift sites`. C-14, D-23, D-24 and H-50 use sites that are not in the shift, so the flag is
+not for them.
+
+The joint checks have no flag. `--station-case shift DIR` plays one round in seven departments up to the next lobby
+and writes `shift.json`. `--station-case shift-modes DIR` plays one round for each antagonist mode. See
+[Joint checks of the shift](../reference/scenarios.md#joint-checks-of-the-shift).
 
 ## Evidence files
 
@@ -86,7 +110,7 @@ Most scenarios run `StationGrand` on the Grand map. These use another preset:
 
 No scenario runs `StationZombie`. The preset a scenario runs is set by the host (`plugin_tick_lab/linux.rs`); the
 runner prints its own label, which for most scenarios is `StationGrand`. Nine presets are reachable only through
-scenarios. See [Presets and profiles](presets-and-profiles.md).
+scenarios. See [Presets and profiles](presets-and-profiles.md#presets-you-can-reach-only-in-scenarios).
 
 ## Where the harness lives
 

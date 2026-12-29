@@ -17,7 +17,7 @@ struct InitialProtection;
 impl System for InitialProtection {
     fn initialize(&mut self, init: &mut SystemInit<'_>) {
         init.subscribe_broadcast::<ParticipantAdmitted, _>(|world, event| {
-            if crucible_rounds::active_preset(world).is_some_and(|preset| {
+            if super::station_grand_antagonists::active_mode(world).is_some_and(|preset| {
                 preset == PRESET || preset == super::station_grand_revolution::PRESET
             }) && let Some(role) = &event.admission.public_role
             {

@@ -45,22 +45,27 @@ pub(crate) fn register_protection(ctx: &mut RegisterContext<'_>) {
     ctx.component(ComponentSpec::<StationMindShield>::new("StationMindShield").persisted(false));
 }
 
+/// Command and security start a round of recruitment with a MindShield.
+pub(crate) fn is_protected_job(role: &str) -> bool {
+    matches!(
+        role,
+        "Captain"
+            | "HeadOfPersonnel"
+            | "HeadOfSecurity"
+            | "ChiefEngineer"
+            | "ChiefMedicalOfficer"
+            | "ResearchDirector"
+            | "Quartermaster"
+            | "SecurityOfficer"
+            | "Warden"
+            | "Detective"
+            | "SecurityCadet"
+    )
+}
+
 pub(crate) fn apply_initial(world: &mut World, body: EntityUid, role: &str) {
     if !defer_initial(world, role)
-        && matches!(
-            role,
-            "Captain"
-                | "HeadOfPersonnel"
-                | "HeadOfSecurity"
-                | "ChiefEngineer"
-                | "ChiefMedicalOfficer"
-                | "ResearchDirector"
-                | "Quartermaster"
-                | "SecurityOfficer"
-                | "Warden"
-                | "Detective"
-                | "SecurityCadet"
-        )
+        && is_protected_job(role)
         && let Err(error) = world.add_component(body, StationMindShield)
     {
         tracing::warn!(%error, ?body, "could not attach initial MindShield");

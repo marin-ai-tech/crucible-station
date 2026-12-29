@@ -26,6 +26,8 @@ pub(crate) mod medical;
 pub(crate) mod security;
 #[path = "station_breach.rs"]
 mod station_breach;
+#[path = "station_client_looks.rs"]
+mod station_client_looks;
 #[path = "station_crew_monitor.rs"]
 mod station_crew_monitor;
 #[path = "station_cryogenics/mod.rs"]
@@ -48,6 +50,8 @@ pub(crate) mod station_classic_dynamic;
 mod station_device_input;
 #[path = "station_grand_anomaly.rs"]
 pub(crate) mod station_grand_anomaly;
+#[path = "station_grand_antagonists.rs"]
+pub(crate) mod station_grand_antagonists;
 #[path = "station_grand_armory/mod.rs"]
 pub(crate) mod station_grand_armory;
 #[path = "station_grand_bar.rs"]
@@ -101,6 +105,8 @@ pub(crate) mod station_grand_revolution;
 pub(crate) mod station_grand_salvage;
 #[path = "station_grand_security_records/mod.rs"]
 pub(crate) mod station_grand_security_records;
+#[path = "station_grand_shift.rs"]
+pub(crate) mod station_grand_shift;
 #[path = "station_grand_thief/mod.rs"]
 pub(crate) mod station_grand_thief;
 #[path = "station_grand_wizard/mod.rs"]
@@ -174,6 +180,7 @@ pub(crate) const GRAND_GREENSHIFT: &str = "StationGrandGreenshift";
 pub(crate) enum SignedStationProfile {
     #[default]
     Greenshift,
+    Shift,
     Mindshield,
     Disposal,
     Brig,
@@ -198,6 +205,7 @@ impl std::str::FromStr for SignedStationProfile {
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "greenshift" => Ok(Self::Greenshift),
+            "shift" => Ok(Self::Shift),
             "mindshield" => Ok(Self::Mindshield),
             "disposal" => Ok(Self::Disposal),
             "brig" => Ok(Self::Brig),
@@ -223,6 +231,7 @@ impl SignedStationProfile {
     pub(crate) fn preset(self) -> &'static str {
         match self {
             Self::Greenshift => GRAND_GREENSHIFT,
+            Self::Shift => station_grand_shift::PRESET,
             Self::Mindshield => station_grand_mindshield::PRESET,
             Self::Disposal => station_grand_disposal::PRESET,
             Self::Brig => station_grand_brig::PRESET,
@@ -257,6 +266,7 @@ impl SignedStationProfile {
             | Self::Dragon
             | Self::Arena
             | Self::Xenoborgs => None,
+            Self::Shift => Some(station_grand_shift::select),
             Self::Mindshield => Some(station_grand_mindshield::select),
             Self::Disposal => Some(station_grand_disposal::select),
             Self::Brig => Some(station_grand_brig::select),
@@ -268,6 +278,7 @@ impl SignedStationProfile {
         let prototypes = runtime.prototypes();
         let missing = match self {
             Self::Greenshift => None,
+            Self::Shift => station_grand_shift::missing_prototype(&prototypes),
             Self::Mindshield => station_grand_mindshield::missing_prototype(&prototypes),
             Self::Disposal => station_grand_disposal::missing_prototype(&prototypes),
             Self::Brig => station_grand_brig::missing_prototype(&prototypes),
@@ -289,7 +300,7 @@ impl SignedStationProfile {
                 "selected Station profile requires signed prototype {id}"
             ));
         }
-        if station_grand_evacuation::supports_preset(self.preset())
+        if (matches!(self, Self::Shift) || station_grand_evacuation::supports_preset(self.preset()))
             && evacuation_shuttle(runtime.world()).is_none()
         {
             return Err(
@@ -503,6 +514,7 @@ fn initialize_signed_map(
     round: u32,
 ) -> Result<(), String> {
     let silicon = grand_silicon_fixture::enabled(world);
+    let shift = station_grand_shift::enabled(world);
     if let Some(layout) = map_role_layout(world).cloned() {
         let slots = if silicon {
             grand_silicon_fixture::SLOTS.to_owned()
@@ -566,12 +578,12 @@ fn initialize_signed_map(
         }
         _ => command_console::bind_grand_console(world, map)?,
     }
-    if crucible_rounds::active_preset(world).is_some_and(station_grand_evacuation::supports_preset)
-    {
+    if station_grand_evacuation::serves_round(world) {
         let shuttle = evacuation_shuttle(world)
             .cloned()
             .ok_or("evacuation requires the signed shuttle map")?;
-        if crucible_rounds::active_preset(world).is_some_and(station_grand_zombie::supports_preset)
+        if station_grand_antagonists::active_mode(world)
+            .is_some_and(station_grand_zombie::supports_preset)
         {
             station_grand_zombie::install(world, map.map_uid, map.grids[0], round, &shuttle)?;
         } else {
@@ -747,7 +759,7 @@ fn initialize_signed_map(
     // The pressure window and opt-in PDA fixture share the construction yard cells.
     if crucible_rounds::active_preset(world) == Some(station_grand_construction_yard::PRESET)
         && !grand_pressure_fixture::explicitly_enabled(world)
-        && !station_grand_pda::enabled(world)
+        && (shift || !station_grand_pda::enabled(world))
         && world.resource::<Prototypes>().is_some_and(|prototypes| {
             prototypes
                 .set
@@ -801,6 +813,7 @@ fn initialize_signed_map(
         station_grand_disposal::install(world, map.grids[0], round)?;
     }
     if crucible_rounds::active_preset(world) == Some(station_grand_pda::PRESET)
+        && !shift
         && station_grand_pda::enabled(world)
     {
         station_grand_pda::install(world, map.grids[0], round)?;
@@ -813,7 +826,7 @@ fn initialize_signed_map(
     } else if world.resource::<GrandButcheryProfile>().is_some() {
         station_grand_butchery::install(world, map.grids[0], round)?;
     } else if crucible_rounds::active_preset(world) == Some("StationGrand")
-        && !station_grand_bounty::dispatch_enabled(world)
+        && (shift || !station_grand_bounty::dispatch_enabled(world))
         && world.resource::<Prototypes>().is_some_and(|prototypes| {
             prototypes
                 .set
@@ -848,6 +861,10 @@ fn initialize_signed_map(
         && station_grand_anomaly::enabled(world)
     {
         station_grand_anomaly::install(world, map.grids[0], round)?;
+    }
+    if shift {
+        station_grand_shift::install(world, map.map_uid, map.grids[0], round)?;
+        station_grand_antagonists::install(world, map.map_uid, map.grids[0], round);
     }
     grand_wiring_fixture::install_grand_fixture(
         world,
@@ -924,6 +941,7 @@ impl MapSelector for SignedRoundMap {
             self.report_loaded(world, root, digest, entities);
             return Ok(vec![root]);
         }
+        station_grand_antagonists::choose(world, preparation);
         self.load(world, preparation.round).map(|root| vec![root])
     }
 
@@ -940,6 +958,7 @@ impl MapSelector for SignedRoundMap {
 
 struct StationPresetFixture {
     map: Option<SignedRoundMap>,
+    round_duration: Option<std::time::Duration>,
     case_observer: Option<fn(&mut RegisterContext<'_>)>,
     classic_dynamic: bool,
     grand_thief: bool,
@@ -1020,7 +1039,7 @@ impl Extension for StationPresetFixture {
 [extension]
 id = "station"
 version = "0.1.0"
-core = "^0.2"
+core = "^0.3"
 
 [modules]
 # Power allocation must precede device delivery and player input in the same tick.
@@ -1149,7 +1168,7 @@ not_implemented = [
             if world.entity_meta(item)?.prototype() == Some("ClothingHeadsetMedical") {
                 Some("ears")
             } else {
-                personal_protection::magboots_slot(world, item)
+                personal_protection::movement_gear_slot(world, item)
             }
         });
         crucible_roles::worn_storage::register(ctx, station_grand_mail::protected_storage);
@@ -1247,7 +1266,7 @@ not_implemented = [
         station_grand_bar::register(ctx);
         station_grand_evacuation::register(ctx);
         station_grand_zombie::register(ctx);
-        station_grand_revolution::register(ctx);
+        station_grand_revolution::register_signed(ctx);
         station_grand_guest_role::register(ctx);
         station_grand_hydroponics::register(ctx);
         station_grand_microwave::register(ctx);
@@ -1264,6 +1283,7 @@ not_implemented = [
         ctx.system(GridEquipment)
             .system(GroundPickupFixture)
             .system(SolutionHeaterFixture);
+        station_client_looks::register(ctx);
     }
 
     fn configure(&self, points: &mut ExtensionPoints) {
@@ -1273,6 +1293,9 @@ not_implemented = [
                 points.set_spawn_policy(station_arena_deathmatch::ArenaSpawn);
             } else {
                 points.set_spawn_policy(MapRoleSpawn);
+                points.set_round_end(station_grand_antagonists::ShiftEnd {
+                    duration: self.round_duration,
+                });
             }
         }
     }
@@ -1314,6 +1337,7 @@ pub(crate) fn launch_station(
         .module(CommsModule::allow_unconfigured())
         .extension(StationPresetFixture {
             map,
+            round_duration: config.rounds.round_duration,
             case_observer,
             classic_dynamic: preset_id == station_classic_dynamic::PRESET,
             grand_thief: preset_id == station_grand_thief::PRESET,
@@ -1329,12 +1353,20 @@ pub(crate) fn launch_station(
         launcher =
             launcher.with_extension_prototype_document("signed-grand-prototypes.yml", prototypes);
     }
-    let runtime = ext_testbed::with_testbed_modules(launcher)
+    let round_duration = config.rounds.round_duration;
+    let mut runtime = ext_testbed::with_testbed_modules(launcher)
         .launch(config)
         .map_err(|error| error.to_string())?;
     if crucible_rounds::selected_preset(runtime.world()) != Some(preset_id) {
         runtime.shutdown();
         return Err(format!("signed package did not register {preset_id}"));
+    }
+    if station_grand_shift::enabled(runtime.world())
+        && let Some(duration) = round_duration
+        && let Err(error) = station_grand_shift::plan_shuttle(runtime.world_mut(), duration)
+    {
+        runtime.shutdown();
+        return Err(error);
     }
     let world = runtime.world();
     let registration = world
