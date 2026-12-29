@@ -2,7 +2,7 @@
 
 Crucible Station is a round-based station simulation for the Crucible server. A crew of players takes jobs on a
 space station and works through access control, power, atmosphere, medicine, cargo, security and other systems
-until the evacuation shuttle takes them home. Station 0.88.0 is a complete game server: a signed plugin package, two
+until the evacuation shuttle takes them home. Station 0.88.1 is a complete game server: a signed plugin package, two
 prebuilt Linux hosts that can load it, a command that runs the server, and the reviewed source. This page gives the
 scope in numbers, says what Station is not, and lists what is public and what is not. If you want to know how the game
 plays, read [The game](game/README.md) first.
@@ -29,7 +29,7 @@ launcher needs from the official Space Station 14 repository.
 
 ## Scope in numbers
 
-| What | Count in 0.88.0 |
+| What | Count in 0.88.1 |
 | --- | --- |
 | Main station maps | 2: Grand (3,459 entities) and Classic (118 entities) |
 | Supporting maps | 5: evacuation shuttle, freight carrier, trading station, salvage derelict, xenoborg mothership |
@@ -70,7 +70,7 @@ the role and its objectives.
 Space Station 14 contributors and the original authors listed in the client's resource metadata (including tgstation,
 vgstation13 and CEV-Eris contributors), licensed CC BY-SA 3.0. This screenshot is licensed CC BY-SA 3.0.*
 
-*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.0 package. See
+*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.1 package. See
 [image credits](IMAGE-CREDITS.md).*
 
 During the round the crew keeps the station running: power, air, medicine, food, cargo and security. The server may add
@@ -101,9 +101,9 @@ The [mechanics overview](mechanics/README.md) lists each system and the profiles
 
 ## What is public and what is not
 
-| Public in 0.88.0 | Not public |
+| Public in 0.88.1 | Not public |
 | --- | --- |
-| The signed package `station-0.88.0.tar` | The package and host policy signing keys |
+| The signed package `station-0.88.1.tar` | The package and host policy signing keys |
 | The `standard` and `campaign` host distributions | The tool that signs host policies |
 | The plugin source export in `plugin-source/` | The tool that binds a host to a package |
 | The host source export in `host-source/` | The generator of the Grand map |

@@ -1,13 +1,13 @@
 # Package reference
 
-The Station package `station-0.88.0.tar` is one uncompressed USTAR archive. It holds a signed manifest, the
+The Station package `station-0.88.1.tar` is one uncompressed USTAR archive. It holds a signed manifest, the
 manifest's detached Ed25519 signature and twelve payload files. This page lists every member, every manifest
 field and the compatibility values a host must match. Use it when you inspect a package, build your own or
 compare two builds.
 
 ## On this page
 
-- [Archive members](#archive-members) — the 14 entries and their sizes in 0.88.0.
+- [Archive members](#archive-members) — the 14 entries and their sizes in 0.88.1.
 - [Where each payload file comes from](#where-each-payload-file-comes-from) — the source path the builder reads.
 - [Manifest fields](#manifest-fields) — what `manifest.json` records.
 - [Compatibility values](#compatibility-values) — the values the installer and the host compare.
@@ -21,7 +21,7 @@ compare two builds.
 The archive has exactly 14 members. The builder writes them in this order: the manifest, the signature, then the
 payload files sorted by path.
 
-| Member | Size in 0.88.0 (bytes) | What it is |
+| Member | Size in 0.88.1 (bytes) | What it is |
 | --- | --- | --- |
 | `manifest.json` | 2,174 | Signed manifest (canonical JSON) |
 | `manifest.ed25519` | 64 | Detached Ed25519 signature over the exact manifest bytes |
@@ -65,11 +65,11 @@ the payload, but their SHA-256 values are part of the recorded build inputs.
 `manifest.json` is canonical JSON: sorted keys, no spaces, one trailing newline. The inspector refuses a manifest
 with any other set of top-level fields.
 
-| Field | Value in 0.88.0 | Meaning |
+| Field | Value in 0.88.1 | Meaning |
 | --- | --- | --- |
 | `format` | `1` | Manifest format |
 | `id` | `"station"` | Package ID. The runner refuses any other ID |
-| `version` | `"0.88.0"` | Package version, `major.minor.patch` |
+| `version` | `"0.88.1"` | Package version, `major.minor.patch` |
 | `abi` | `1` | Native ABI major version |
 | `core_min` | `"0.3.0"` | Lowest supported Crucible Core version |
 | `core_max_exclusive` | `"0.4.0"` | First Core version that is not supported |
@@ -101,7 +101,7 @@ passes these values for you.
 ## Installed identity
 
 The installer names each installed version `<id>--<version>--<archive SHA-256>`, for example
-`station--0.88.0--<sha256>`. Two archives with the same version but different bytes get different identities.
+`station--0.88.1--<sha256>`. Two archives with the same version but different bytes get different identities.
 `station-server check` prints the active identity on the line `Package: …`, and the runner prints it on the line
 `installed-package: …`.
 

@@ -1,6 +1,6 @@
 # Crucible Station documentation
 
-Start here if you want to play Crucible Station 0.88.0, run a server, change its data or work on the host that runs
+Start here if you want to play Crucible Station 0.88.1, run a server, change its data or work on the host that runs
 it. The game pages are for players. The quickstart gets a server running, and Host a server opens it to others. The
 handbook follows a small team through each role. The mechanics, extending and reference pages explain one part each,
 and the trust pages say what the signatures cover and where the current limits are.

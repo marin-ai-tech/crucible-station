@@ -2,7 +2,7 @@
 
 The `station-server install` command checks the signed package, copies it into a private store and selects it. The
 server later reads the selected version from that store. This recipe creates the settings file and installs
-`station-0.88.0.tar`. A second part shows the installer script behind the command, for your own keys and stores.
+`station-0.88.1.tar`. A second part shows the installer script behind the command, for your own keys and stores.
 
 ## On this page
 
@@ -17,8 +17,8 @@ server later reads the selected version from that store. This recipe creates the
 
 ## Goal
 
-The store holds `station--0.88.0--<sha256>` as the selected version. `<sha256>` is the SHA-256 of
-`station-0.88.0.tar`, the same value as in the release's `SHA256SUMS`.
+The store holds `station--0.88.1--<sha256>` as the selected version. `<sha256>` is the SHA-256 of
+`station-0.88.1.tar`, the same value as in the release's `SHA256SUMS`.
 
 ## Before you start
 
@@ -41,7 +41,7 @@ The store holds `station--0.88.0--<sha256>` as the selected version. `<sha256>` 
 2. Install the package:
 
    ```bash
-   ./station-server install "$HOME/station/downloads/station-0.88.0.tar"
+   ./station-server install "$HOME/station/downloads/station-0.88.1.tar"
    ```
 
    The command creates the store with mode `0700`. It takes the public key, the Core version and the client schema
@@ -55,7 +55,7 @@ The store holds `station--0.88.0--<sha256>` as the selected version. `<sha256>` 
 
 ## Check the result
 
-- `install` prints `installed and selected: station--0.88.0--<sha256>; no native code loaded`.
+- `install` prints `installed and selected: station--0.88.1--<sha256>; no native code loaded`.
 - `store/state.json` names that identity as `active`.
 - `check` prints the package, the mode and the address, and ends with `The server can start`.
 - Running `install` again with the same archive prints `already installed: …`.
@@ -80,7 +80,7 @@ python3 -E -s -B tools/plugin-preflight/install_package.py install \
   --store store --id station --core 0.3.0 --abi 1 --os linux --arch x86_64 \
   --schema-sha256 "$STATION_SCHEMA_SHA256" \
   "${modules[@]}" --trusted-key "$STATION_PACKAGE_PUBLIC_KEY" \
-  --archive "$HOME/station/downloads/station-0.88.0.tar"
+  --archive "$HOME/station/downloads/station-0.88.1.tar"
 ```
 
 The schema value must be the one that `./crucible-server --signed-station-compatibility` prints. The result is the

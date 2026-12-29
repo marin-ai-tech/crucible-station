@@ -28,7 +28,7 @@ seeds. A prism charge makes the plant produce a mutated variant.
   mutated crop is the prism lumen pod.
 - A crop grows in 30 ticks. The player works within a range of 2.0.
 - The mutated variant is available only when the prism charge prototype exists in the package. It does in
-  0.88.0.
+  0.88.1.
 
 **Configuration.** The tray, feed, water, fruit and prism charge entity prototypes in
 [`grand-prototypes.yml`](../../plugin-source/content/station-plugin/package/grand-prototypes.yml).
@@ -97,11 +97,11 @@ bucket and empties it into a floor drain.
 - The player works within 1.5.
 
 **Profiles.** All Grand profiles. The host installs spills whenever the puddle prototype exists, which it does in
-0.88.0.
+0.88.1.
 
 **Tested by.** J-59.
 
-**Limits.** The private built-in Station also has an AI-crew cleaning task. It is not part of 0.88.0.
+**Limits.** The private built-in Station also has an AI-crew cleaning task. It is not part of 0.88.1.
 
 ## Disposal
 

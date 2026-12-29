@@ -6,7 +6,7 @@ writes the plugin slot configuration and starts the console against the [test be
 
 A session started this way stops after 300 seconds, like every listener of the bench. The console stops its server by
 writing `quit` to its standard input, and `station-server` reads typed commands only from a terminal. So
-`station-server` cannot be the managed server of the console in 0.88.0. For players, run `station-server` on its own;
+`station-server` cannot be the managed server of the console in 0.88.1. For players, run `station-server` on its own;
 use the console to look at the package, the panel and short sessions.
 
 ## On this page
@@ -86,7 +86,7 @@ Station panel, and **Start engine** starts a session.
 
 ## Check the result
 
-- **Plugins** shows the selected identity `station--0.88.0--<sha256>` as verified.
+- **Plugins** shows the selected identity `station--0.88.1--<sha256>` as verified.
 - The Station panel shows the title "Station" and five fields: Package version, Profiles, Round, Phase and Players.
   The Profiles field is a fixed text, not a list of the 18 profiles. It also names engineering profiles; no separate
   engineering profile exists, the engineering sites are part of the `shift` profile.

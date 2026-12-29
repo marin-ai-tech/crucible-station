@@ -22,9 +22,10 @@ If you only want to play on somebody's server, read [How to play](game/how-to-pl
 - A Linux x86-64 machine with glibc 2.35 or newer.
 - Python 3.12 and OpenSSL 3 with Ed25519 support.
 - To play: the official launcher from the [Space Station 14 site](https://spacestation14.com/), on this or another
-  machine. To let it join, you also build a client archive; see step 4.
-- The five assets of the [0.88.0 release](https://github.com/marin-ai-tech/crucible-station/releases):
-  `crucible-station-0.88.0-source.tar.gz`, `station-0.88.0.tar`,
+  machine, and a Space Station 14 account to sign in to it. To let it join, you also build a client archive; see
+  step 4.
+- The five assets of the [0.88.1 release](https://github.com/marin-ai-tech/crucible-station/releases):
+  `crucible-station-0.88.1-source.tar.gz`, `station-0.88.1.tar`,
   `crucible-station-host-standard-0.3.0-linux-x86_64.tar.gz`,
   `crucible-station-host-campaign-0.3.0-linux-x86_64.tar.gz` and `SHA256SUMS`.
 
@@ -43,14 +44,14 @@ This page uses `~/station` as the working directory and `~/station/downloads` fo
 
    ```sh
    sha256sum -c SHA256SUMS
-   tar -xzf crucible-station-0.88.0-source.tar.gz
-   keys=crucible-station-0.88.0-source/keys
+   tar -xzf crucible-station-0.88.1-source.tar.gz
+   keys=crucible-station-0.88.1-source/keys
    mkdir verify
-   tar -xf station-0.88.0.tar -C verify manifest.json manifest.ed25519
+   tar -xf station-0.88.1.tar -C verify manifest.json manifest.ed25519
    openssl pkeyutl -verify -pubin -inkey "$keys/station-package.pub.pem" \
      -rawin -in verify/manifest.json -sigfile verify/manifest.ed25519
    tar -xzf crucible-station-host-standard-0.3.0-linux-x86_64.tar.gz
-   d=crucible-station-host-standard-0.88.0-linux-x86_64
+   d=crucible-station-host-standard-0.88.1-linux-x86_64
    (cd "$d" && sha256sum -c --quiet SHA256SUMS)
    openssl pkeyutl -verify -pubin -inkey "$keys/station-host-policy.pub.pem" \
      -rawin -in "$d/host-policy.json" -sigfile "$d/host-policy.sig"
@@ -82,9 +83,9 @@ This page uses `~/station` as the working directory and `~/station/downloads` fo
 Go to the host directory, copy the example settings and install the package:
 
 ```sh
-cd ~/station/downloads/crucible-station-host-standard-0.88.0-linux-x86_64
+cd ~/station/downloads/crucible-station-host-standard-0.88.1-linux-x86_64
 cp server.example.toml server.toml
-./station-server install ~/station/downloads/station-0.88.0.tar
+./station-server install ~/station/downloads/station-0.88.1.tar
 ./station-server check
 ```
 

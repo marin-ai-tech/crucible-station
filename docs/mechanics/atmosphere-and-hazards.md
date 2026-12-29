@@ -4,7 +4,7 @@ This page covers breathing, pressure, breaches, fire and gas handling. The `envi
 pressure and temperature on the map grid in every round, so a body can suffocate, freeze or burn anywhere. The
 authored hazard sites are different. Each one is a small, fixed set of cells on the Grand engineering deck, and
 only the panic exhaust is part of the ordinary shift. The other sites are installed by the acceptance scenario
-harness: no playable profile turns on a breach, a plasma leak or a fire in 0.88.0.
+harness: no playable profile turns on a breach, a plasma leak or a fire in 0.88.1.
 
 ## On this page
 

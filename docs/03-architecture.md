@@ -18,7 +18,7 @@ loads, how data flows through a round, and why a change to behaviour means a cha
 
 ## The two halves
 
-| | Package `station-0.88.0.tar` | Host distribution |
+| | Package `station-0.88.1.tar` | Host distribution |
 | --- | --- | --- |
 | Form | Uncompressed USTAR archive: `manifest.json`, `manifest.ed25519` and 12 payload files | Directory with `station-server`, `crucible-server`, helper scripts, trust anchors and a signed host policy |
 | Native code | `payload/lib/station.so`: a tick callback and the preset document | The whole simulation, compiled in Rust |
@@ -96,7 +96,7 @@ privileges of the host. Install only packages whose signer you trust.
 - The **preset document** comes from `grand-preset.yml`. The builder compiles it into `station.so`, and the host asks
   the library for it at start. It holds 21 presets. The other two presets, `StationArenaDeathmatch` and
   `StationGrandXenoborgs`, sit in the prototype documents. The ABI allows at most 4,096 bytes for the preset document;
-  0.88.0 uses 4,057.
+  0.88.1 uses 4,057.
 - The **profile** picks the preset, the map and the role slot set for a server. There are 18 profile names. The setting
   `game.mode` selects one, and `shift` is the default. In a shift the host puts the sites of every department on the
   Grand map and calls the evacuation shuttle before the round time runs out. See
@@ -133,7 +133,7 @@ See [host modules](extending/host-modules.md) and [modules](reference/modules.md
 | `standard` | `plugin-tick-lab` | The signed runner path, the Station package loader, the scenario harness and the Robust-compatible server |
 | `campaign` | `plugin-tick-lab,campaign-testbed` | Everything in `standard`, plus a test campaign extension that carries a reserve between rounds |
 
-Both variants accept the same `station-0.88.0.tar`. The campaign extension does not carry Station state between
+Both variants accept the same `station-0.88.1.tar`. The campaign extension does not carry Station state between
 rounds.
 
 ## What this means for changes
@@ -150,7 +150,7 @@ runner refuses such a package: `trusted_fixture_anchor.json` pins the release pa
 of the released `station.so`, so another key fails with `untrusted fixture key` and another library with
 `unapproved synthetic fixture`. You can still build, inspect and install your package into your own store. A rebuilt
 host needs a host policy signed for it, and the tools that sign host policies and bind a host to a package are not
-public in 0.88.0. The [extending overview](extending/README.md) covers these limits in full.
+public in 0.88.1. The [extending overview](extending/README.md) covers these limits in full.
 
 ## Terms
 

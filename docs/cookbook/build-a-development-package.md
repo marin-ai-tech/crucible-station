@@ -46,8 +46,8 @@ A signed `station-<version>.tar` with a receipt in `dev` mode that your own key 
      --source-commit 0000000000000000000000000000000000000000 \
      --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
      --signing-key "$HOME/station-keys/station-dev.pem" \
-     --version 0.88.1 \
-     --output "$HOME/station-build/dev-0.88.1"
+     --version 0.88.900 \
+     --output "$HOME/station-build/dev-0.88.900"
    ```
 
    Use your own revision for `--source-commit` if you track the tree in Git. In development mode it is recorded,
@@ -55,8 +55,8 @@ A signed `station-<version>.tar` with a receipt in `dev` mode that your own key 
 
 ## Check the result
 
-- `$HOME/station-build/dev-0.88.1/` holds `station-0.88.1.tar`, `SHA256SUMS` and `build-receipt.json`.
-- `(cd "$HOME/station-build/dev-0.88.1" && sha256sum -c SHA256SUMS)` prints `OK`.
+- `$HOME/station-build/dev-0.88.900/` holds `station-0.88.900.tar`, `SHA256SUMS` and `build-receipt.json`.
+- `(cd "$HOME/station-build/dev-0.88.900" && sha256sum -c SHA256SUMS)` prints `OK`.
 - `build-receipt.json` has `"mode":"dev"` and `"source_basis":"dev-input-snapshot"`.
 - The inspector passes with your public key ([Inspect a package](inspect-a-package.md)).
 

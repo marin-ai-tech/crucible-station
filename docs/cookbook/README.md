@@ -1,6 +1,6 @@
 # Cookbook
 
-Each recipe here does one task with Station 0.88.0: a goal, what you need first, the exact commands, how to check the
+Each recipe here does one task with Station 0.88.1: a goal, what you need first, the exact commands, how to check the
 result and what can go wrong. The recipes are grouped by the role that usually does the task. Every command comes
 from the release's tools and guides. Where a recipe was not run as written, it says so at the top.
 
@@ -18,7 +18,7 @@ from the release's tools and guides. Where a recipe was not run as written, it s
 ## How to read a recipe
 
 - Run host-side commands from the extracted host directory, for example
-  `crucible-station-host-standard-0.88.0-linux-x86_64/`.
+  `crucible-station-host-standard-0.88.1-linux-x86_64/`.
 - With the default settings, `station-server` keeps the package store in `store/` and the player data in `data/`
   inside that directory. The recipes use these paths. Files of the test bench go to a separate directory `bench/`.
 - To run a server for players, use `station-server`. The runner with `--serve-grand` is a

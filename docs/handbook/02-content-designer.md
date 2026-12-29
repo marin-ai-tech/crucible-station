@@ -70,7 +70,7 @@ The kinds Leo uses most:
 Space Station 14 contributors and the original authors listed in the client's resource metadata (including tgstation,
 vgstation13 and CEV-Eris contributors), licensed CC BY-SA 3.0. This screenshot is licensed CC BY-SA 3.0.*
 
-*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.0 package. See
+*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.1 package. See
 [image credits](../IMAGE-CREDITS.md).*
 
 ### Pitfalls
@@ -122,7 +122,7 @@ All presets use the hub `station-roles`. `evacuationTicks` is 1800 in most of th
 before the round time runs out. Two more presets, `StationArenaDeathmatch` and `StationGrandXenoborgs`, sit in the
 prototype documents.
 
-The builder compiles this file into `station.so`, and the ABI allows at most **4,096 bytes**. Version 0.88.0 uses
+The builder compiles this file into `station.so`, and the ABI allows at most **4,096 bytes**. Version 0.88.1 uses
 4,057 bytes, so **39 bytes** are left. A longer value or a new rule name can push the file over the limit, and the
 build then fails.
 
@@ -154,7 +154,7 @@ hashes, and a cold restore refuses a round whose map hash differs, so an edited 
 
 *Leo · needs: [2.1](#s2-1)*
 
-`admin-panel.json` uses the schema `admin.panel.v1`. The Crucible administrator renders it as text. The 0.88.0 panel
+`admin-panel.json` uses the schema `admin.panel.v1`. The Crucible administrator renders it as text. The 0.88.1 panel
 has the title "Station" and five fields: the package version, a literal list of profiles, the round number, the round
 phase and the player count.
 
@@ -178,13 +178,13 @@ of at most 60 characters and literal values of at most 128. A field's `source` i
      --source-commit "$SOURCE_COMMIT" \
      --schema-sha256 "$STATION_SCHEMA_SHA256" \
      --signing-key "$STATION_SIGNING_KEY" \
-     --version 0.88.1 \
+     --version 0.88.900 \
      --dev \
      --output "$STATION_OUTPUT"
    ```
 
-   The builder writes `station-0.88.1.tar`, `SHA256SUMS` and `build-receipt.json`. Without `--version` it would
-   reuse 0.88.0; give changed bytes a new version.
+   The builder writes `station-0.88.900.tar`, `SHA256SUMS` and `build-receipt.json`. Without `--version` it would
+   reuse 0.88.1; give changed bytes a new version.
 3. He installs the result with the [installer script](../cookbook/install-the-package.md#the-installer-script) and
    `--trusted-key` set to his own public key. `station-server install` accepts only the release key.
 

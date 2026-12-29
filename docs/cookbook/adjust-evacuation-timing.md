@@ -38,7 +38,7 @@ your `station.so`; the shipped runner does not. Not tried.
    wc -c content/station-plugin/package/grand-preset.yml
    ```
 
-   0.88.0 prints `4057`.
+   0.88.1 prints `4057`.
 
 2. In `content/station-plugin/package/grand-preset.yml`, change the Greenshift preset:
 

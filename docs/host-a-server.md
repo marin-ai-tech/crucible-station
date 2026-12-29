@@ -39,7 +39,7 @@ memory, and sent about 6 KB per second to each player. That is one measurement, 
 
 ## Commands
 
-Run the commands inside the unpacked host directory, `crucible-station-host-standard-0.88.0-linux-x86_64/`.
+Run the commands inside the unpacked host directory, `crucible-station-host-standard-0.88.1-linux-x86_64/`.
 
 | Command | What it does |
 | --- | --- |

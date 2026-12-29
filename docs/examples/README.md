@@ -20,7 +20,7 @@ status note before you rely on an example.
 
 ## What "validated" means here
 
-- **Validated** means a recorded acceptance result. For the 0.88.0 build these are the 74 scenarios with 599 checked
+- **Validated** means a recorded acceptance result. For the 0.88.1 build these are the 74 scenarios with 599 checked
   outcomes. A cold rollback was recorded with two automated clients on a development build of 0.88.0.
 - **Walkthrough** means every command and file name comes from the release's tools, sources and guides, but nobody
   has run that exact sequence and recorded the output for these pages.

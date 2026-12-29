@@ -47,7 +47,7 @@ This is one preset from `grand-preset.yml`:
   mapRoles: {slotSet: StationSignedGrandCrew, fallback: Passenger}
 ```
 
-| Field | Meaning | Values in 0.88.0 |
+| Field | Meaning | Values in 0.88.1 |
 | --- | --- | --- |
 | `id` | Preset ID. The host and runner refer to it by name | 23 fixed IDs |
 | `hub` | The round hub | `station-roles` in every preset |
@@ -67,7 +67,7 @@ Rule IDs refer to rules in the host. A rule ID the host does not know does not a
 _Static_assert(sizeof(PRESETS) <= LAB_MAX_ROUND_PRESET, "Station presets exceed the ABI buffer");
 ```
 
-`grand-preset.yml` is 4,057 bytes in 0.88.0. **You have 39 bytes left.** A build that goes over fails at the
+`grand-preset.yml` is 4,057 bytes in 0.88.1. **You have 39 bytes left.** A build that goes over fails at the
 compile step with the message above.
 
 Ways to make room:

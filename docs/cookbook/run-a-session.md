@@ -101,7 +101,7 @@ prints lines such as:
 
 ```text
 signed-preset-registered: StationGrandGreenshift
-installed-package: station--0.88.0--<sha256>
+installed-package: station--0.88.1--<sha256>
 signed-station-profile: greenshift
 signed-station-live-callback-ok
 signed-station-listener-stopped

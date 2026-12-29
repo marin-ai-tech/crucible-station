@@ -1,6 +1,6 @@
 # Install, configure and rebuild Station
 
-This guide covers the prebuilt Station 0.88.0 release first, then how to rebuild the parts from source. An operator who uses the prebuilt hosts and the signed package needs no compiler.
+This guide covers the prebuilt Station 0.88.1 release first, then how to rebuild the parts from source. An operator who uses the prebuilt hosts and the signed package needs no compiler.
 
 ## Requirements
 
@@ -33,7 +33,7 @@ Despite the words "test" and "fixture" in their names, these two files are the r
 
 ```bash
 cp server.example.toml server.toml
-./station-server install "$HOME/station/downloads/station-0.88.0.tar"
+./station-server install "$HOME/station/downloads/station-0.88.1.tar"
 ./station-server check
 ```
 

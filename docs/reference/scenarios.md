@@ -1,19 +1,19 @@
 # Acceptance scenarios
 
 An acceptance scenario is a scripted server run that plays one mechanic through ordinary player input on the
-installed package and records evidence. Station 0.88.0 accepts 74 scenarios in 13 areas, from arrival on the
+installed package and records evidence. Station 0.88.1 accepts 74 scenarios in 13 areas, from arrival on the
 station to antagonist modes. This page lists every scenario with its area, the preset it runs on and what it
-covers, the 11 scenarios that are not in 0.88.0, how the 74 scenarios relate to the 599 checked outcomes, and the
+covers, the 11 scenarios that are not in 0.88.1, how the 74 scenarios relate to the 599 checked outcomes, and the
 joint checks that run many systems in one shift.
 
 ## On this page
 
 - [How scenarios work](#how-scenarios-work)
-- [Results for 0.88.0](#results-for-0880)
+- [Results for 0.88.1](#results-for-0881)
 - [Running a scenario](#running-a-scenario)
 - [Joint checks of the shift](#joint-checks-of-the-shift)
 - [The 74 scenarios](#the-74-scenarios)
-- [Scenarios not in 0.88.0](#scenarios-not-in-0880)
+- [Scenarios not in 0.88.1](#scenarios-not-in-0881)
 - [Terms](#terms)
 - [See also](#see-also)
 
@@ -35,9 +35,9 @@ The harness is part of the public host source: the scenario list in `apps/server
 `apps/server/src/bin/plugin_tick_lab/`, and the scenario code that the host includes from
 `apps/server/tests/station_cases/`. See [Scenarios](../extending/scenarios.md).
 
-## Results for 0.88.0
+## Results for 0.88.1
 
-- **74 of 74 scenarios passed** on the 0.88.0 build, on the build host.
+- **74 of 74 scenarios passed** on the 0.88.1 build, on the build host.
 - **599 checked outcomes.** Scenarios record checks. Each check has an identifier, an expected result and an
   observed result. Across the 74 scenarios there are 599 of them, and all 599 passed with no differences between
   expected and observed results (`plugin-source/docs/release.md`).
@@ -165,7 +165,7 @@ No scenario runs the `StationZombie` preset of the `zombie` profile directly; L-
 shares the zombie logic.
 
 <a id="scenarios-not-in-0870"></a>
-## Scenarios not in 0.88.0
+## Scenarios not in 0.88.1
 
 These 11 scenarios are open. They are not part of the package, and the shipped runner refuses their IDs. The
 release does not state a reason for each. Some have partial code in the private built-in Station only.

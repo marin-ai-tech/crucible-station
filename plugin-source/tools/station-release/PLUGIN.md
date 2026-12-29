@@ -11,7 +11,7 @@ Choose a new output directory outside the source checkout. Set
 `SOURCE_COMMIT` to the vetted source revision, `STATION_SCHEMA_SHA256` to the
 verified host/client schema fingerprint, and `STATION_SIGNING_KEY` to the path
 of the approved Ed25519 private key kept outside the source tree. The example
-uses Station 0.88.0 with Core versions from 0.3.0 up to 0.4.0, exclusive. The
+uses Station 0.88.1 with Core versions from 0.3.0 up to 0.4.0, exclusive. The
 release compatibility table must name the exact hosts tested with the result.
 
 ```sh
@@ -24,7 +24,7 @@ python3 -B tools/station-release/build_plugin.py \
 ```
 
 The build uses fixed source paths and an explicit payload inventory. It
-produces `station-0.88.0.tar`, `SHA256SUMS`, and `build-receipt.json`. The
+produces `station-0.88.1.tar`, `SHA256SUMS`, and `build-receipt.json`. The
 archive contains the detached signature and signed manifest, native library,
 admin panel, map and layout data, and the two composed prototype documents.
 The signing key and review record stay outside the archive. The same bytes,

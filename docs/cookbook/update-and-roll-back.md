@@ -69,7 +69,7 @@ The new release runs with a copy of your data, or the old release runs again wit
    Changes that players made to their profiles on the new version stay in `$new/data`.
 
 A distribution of 0.87.0 has no `station-server` command. Stop that server with `quit` in its runner, create
-`$new/data` with mode `0700` and copy your profile file to `$new/data/profiles.sqlite`. Whether 0.88.0 reads every
+`$new/data` with mode `0700` and copy your profile file to `$new/data/profiles.sqlite`. Whether 0.88.1 reads every
 0.87.0 profile file has not been checked, so keep the original.
 
 ## Check the result

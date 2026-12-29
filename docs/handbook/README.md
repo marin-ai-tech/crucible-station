@@ -1,7 +1,7 @@
 # The Station handbook
 
 Read this handbook from start to finish, or open the chapter for your role. It follows Lantern Hall, a small
-fictional team that runs a Crucible Station 0.88.0 server for its players, changes the station's data and works on
+fictional team that runs a Crucible Station 0.88.1 server for its players, changes the station's data and works on
 the host. Each chapter is one person's track through the same release.
 
 ## On this page

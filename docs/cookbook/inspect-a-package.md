@@ -39,7 +39,7 @@ The inspector prints `PASS` for the archive against the host's compatibility val
 2. Run the inspector from the host directory:
 
    ```bash
-   python3 -E -s -B tools/plugin-preflight/inspect_package.py "$HOME/station/downloads/station-0.88.0.tar" \
+   python3 -E -s -B tools/plugin-preflight/inspect_package.py "$HOME/station/downloads/station-0.88.1.tar" \
      --trusted-key "$STATION_PACKAGE_PUBLIC_KEY" \
      --core 0.3.0 --abi 1 --os linux --arch x86_64 \
      --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
@@ -49,12 +49,12 @@ The inspector prints `PASS` for the archive against the host's compatibility val
 3. To read the manifest itself, extract it:
 
    ```bash
-   mkdir -p inspect && tar -xf "$HOME/station/downloads/station-0.88.0.tar" -C inspect manifest.json
+   mkdir -p inspect && tar -xf "$HOME/station/downloads/station-0.88.1.tar" -C inspect manifest.json
    ```
 
 ## Check the result
 
-- The inspector prints `PASS: signed package station 0.88.0 inspected; no code loaded or installed` and exits with 0.
+- The inspector prints `PASS: signed package station 0.88.1 inspected; no code loaded or installed` and exits with 0.
 - `inspect/manifest.json` lists 12 files and 22 modules.
 
 ## What can go wrong

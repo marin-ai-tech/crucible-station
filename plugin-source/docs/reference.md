@@ -1,8 +1,8 @@
 # Package reference
 
-## Contents of the Station 0.88.0 package
+## Contents of the Station 0.88.1 package
 
-`station-0.88.0.tar` is an uncompressed USTAR archive. It holds the signed manifest, its detached signature and the payload.
+`station-0.88.1.tar` is an uncompressed USTAR archive. It holds the signed manifest, its detached signature and the payload.
 
 | Entry | Purpose |
 | --- | --- |
@@ -18,7 +18,7 @@
 
 | Field | Value |
 | --- | --- |
-| Package version | `0.88.0` |
+| Package version | `0.88.1` |
 | Crucible Core | `0.3.0` up to, but not including, `0.4.0` |
 | Plugin ABI | `1` |
 | Platform | Linux, x86_64 |

@@ -22,7 +22,7 @@ round definition it selects. A **scenario** is an acceptance check, and a **case
 
 <a id="acceptance-scenario"></a>
 - **Acceptance scenario:** A server regression check that runs one authored situation and checks its outcomes. 74
-  scenarios with 599 checked outcomes passed on the 0.88.0 build.
+  scenarios with 599 checked outcomes passed on the 0.88.1 build.
   See [scenarios](reference/scenarios.md).
 
 <a id="admin-panel"></a>
@@ -89,7 +89,7 @@ round definition it selects. A **scenario** is an acceptance check, and a **case
   See [data and prototypes](extending/data-and-prototypes.md).
 
 <a id="core-range"></a>
-- **Core range:** The Crucible Core versions a package declares it works with. For 0.88.0 it is 0.3.0 up to, but not
+- **Core range:** The Crucible Core versions a package declares it works with. For 0.88.1 it is 0.3.0 up to, but not
   including, 0.4.0.
   See [package reference](reference/package.md).
 
@@ -115,7 +115,7 @@ round definition it selects. A **scenario** is an acceptance check, and a **case
   See [scenarios](extending/scenarios.md).
 
 <a id="field-prerelease"></a>
-- **Field prerelease:** The release status of Station 0.88.0: published for field use, with the native ABI still under
+- **Field prerelease:** The release status of Station 0.88.1: published for field use, with the native ABI still under
   review.
   See [the release maintainer](handbook/04-release-maintainer.md).
 
@@ -165,7 +165,7 @@ round definition it selects. A **scenario** is an acceptance check, and a **case
   See [modules](reference/modules.md).
 
 <a id="package"></a>
-- **Package:** The signed archive `station-0.88.0.tar`: manifest, signature and 12 payload files.
+- **Package:** The signed archive `station-0.88.1.tar`: manifest, signature and 12 payload files.
   See [package reference](reference/package.md).
 
 <a id="payload"></a>

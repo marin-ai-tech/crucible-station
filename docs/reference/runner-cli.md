@@ -3,7 +3,7 @@
 This page lists the commands and options of the tools you use to install, run, recover and build Station. All tools
 except the package builder are inside each host distribution: `station-server` and `build-client-zip` at the top, the
 others under `tools/`. The package builder is in `plugin-source/tools/station-release/`. Every option here is copied
-from the tool's argument parser in the 0.88.0 release.
+from the tool's argument parser in the 0.88.1 release.
 
 ## On this page
 
@@ -206,7 +206,7 @@ Common options for both commands:
 | Option | Value |
 | --- | --- |
 | `--store` | The store directory |
-| `--package` | Installed identity, for example `station--0.88.0--<sha256>` |
+| `--package` | Installed identity, for example `station--0.88.1--<sha256>` |
 | `--core-revision` | 40-character Core revision (`core_revision` in `host-build.json`) |
 | `--host-sha256` | Host executable SHA-256 (`host_sha256` in `host-build.json`) |
 | `--map-sha256` | SHA-256 of the loaded map |
@@ -231,7 +231,7 @@ python3 -B tools/station-release/build_plugin.py (--dev | --approval FILE) [opti
 | --- | --- | --- |
 | `--dev` | none: build for isolated checks, no approval record | |
 | `--approval` | path to the rights approval record (release mode) | |
-| `--version` | `major.minor.patch` | `0.88.0` |
+| `--version` | `major.minor.patch` | `0.88.1` |
 | `--core-min` | version | `0.3.0` |
 | `--core-max-exclusive` | version | `0.4.0` |
 | `--schema-sha256` | 64 lowercase hex, required | |

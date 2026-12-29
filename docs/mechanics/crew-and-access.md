@@ -179,7 +179,7 @@ door. A powered panel can shock the player.
 
 - The `station-door-wiring` module reads `stationDoorWireLayout` prototypes. The package has one layout,
   `CrucibleSingleBoltWire`, with a single wire whose effect is `bolts`. The host supports only the `bolts`
-  effect in 0.88.0.
+  effect in 0.88.1.
 - The scenario adds its own panel, a test cutter and a test pulser to one mapped airlock. The ordinary Grand
   airlocks do not carry that panel.
 

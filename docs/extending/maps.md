@@ -81,7 +81,7 @@ salvage derelict in one round.
 | Prototype document | 1 byte to 512 KiB | Runner (`MAX_GRAND_PROTOTYPES`) |
 | Whole bundle | At most 1,536 KiB + 8 bytes | Host loader (`host.c`) |
 
-The Grand bundle uses 808,234 bytes in 0.88.0, so 764,638 bytes are left for map and prototype growth together.
+The Grand bundle uses 808,234 bytes in 0.88.1, so 764,638 bytes are left for map and prototype growth together.
 
 ## The strict loader
 

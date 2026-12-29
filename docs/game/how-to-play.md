@@ -20,8 +20,9 @@ address of a Crucible Station server.
 
 ## Join a server
 
-1. Install the launcher from [spacestation14.com](https://spacestation14.com/) and sign in or choose a guest name, if
-   the server accepts guests.
+1. Install the launcher from [spacestation14.com](https://spacestation14.com/) and sign in with your Space Station 14
+   account. The launcher needs the account, even though the server does not check it. You can create one for free on
+   [account.spacestation14.com](https://account.spacestation14.com/).
 2. Choose the direct connection and enter the address the server owner gave you, for example
    `ss14://play.example.org:1212`. On the computer that runs the server the address is `ss14://localhost:1212`.
 3. Wait for the download. The first connection to a server fetches the game files and can take several minutes. Later

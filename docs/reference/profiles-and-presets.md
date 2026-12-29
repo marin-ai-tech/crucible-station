@@ -1,6 +1,6 @@
 # Profiles and presets
 
-The Station 0.88.0 package defines 23 round presets. The server offers 18 profiles, and those profiles select 14
+The Station 0.88.1 package defines 23 round presets. The server offers 18 profiles, and those profiles select 14
 of the presets. The other 9 presets run only in acceptance scenarios. This page lists every preset with its
 rules, slot set and map, which profile or scenario reaches it, and what the host installs for it. It also lists
 what the `shift` profile contains, the 10 slot sets and the 25 roles.
@@ -15,7 +15,7 @@ what the `shift` profile contains, the 10 slot sets and the 25 roles.
 - [Antagonist modes in the shift](#antagonist-modes-in-the-shift)
 - [Slot sets](#slot-sets)
 - [Roles and departments](#roles-and-departments)
-- [Presets that are not in 0.88.0](#presets-that-are-not-in-0880)
+- [Presets that are not in 0.88.1](#presets-that-are-not-in-0881)
 - [Terms](#terms)
 - [See also](#see-also)
 
@@ -38,7 +38,7 @@ into `station.so`. That file uses 4,057 of its 4,096 bytes. Two presets, `Statio
 [`grand-prototypes.yml`](../../plugin-source/content/station-plugin/package/grand-prototypes.yml) and
 [`classic-prototypes.yml`](../../plugin-source/content/station-plugin/package/classic-prototypes.yml)).
 
-| Field | Meaning | Values in 0.88.0 |
+| Field | Meaning | Values in 0.88.1 |
 | --- | --- | --- |
 | `id` | Preset ID. The host must know it. | 23 IDs below |
 | `hub` | Role hub | `station-roles` for every preset |
@@ -205,7 +205,7 @@ Bartender and Botanist. Passenger has no capacity line. Every slot set names `St
 
 The Classic prototype file uses the same role IDs.
 
-## Presets that are not in 0.88.0
+## Presets that are not in 0.88.1
 
 StationClassic, StationExpanded, an early playtest preset, and the secret, survival, sandbox and meteor-trial modes
 exist only in the private built-in Station. They are not in the package and no profile reaches them. "Classic"

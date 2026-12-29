@@ -1,6 +1,6 @@
 # Scenarios
 
-Station 0.88.0 has 74 server scenarios. Each scenario starts the installed package in the host, drives
+Station 0.88.1 has 74 server scenarios. Each scenario starts the installed package in the host, drives
 the world through a fixed script without network clients, checks the outcomes and writes evidence files. The
 harness is part of the public host source, and the shipped runner can start one scenario at a time. This page
 explains how the harness works, what the evidence looks like and what adding a scenario takes.
@@ -23,11 +23,11 @@ A scenario is one scripted check of a player-visible mechanic, such as "HoP chan
 (B-08). Its ID has a letter for the area and a number, for example `B-08`. In public text we say "scenario"; the
 code says "case".
 
-- 74 scenario IDs are accepted in 0.88.0, from A-01 to M-85. The full list is in
+- 74 scenario IDs are accepted in 0.88.1, from A-01 to M-85. The full list is in
   [Scenarios reference](../reference/scenarios.md).
 - The runner also accepts `L-69-blocked`, a variant of L-69 with the same preset.
 - It also accepts two joint checks, `shift` and `shift-modes`, which are not scenarios of one mechanic.
-- All 74 scenarios passed on the 0.88.0 build, with 599 checked outcomes.
+- All 74 scenarios passed on the 0.88.1 build, with 599 checked outcomes.
 
 Many scenario titles name a full feature. The accepted scenario often covers a narrower authored slice: one fixture
 site, one recipe or one cocktail. Read a scenario as "the accepted scenario covers …", not as full parity with

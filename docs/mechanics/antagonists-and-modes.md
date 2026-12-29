@@ -1,6 +1,6 @@
 # Antagonists and modes
 
-Station 0.88.0 ships ten round modes beyond the plain shift. Each has its own profile and preset, and six of them can
+Station 0.88.1 ships ten round modes beyond the plain shift. Each has its own profile and preset, and six of them can
 also appear in the ordinary shift; see [In the ordinary shift](#in-the-ordinary-shift). Each
 mode is an original, authored slice on the Grand map, the Classic map or the arena: a fixed site, a short
 briefing, and a clear win or loss for each side. None is a full copy of the Space Station 14 game mode with the
@@ -19,7 +19,7 @@ same name. The quoted briefings and goals below are the text the host shows play
 - [Revenant](#revenant)
 - [Dynamic](#dynamic)
 - [Deathmatch](#deathmatch)
-- [Not in 0.88.0](#not-in-0880)
+- [Not in 0.88.1](#not-in-0881)
 - [Terms](#terms)
 - [See also](#see-also)
 
@@ -210,7 +210,7 @@ The arena is built from code. The package ships that code as `payload/maps/arena
 
 **Tested by.** M-85 (score, respawn, end by score).
 
-## Not in 0.88.0
+## Not in 0.88.1
 
 These modes have open scenarios and are not part of the package: traitor uplink (L-65), nuclear operatives
 (L-66), ninja (M-79), paradox clone (M-80), sleeper agents (M-81), lone operative (M-82) and the derelict borg

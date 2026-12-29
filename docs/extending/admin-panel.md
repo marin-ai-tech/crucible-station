@@ -102,7 +102,7 @@ shows one of these messages instead of the panel:
 4. Stage the package into the slot's store and look at the **Plugins** section.
 
 Showing a panel needs only the console and the store. It does not start the host, so the runner's pinned anchors do
-not apply. This path has not been tried with a self-signed 0.88.0 package; treat it as untested.
+not apply. This path has not been tried with a self-signed 0.88.1 package; treat it as untested.
 
 ## Terms
 

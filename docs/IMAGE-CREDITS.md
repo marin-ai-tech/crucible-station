@@ -25,7 +25,7 @@ their brightness was converted to what a normal screen shows. Nothing else was c
 | `assets/station-grand-workshop.png` | Materials and tools for building | [The game](game/README.md#what-makes-a-shift-interesting) |
 | `assets/station-grand-evacuation.png` | The evacuation dock with the gangway button | [How to play](game/how-to-play.md#leave-with-the-shuttle) |
 
-These were captured in November 2026 on small test maps. They do not show the Grand map or the 0.88.0 package.
+These were captured in November 2026 on small test maps. They do not show the Grand map or the 0.88.1 package.
 
 | File | Shows | Used in |
 | --- | --- | --- |

@@ -65,8 +65,8 @@ python3 -B tools/station-release/build_plugin.py --dev \
   --source-commit 0000000000000000000000000000000000000000 \
   --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
   --signing-key "$HOME/station-keys/station-dev.pem" \
-  --version 0.88.1 \
-  --output "$HOME/station-build/dev-0.88.1"
+  --version 0.88.900 \
+  --output "$HOME/station-build/dev-0.88.900"
 ```
 
 - `--source-commit` must be 40 lowercase hex characters. In development mode it is only recorded; nothing is
@@ -98,7 +98,7 @@ A shortened example (the real `inputs` and `rights` objects have one entry per i
 {
   "format": 1,
   "source_commit": "<40 hex>",
-  "version": "0.88.1",
+  "version": "0.88.900",
   "core_min": "0.3.0",
   "core_max_exclusive": "0.4.0",
   "schema_sha256": "8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0",
@@ -141,7 +141,7 @@ for module in rounds light power-grid crafting substances comms access combat en
   modules+=(--module "$module")
 done
 python3 -E -s -B tools/plugin-preflight/inspect_package.py \
-  "$HOME/station-build/dev-0.88.1/station-0.88.1.tar" \
+  "$HOME/station-build/dev-0.88.900/station-0.88.900.tar" \
   --trusted-key "$HOME/station-keys/station-dev.pub.pem" \
   --core 0.3.0 --abi 1 --os linux --arch x86_64 \
   --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
@@ -151,16 +151,15 @@ python3 -E -s -B tools/plugin-preflight/install_package.py install \
   --store "$HOME/station-dev/store" --id station --core 0.3.0 --abi 1 --os linux --arch x86_64 \
   --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
   "${modules[@]}" --trusted-key "$HOME/station-keys/station-dev.pub.pem" \
-  --archive "$HOME/station-build/dev-0.88.1/station-0.88.1.tar"
+  --archive "$HOME/station-build/dev-0.88.900/station-0.88.900.tar"
 ```
 
-The inspector prints `PASS: signed package station 0.88.1 inspected; no code loaded or installed`. The installer
-prints `installed and selected: station--0.88.1--<sha256>; no native code loaded`. Use a separate store for your
+The inspector prints `PASS: signed package station 0.88.900 inspected; no code loaded or installed`. The installer
+prints `installed and selected: station--0.88.900--<sha256>; no native code loaded`. Use a separate store for your
 own builds, so that the release store keeps its selection.
 
 **Status:** the builder, inspector and installer steps follow the tools' source and the operator guide. A
-self-signed 0.88.1 package was built, inspected and installed this way with a development build of 0.88.0. It was not
-played.
+self-signed package was built, inspected and installed this way with a development build of 0.88.0. It was not played.
 
 ## Reproducible builds
 
@@ -184,7 +183,7 @@ What is left open: the anchor files live in your copy of the host distribution. 
 `trusted_fixture_public.pem` with your public key and updating `key_spki_sha256` (and, if your library differs,
 `fixture_sha256`) in `trusted_fixture_anchor.json` would, from reading the runner source, let your package pass the
 runner's checks. The runner also wants both files owned by you with mode `0600`. This changes the trust decision of
-that copy and breaks its `SHA256SUMS`. It has **not been tested** with 0.88.0, and the release does not document it
+that copy and breaks its `SHA256SUMS`. It has **not been tested** with 0.88.1, and the release does not document it
 as supported.
 
 ## Terms

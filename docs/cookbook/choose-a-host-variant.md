@@ -25,20 +25,20 @@ You run the host variant that fits your use and you can prove which one it is.
 | campaign | `crucible-station-host-campaign-0.3.0-linux-x86_64.tar.gz` | `plugin-tick-lab,campaign-testbed` |
 
 The campaign feature adds the Testbed campaign extension. It does not add campaign carry-over to Station rounds.
-Both variants accept the same `station-0.88.0.tar`, and both contain the same `station-server` command.
+Both variants accept the same `station-0.88.1.tar`, and both contain the same `station-server` command.
 
 ## Steps
 
 1. Pick **standard** for Station sessions. Pick **campaign** only if you also want the Testbed campaign extension
    in the same executable.
 2. Extract the archive. The directory inside carries the Station version, for example
-   `crucible-station-host-standard-0.88.0-linux-x86_64/`.
+   `crucible-station-host-standard-0.88.1-linux-x86_64/`.
 3. Read `host-build.json`. It records `variant`, `core_version`, `core_revision`, `abi`, `os`, `arch`,
    `schema_sha256`, `host_sha256` and `bound_package_sha256`.
 4. Compare the executable and the package with the recorded hashes:
 
    ```bash
-   sha256sum crucible-server "$HOME/station/downloads/station-0.88.0.tar"
+   sha256sum crucible-server "$HOME/station/downloads/station-0.88.1.tar"
    ```
 
 ## Check the result
@@ -52,7 +52,7 @@ Both variants accept the same `station-0.88.0.tar`, and both contain the same `s
 
 - **You mix files from the two variants.** Each `host-policy.json` lists only its own executable. Use the policy,
   the anchors and the executable from the same directory.
-- **You expect Station rounds to carry over.** Campaign carry-over is not a Station feature in 0.88.0.
+- **You expect Station rounds to carry over.** Campaign carry-over is not a Station feature in 0.88.1.
 
 ## Terms
 

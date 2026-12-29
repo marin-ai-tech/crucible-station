@@ -40,7 +40,7 @@ from a development receipt.
    {
      "format": 1,
      "source_commit": "<the 40-hex value you will pass>",
-     "version": "0.88.1",
+     "version": "0.88.900",
      "core_min": "0.3.0",
      "core_max_exclusive": "0.4.0",
      "schema_sha256": "8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0",
@@ -61,8 +61,8 @@ from a development receipt.
      --source-commit "$SOURCE_COMMIT" \
      --schema-sha256 8ad35d71c6d8478afb27264115fe96477103e4675e628f69601ae15ec358d8a0 \
      --signing-key "$HOME/station-keys/station-release.pem" \
-     --version 0.88.1 \
-     --output "$HOME/station-build/release-0.88.1"
+     --version 0.88.900 \
+     --output "$HOME/station-build/release-0.88.900"
    ```
 
 ## Check the result

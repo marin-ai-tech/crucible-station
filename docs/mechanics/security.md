@@ -97,7 +97,7 @@ announcement "Red alert declared for the station."
 **Rules that matter.**
 
 - Only the Captain can declare it, and only while wearing an ID card with `Command` access.
-- The console has two alert levels in 0.88.0: green and red. The context action is "Declare Red alert" and asks
+- The console has two alert levels in 0.88.1: green and red. The context action is "Declare Red alert" and asks
   for confirmation. It works only while the level is green.
 
 **Profiles.** The comms console is bound in every Grand profile except `revolution`, `revenant`, `wizard`, `dragon`

@@ -1,6 +1,6 @@
 # Modules
 
-The Station 0.88.0 package declares 22 host modules. A module is a game system compiled into the host, such as
+The Station 0.88.1 package declares 22 host modules. A module is a game system compiled into the host, such as
 the power grid or radio. The package manifest lists the modules the package needs, the installer checks them
 with one `--module` flag each, and the host's Station extension requires them at start. Both public host
 variants, standard and campaign, contain all 22. This page lists each module, the crate that holds it, and the

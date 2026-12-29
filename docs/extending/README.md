@@ -65,7 +65,7 @@ release key, and do not ask a host to trust bytes it was not signed for.
   tool that signs host policies is not part of the release.
 - **Run your own package on the shipped host without changing its anchors.** The shipped runner pins the release
   key and the released `station.so`. Replacing the anchor files in your own copy of a distribution is possible in
-  principle, but nobody has tried it with 0.88.0. Treat it as untested.
+  principle, but nobody has tried it with 0.88.1. Treat it as untested.
 - **Add a profile, a payload file or a scenario with data alone.** These lists are fixed in code.
 - **Change game rules with data alone.** Rules run in the host.
 

@@ -16,7 +16,7 @@ non-executable file.
 
 | Path | Content |
 | --- | --- |
-| `README.md`, `CHANGELOG.md`, `MAINTAINING.md`, `VERSION`, `docs/` | Documentation and the version. `VERSION` holds the version without a prefix, for example `0.88.0`. |
+| `README.md`, `CHANGELOG.md`, `MAINTAINING.md`, `VERSION`, `docs/` | Documentation and the version. `VERSION` holds the version without a prefix, for example `0.88.1`. |
 | `LICENSE-MIT`, `LICENSE-APACHE`, `THIRD_PARTY_NOTICES.md` | Licenses and notices. |
 | `keys/` | The two public keys: `station-package.pub.pem` and `station-host-policy.pub.pem`. |
 | `plugin-source/` | The unpacked plugin source export, with its own `SHA256SUMS`. |
@@ -34,7 +34,7 @@ fields.
 | --- | --- |
 | `format` | `1` |
 | `kind` | `station-host-source` |
-| `station_version` | The release version, for example `0.88.0` |
+| `station_version` | The release version, for example `0.88.1` |
 | `core_version` | `0.3.0` (the Core release that the workflow checks and that names the host archives) |
 | `source_commit` | Full commit of the reviewed host inputs |
 | `files` | Paths relative to the repository root of the reviewed host source files (every path starts with `host-source/`), each with a lowercase SHA-256 in `sha256` and its reviewed `license` |
@@ -45,7 +45,7 @@ in the tree: use `staged_sha256` from the export manifest where an entry has
 one (the export rewrote that file), otherwise its `sha256`. Path elements may
 contain only letters, digits, `.`, `_` and `-`.
 
-The source archive uses the prefix `crucible-station-0.88.0-source/` and
+The source archive uses the prefix `crucible-station-0.88.1-source/` and
 holds the repository tree, including that manifest exactly as checked in.
 Complete verification, the source rights review and the acceptance runs on
 the build host before you build the assets.
@@ -61,7 +61,7 @@ names, modification time 0, owner 0, fixed modes and gzip without a name or
 time.
 
 ```sh
-version=0.88.0
+version=0.88.1
 core=0.3.0
 root="crucible-station-$version-source"
 pack() { tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
@@ -90,16 +90,16 @@ the approved assets. Create and push the protected annotated tag with the
 reviewed tree and the SHA-256 of the approved checksum manifest.
 
 ```sh
-tag=v0.88.0
+tag=v0.88.1
 tree=$(git rev-parse 'HEAD^{tree}')
 checksums=$(sha256sum "$assets/SHA256SUMS" | cut -d ' ' -f 1)
-git tag -a "$tag" -m "Crucible Station 0.88.0" \
+git tag -a "$tag" -m "Crucible Station 0.88.1" \
   -m "$(printf 'Reviewed-Tree: %s\nApproved-Checksums-SHA256: %s' "$tree" "$checksums")"
 git push origin "refs/tags/$tag:refs/tags/$tag"
 
 gh release create "$tag" --repo marin-ai-tech/crucible-station --verify-tag \
-  --draft --prerelease --title "Crucible Station 0.88.0" --notes "Approved Station release draft." \
-  "$assets/crucible-station-0.88.0-source.tar.gz" "$assets/station-0.88.0.tar" \
+  --draft --prerelease --title "Crucible Station 0.88.1" --notes "Approved Station release draft." \
+  "$assets/crucible-station-0.88.1-source.tar.gz" "$assets/station-0.88.1.tar" \
   "$assets/crucible-station-host-standard-0.3.0-linux-x86_64.tar.gz" \
   "$assets/crucible-station-host-campaign-0.3.0-linux-x86_64.tar.gz" "$assets/SHA256SUMS"
 

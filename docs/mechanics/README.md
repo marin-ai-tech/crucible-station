@@ -1,6 +1,6 @@
 # Mechanics
 
-Station 0.88.0 runs its game rules in the host, not in the package. The package selects a round preset and
+Station 0.88.1 runs its game rules in the host, not in the package. The package selects a round preset and
 supplies maps and prototype data; the host then installs the systems that preset needs. This section lists what
 players can do, under which profile each system is switched on, and which acceptance scenario checks it.
 The ordinary game is the `shift` profile; the other profiles are single-purpose rounds for tests and
@@ -11,7 +11,7 @@ switch on in a scenario run.
 
 - [How to read availability](#how-to-read-availability)
 - [Mechanics map](#mechanics-map)
-- [What is not in 0.88.0](#what-is-not-in-0880)
+- [What is not in 0.88.1](#what-is-not-in-0881)
 - [Pages in this section](#pages-in-this-section)
 - [Terms](#terms)
 - [See also](#see-also)
@@ -178,10 +178,10 @@ Scenario IDs link to the [scenario reference](../reference/scenarios.md). Profil
 | Dynamic | A director buys rules from a budget | `dynamic` | M-84 | [Antagonists and modes](antagonists-and-modes.md#dynamic) |
 | Deathmatch | Score, respawn, end by score | `arena` | M-85 | [Antagonists and modes](antagonists-and-modes.md#deathmatch) |
 
-## What is not in 0.88.0
+## What is not in 0.88.1
 
 - **Eleven scenarios are open.** They include traitor uplinks, nuclear operatives, ion storm laws and bomb
-  defusal. See [the scenario reference](../reference/scenarios.md#scenarios-not-in-0880).
+  defusal. See [the scenario reference](../reference/scenarios.md#scenarios-not-in-0881).
 - **Private only.** AI-driven crew seats, and the presets StationClassic, StationExpanded and the secret,
   survival and sandbox modes, exist only in the private built-in Station. The public host source contains some
   of their files, but the public build switches them off.

@@ -1,6 +1,6 @@
 # Rounds and profiles
 
-A round in Station 0.88.0 starts in the lobby, runs one preset on one map, and ends with a results screen. The
+A round in Station 0.88.1 starts in the lobby, runs one preset on one map, and ends with a results screen. The
 operator chooses the preset indirectly, by naming one of 18 fixed profiles in the server settings. This page explains
 that choice, what each profile turns on, and the round-level mechanics: evacuation, random events, guest roles,
 late join and observers.
@@ -123,7 +123,7 @@ example the hidden role's goal in `dynamic`.
 **What players do.** An authored incident happens during the round and the crew responds to it from their spawn
 points.
 
-**Rules that matter.** In 0.88.0 the only random event that a playable profile runs is the Classic breach
+**Rules that matter.** In 0.88.1 the only random event that a playable profile runs is the Classic breach
 incident, chosen by the Dynamic director. See [Dynamic](antagonists-and-modes.md#dynamic).
 
 **Profiles.** `dynamic`, on the Classic map.

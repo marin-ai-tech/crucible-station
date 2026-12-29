@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.88.1
+
+A documentation release. The game, its rules and both servers are the same as
+in 0.88.0.
+
+### Fixed
+
+- The player guide and the quickstart say that the official launcher needs a
+  Space Station 14 account. The guide of 0.88.0 spoke of a guest name, but the
+  launcher does not connect before you sign in. The server itself still does
+  not check accounts.
+
+### Changed
+
+- The examples that build your own package use the version `0.88.900`, so
+  that such a package is not mistaken for a release.
+
+### Compatibility
+
+- The same Core range, client version and client schema as 0.88.0. The client
+  archive you built for 0.88.0 stays valid.
+- A server that runs 0.88.0 does not need this update.
+
+### Checks
+
+Recorded on the Linux build host with the signed files.
+
+- All 74 regression scenarios passed on both hosts, with 599 of 599 expected
+  outcomes on each. The 46 department scenarios that fit the shift passed in it,
+  with 411 of 411.
+- One round in which the departments work together, and nine rounds that cover a
+  calm shift and every antagonist mode, all ended with results.
+- Both executables and all payload files of the package are byte-identical to
+  those of 0.88.0. The full shift of an hour was therefore not repeated; its
+  results are in the section of 0.88.0.
+- A person joined the published 0.88.0 through the graphical launcher and
+  entered a running shift.
+- Not checked: a full shift with live players.
+
+### Verify
+
+| File | SHA-256 |
+| --- | --- |
+| standard `crucible-server` | `4c5647d88404363a5247c667b85b5cbb6617fa1ad07eac1758015fd3d49436df` |
+| campaign `crucible-server` | `f5d4cdf3876027a6631704ca5a4c49903311711a259fcd44cec96183b6ab11bb` |
+
+- `SHA256SUMS` lists the four archives, the package among them.
+- The public keys are the same as in 0.88.0: package key `e2ed517e4dbe8b35`,
+  host policy key `ef25e973af010ff4`.
+
 ## 0.88.0
 
 A complete game to host and play: one shift with all departments, antagonists,

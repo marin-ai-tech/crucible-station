@@ -12,7 +12,7 @@ independent implementation written in Rust on
 its own: no external services, keys or accounts are needed, and every part in
 the game is played by a person or by fixed server rules.
 
-The current release is **0.88.0**, a field prerelease for Linux x86-64.
+The current release is **0.88.1**, a field prerelease for Linux x86-64.
 
 ## Where to go
 
@@ -32,7 +32,7 @@ and unpacked the `standard` host, run this inside its directory:
 
 ```sh
 cp server.example.toml server.toml
-./station-server install ../station-0.88.0.tar
+./station-server install ../station-0.88.1.tar
 ./station-server check
 ./station-server run
 ```
@@ -60,7 +60,7 @@ the test bench and installer scripts, the public trust anchors, the signed host
 policy (`host-policy.json`, `host-policy.sig`), the licenses, the third-party
 notices and its own `SHA256SUMS`. The archive name carries the Core version the
 host was built for. The directory inside carries the Station version, for
-example `crucible-station-host-standard-0.88.0-linux-x86_64/`.
+example `crucible-station-host-standard-0.88.1-linux-x86_64/`.
 
 ## Repository layout
 

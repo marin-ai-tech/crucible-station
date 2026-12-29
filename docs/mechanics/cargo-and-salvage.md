@@ -95,7 +95,7 @@ mines ore with a pick, and smelts it into ingots.
 
 **Tested by.** G-43 (magnet, ore, smelting).
 
-**Limits.** The salvage expedition board (G-45) is not in 0.88.0.
+**Limits.** The salvage expedition board (G-45) is not in 0.88.1.
 
 ## Mail
 

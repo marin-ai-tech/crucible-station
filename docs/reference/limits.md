@@ -1,6 +1,6 @@
 # Limits
 
-Station 0.88.0 checks sizes, counts and fixed lists at every step: when you build a package, when you install it,
+Station 0.88.1 checks sizes, counts and fixed lists at every step: when you build a package, when you install it,
 when the runner loads it and when the host reads it. This page collects those limits in one table per stage, with
 the current use where it matters. Use it before you change data, so that a build or a start does not fail on a
 limit you did not know about.
@@ -20,7 +20,7 @@ limit you did not know about.
 
 ## Budgets you are most likely to hit
 
-| Budget | Limit | Used in 0.88.0 | Left |
+| Budget | Limit | Used in 0.88.1 | Left |
 | --- | --- | --- | --- |
 | Preset document compiled into `station.so` | 4,096 bytes (`LAB_MAX_ROUND_PRESET`) | 4,057 bytes | 39 bytes |
 | Map, prototypes and supporting grids, sealed into one bundle for the host | 1,572,872 bytes (1,536 KiB + 8) | 808,234 bytes for the Grand bundle | 764,638 bytes |

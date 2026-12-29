@@ -40,7 +40,7 @@ into a directory you own and change into it:
 ```bash
 cd "$HOME/station/downloads"
 tar -xzf crucible-station-host-standard-0.3.0-linux-x86_64.tar.gz -C "$HOME/station"
-cd "$HOME/station/crucible-station-host-standard-0.88.0-linux-x86_64"
+cd "$HOME/station/crucible-station-host-standard-0.88.1-linux-x86_64"
 ```
 
 All later commands run from this directory.
@@ -49,11 +49,11 @@ All later commands run from this directory.
 
 ```bash
 cp server.example.toml server.toml
-./station-server install "$HOME/station/downloads/station-0.88.0.tar"
+./station-server install "$HOME/station/downloads/station-0.88.1.tar"
 ./station-server check
 ```
 
-Expect `installed and selected: station--0.88.0--<sha256>; no native code loaded` and, from `check`,
+Expect `installed and selected: station--0.88.1--<sha256>; no native code loaded` and, from `check`,
 `The server can start`. Details: [Install the package](../cookbook/install-the-package.md).
 
 ## 3. Play a round

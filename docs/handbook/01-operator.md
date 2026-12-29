@@ -70,13 +70,13 @@ Both variants accept the same package.
 
    ```bash
    cp server.example.toml server.toml
-   ./station-server install "$HOME/station/downloads/station-0.88.0.tar"
+   ./station-server install "$HOME/station/downloads/station-0.88.1.tar"
    ./station-server check
    ```
 
 ### You are done when
 
-- `install` printed `installed and selected: station--0.88.0--<sha256>; no native code loaded`.
+- `install` printed `installed and selected: station--0.88.1--<sha256>; no native code loaded`.
 - `check` ended with `The server can start`.
 
 ### Pitfalls
@@ -136,7 +136,7 @@ can reach it can join under any name.
 Space Station 14 contributors and the original authors listed in the client's resource metadata (including tgstation,
 vgstation13 and CEV-Eris contributors), licensed CC BY-SA 3.0. This screenshot is licensed CC BY-SA 3.0.*
 
-*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.0 package. See
+*Captured in November 2026 on an early test map, not on the Grand map and not with the 0.88.1 package. See
 [image credits](../IMAGE-CREDITS.md).*
 
 ### You are done when
